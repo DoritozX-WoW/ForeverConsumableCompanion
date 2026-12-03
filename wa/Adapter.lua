@@ -5,7 +5,7 @@ local function mount(env, index, root, factory)
     local ns = frame.instance
     if not ns or ns.factory ~= factory then
         if ns then ns.stop() end
-        ns = {factory=factory, regions={}, root=root.id, config=root.config}
+        ns = {factory=factory, regions={}, ids={}, root=root.id, config=root.config}
         frame.instance=ns
         function ns.locale()
             local language=ns.config.language
@@ -52,7 +52,7 @@ local function mount(env, index, root, factory)
         end
         local function detach(i)
             local region=ns.regions[i]
-            ns.regions[i]=nil
+            ns.regions[i],ns.ids[i]=nil,nil
             local row=ns.engine.rows[i]
             if row.button then
                 row.show=false
@@ -73,7 +73,12 @@ local function mount(env, index, root, factory)
             if not next(ns.regions) then ns.stop() end
         end
         frame:SetScript("OnEvent",function(_,event,arg,detail)
-            if not WeakAuras.IsAuraLoaded(ns.root) then ns.stop(); return end
+            if not WeakAuras.IsAuraLoaded(ns.root) then
+                for i,id in pairs(ns.ids) do
+                    if not WeakAuras.IsAuraLoaded(id) then detach(i) end
+                end
+                if not next(ns.regions) then ns.stop(); return end
+            end
             if diagnostics[event] then
                 local L=ns.locale()
                 ns.diagnostic(event=="REPLACE_ENCHANT" and L.replace or L.blocked:format(event,
@@ -87,7 +92,7 @@ local function mount(env, index, root, factory)
             end
         end
     end
-    ns.regions[index]=env.region
+    ns.regions[index],ns.ids[index]=env.region,env.id
     env.fcc,env.fccIndex=ns,index
     ns.engine.dirty.config=true
     ns.schedule()

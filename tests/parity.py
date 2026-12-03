@@ -32,7 +32,7 @@ def client(is_wa):
             local triggers={}
             states={}
             WeakAuras={
-                GetData=function(id)return defs[id] end, IsAuraLoaded=function(id)return defs[id]~=nil end,
+                GetData=function(id)return defs[id] end, IsAuraLoaded=function(id)return defs[id] and defs[id].regionType=="icon" end,
                 LoadFunction=function(s)
                     if not factories[s] then factories[s]=assert(loadstring(s))() end
                     return factories[s]
