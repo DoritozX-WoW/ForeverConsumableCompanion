@@ -1,0 +1,832 @@
+local _, ns = ...
+local core = {rows = {}, dirty = {world = true}}
+ns.engine = core
+local D = ns.data
+local regionalNames = D.regionalNames
+local plans = D.plans
+local planOrder = D.planOrder
+local profileIDs = D.profileIDs
+local lists = D.lists
+local defaults = D.defaults
+local classBuffs = D.classBuffs
+local classOverlap = D.classOverlap
+local statMax = D.statMax
+local staminaStat = D.staminaStat
+local critStat = D.critStat
+local critComponents = D.critComponents
+local recommendationStats = D.recommendationStats
+local auraIndex = D.auraIndex
+local itemAura = D.itemAura
+local classLimits = D.classLimits
+local supplemental = D.supplemental
+local stats = {refresh = 0, broadcasts = 0, talents = 0, items = 0,
+    evaluations = 0, stateChanges = 0, cpuMs = 0}
+core.stats = stats
+local debugEnabled, options = false, {}
+local role, class, tree, level, regional
+local counts, metadata, pending, failed = {}, {}, {}, {}
+local missingIcons = {}
+local weapons = {}
+local profile,profileID
+local restricted, domain = {}, nil
+
+local function unavailable()
+    if domain and InCombatLockdown() then restricted[domain] = true end
+end
+
+local function readable(v)
+    if issecretvalue and issecretvalue(v) then unavailable(); return false end
+    return true
+end
+
+local function scalar(v, kind)
+    if readable(v) and type(v) == kind then return v end
+end
+
+local function record(v)
+    if not readable(v) or type(v) ~= "table" then return end
+    if issecrettable and issecrettable(v) then unavailable(); return end
+    return v
+end
+
+-- 先检查 71139 的保密状态，跳过禁止访问的列表。
+local function auraLocked()
+    local check=C_Secrets and C_Secrets.ShouldAurasBeSecret
+    if not check then return InCombatLockdown() end
+    return scalar(check(),"boolean")~=false
+end
+
+local function timedStart()
+    if debugEnabled and debugprofilestop then return debugprofilestop() end
+end
+
+local function timedEnd(start)
+    if start then stats.cpuMs = stats.cpuMs + debugprofilestop() - start end
+end
+
+
+local L
+
+local treeRoles = {
+    [11582]="caster", [11594]="caster", [11601]="caster",
+    [11328]="caster", [11347]="melee", [11340]="healer",
+    [11372]="ranged", [11371]="ranged", [11370]="ranged",
+    [11486]="healer", [11541]="tankcaster", [11559]="melee",
+    [11608]="healer", [11615]="healer", [11622]="caster",
+    [11580]="melee", [11573]="melee", [11572]="melee",
+    [11326]="caster", [11363]="melee", [11362]="healer",
+    [11629]="caster", [11636]="caster", [11637]="caster",
+    [11650]="melee", [11657]="melee", [11670]="tank"
+}
+local defaultRole = {PRIEST="healer", PALADIN="melee", DRUID="caster", SHAMAN="caster",
+    MAGE="caster", WARLOCK="caster", HUNTER="ranged", ROGUE="melee", WARRIOR="melee"}
+local overrideRole = {[2]="healer",[3]="caster",[4]="melee",[5]="tank",[6]="ranged",[7]="tankcaster"}
+
+local function talentAPI(fn, ...)
+    if debugEnabled then stats.talents = stats.talents + 1 end
+    return fn(...)
+end
+
+local function talentTree()
+    if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and
+        C_Traits.GetConfigInfo and C_Traits.GetGroupDisplayInfoByTreeID and
+        C_Traits.GetGroupCurrencyInfo) then return end
+    local id = scalar(talentAPI(C_ClassTalents.GetActiveConfigID), "number")
+    local config = id and record(talentAPI(C_Traits.GetConfigInfo, id))
+    local trees = config and record(config.treeIDs)
+    local first = trees and scalar(trees[1], "number")
+    local groups = first and record(talentAPI(C_Traits.GetGroupDisplayInfoByTreeID, first))
+    if not groups then return end
+    local ids = {}
+    for _, entry in ipairs(groups) do
+        local g = record(entry) and scalar(entry.groupID, "number")
+        if treeRoles[g] then ids[#ids + 1] = g end
+    end
+    if #ids == 0 then return end
+    local rows = record(talentAPI(C_Traits.GetGroupCurrencyInfo, id, ids))
+    local best, points = nil, 0
+    for _, entry in ipairs(rows or {}) do
+        local row = record(entry)
+        local g = row and scalar(row.traitNodeGroupID, "number")
+        local currencies = row and record(row.currencyInfos)
+        local currency = currencies and record(currencies[1])
+        local spent = currency and scalar(currency.spent, "number")
+        if g and spent and spent > 0 and (spent > points or (spent == points and g < best)) then
+            best, points = g, spent
+        end
+    end
+    return best
+end
+
+local shadowPresent, shadowInstance
+local function currentRole()
+    local value = treeRoles[tree] or defaultRole[class]
+    if class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
+        if auraLocked() or (C_Secrets and C_Secrets.ShouldSpellAuraBeSecret
+            and scalar(C_Secrets.ShouldSpellAuraBeSecret(15473),"boolean")~=false) then
+            restricted.form = true
+        else
+            local raw=C_UnitAuras.GetPlayerAuraBySpellID(15473)
+            local aura=record(raw)
+            if aura or (readable(raw) and raw==nil) then
+                shadowPresent = aura ~= nil
+                shadowInstance = aura and scalar(aura.auraInstanceID,"number")
+            else
+                restricted.form=true
+            end
+        end
+        if shadowPresent then value="caster" end
+    end
+    if tree == 11347 and UnitPowerType and scalar(UnitPowerType("player"), "number") == 1 then
+        value = "tank"
+    end
+    return overrideRole[options.roleMode] or value
+end
+
+local function affectsShadow(update)
+    if class ~= "PRIEST" then return false end
+    if not record(update) or not readable(update.isFullUpdate) or update.isFullUpdate then return true end
+    local added, removed = update.addedAuras, update.removedAuraInstanceIDs
+    if not readable(added) or not readable(removed) then return true end
+    if added then
+        if not record(added) then return true end
+        for _, aura in ipairs(added) do
+            local spell = record(aura) and scalar(aura.spellId, "number")
+            if not spell or spell == 15473 then return true end
+        end
+    end
+    if removed and shadowPresent then
+        if not shadowInstance or not record(removed) then return true end
+        for _, instance in ipairs(removed) do
+            if not readable(instance) or instance == shadowInstance then return true end
+        end
+    end
+    return false
+end
+
+local blade = {[0]=true,[1]=true,[6]=true,[7]=true,[8]=true,[15]=true}
+local blunt = {[4]=true,[5]=true,[10]=true,[13]=true}
+local classIDs = {WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOCK=9,DRUID=11}
+local function currentProfile()
+    if not role or not class then return end
+    profileID=profileIDs[tostring(tree).."/"..role] or defaults[class.."/"..role] or defaults["*/"..role]
+    return plans[profileID]
+end
+
+local function eligible(cfg)
+    if class=="ROGUE" or class=="WARRIOR" then
+        if cfg.label=="manaPotion" or cfg.label=="manaOil" or cfg.label=="intellect"
+            or cfg.label=="mp5" or cfg.label=="spirit" then return false end
+    end
+    if cfg.slot then
+        local sub = weapons[cfg.slot]
+        if sub == nil then return false end
+        if cfg.label=="elemental" and not blade[sub] and not blunt[sub] then return false end
+        if cfg.weapon == "sharpen" and not blade[sub] then return false end
+        if cfg.weapon == "weight" and not blunt[sub] then return false end
+    end
+    if cfg.label=="elemental" and (role=="caster" or role=="healer") and not options.crossWeaponOptions then return false end
+    if cfg.mode == "buff" then return true end
+    if cfg.regional and (options.regionalMode==3 or (options.regionalMode~=2 and not regional)) then return false end
+    if cfg.optional and not options.showArthas then return false end
+    if cfg.kind=="burst" and not options.showBurst then return false end
+    if cfg.kind=="emergency" and not options.showEmergency then return false end
+    return true
+end
+
+-- 仅使用已核对 Forever 物品链接和增益定义的法术编号。
+local instances,effects,activeCoverage,groupEffects={},{},{},{}
+local classAmounts,topSource,secondAmount={},{},{}
+local foodEffect
+local effectUnknown=true
+local partialEffects=false
+
+local function invalidateEffects()
+    if effectUnknown then return end
+    effectUnknown,partialEffects=true,false
+    wipe(instances); wipe(effects); wipe(activeCoverage); wipe(groupEffects)
+    wipe(classAmounts); wipe(topSource); wipe(secondAmount)
+    foodEffect=nil
+end
+
+-- 由已核对的食物法术取得客户端名称，兼容共用名称的其他等级。
+local spellName = C_Spell and C_Spell.GetSpellName or GetSpellInfo
+local foodNames = {}
+local function cacheFoodNames()
+    if not spellName then return end
+    for _,id in ipairs({19705,1248421}) do
+        local name = scalar(spellName(id),"string")
+        if name then foodNames[name]=true end
+    end
+end
+
+local function isWellFed(spell,name)
+    return spell==19705 or spell==1248421 or foodNames[name]
+end
+
+local function effectEvent(update)
+    if effectUnknown or not record(update) or not readable(update.isFullUpdate) or update.isFullUpdate then return true end
+    local function changed(values, added)
+        if not readable(values) then return true end
+        local list=record(values)
+        if values~=nil and not list then return true end
+        for _,v in ipairs(list or {}) do
+            if added then
+                if not record(v) then return true end
+                local spell,name=scalar(v.spellId,"number"),scalar(v.name,"string")
+                if not readable(v.spellId) or not readable(v.name) or classBuffs[spell] or auraIndex[spell] or isWellFed(spell,name) then return true end
+            elseif partialEffects or not readable(v) or instances[v] then return true end
+        end
+    end
+    return changed(update.addedAuras,true) or changed(update.removedAuraInstanceIDs)
+        or changed(update.updatedAuraInstanceIDs)
+end
+
+local function newer(a,b)
+    return not b or (a.expires or 0)>(b.expires or 0)
+        or ((a.expires or 0)==(b.expires or 0) and (a.spell or 0)<(b.spell or 0))
+end
+
+-- 原生时长对象返回真实秒数和帧时钟终点。读取受限时不进行换算。
+local function readTimer(aura,instance,effect)
+    local duration=scalar(aura.duration,"number")
+    local expires=scalar(aura.expirationTime,"number")
+    local rate=scalar(aura.timeMod,"number")
+    local source="AuraData"
+    if core.taintLog then
+        effect.rawDuration,effect.rawExpires,effect.rawRate=duration,expires,rate
+    end
+    if not duration or not expires or not readable(aura.timeMod) then
+        effect.timeUnknown=true
+    elseif duration>0 and instance and C_UnitAuras.GetAuraDuration then
+        local timer=C_UnitAuras.GetAuraDuration("player",instance)
+        if readable(timer) and timer and timer.GetEndTime and timer.GetTotalDuration then
+            source="RealTime"
+            if scalar(timer:HasSecretValues(),"boolean")==false then
+                duration=scalar(timer:GetTotalDuration(),"number")
+                expires=scalar(timer:GetEndTime(),"number")
+            else
+                duration,expires=nil,nil
+            end
+            effect.timeUnknown=not duration or not expires
+        else
+            effect.timeUnknown=true
+        end
+    elseif duration>0 and rate~=1 then
+        effect.timeUnknown=true
+    end
+    if not effect.timeUnknown and duration and expires and duration>0 and expires>0 then
+        effect.duration,effect.expires=duration,expires
+    end
+    if core.taintLog then
+        effect.clockSource=source
+        local now=GetTime()
+        ns.adapter.diagnostic(L.trace:format(tostring(effect.name or effect.spell), tostring(effect.spell), source,
+            tostring(effect.rawDuration), tostring(effect.rawExpires), tostring(effect.rawRate), tostring(now),
+            tostring(effect.expires and effect.expires-now), tostring(effect.rawExpires and effect.rawExpires-now),
+            effect.duration and "Cooldown" or "-", tostring(effect.duration), tostring(effect.expires),
+            tostring(effect.expires and options.expiryWarning>0 and effect.expires-options.expiryWarning)))
+    end
+end
+
+local function refreshEffects()
+    if auraLocked() then invalidateEffects();return end
+    local get=C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+    if not get then invalidateEffects();return end
+    local nextInstances,nextEffects,nextCoverage,nextGroups,nextFood={},{},{},{},nil
+    local nextClass,source,runner={},{},{}
+    local partial=false
+    local check=C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
+    for index=1,255 do
+        local aura
+        if check and scalar(check("player",index,"HELPFUL"),"boolean")~=false then
+            partial=true
+        else
+            local raw=get("player",index,"HELPFUL")
+            if readable(raw) and raw==nil then break end
+            aura=record(raw)
+        end
+        if not aura or not readable(aura.spellId) or not readable(aura.name) then partial=true end
+        local spell=aura and scalar(aura.spellId,"number")
+        local name=aura and scalar(aura.name,"string")
+        local info=auraIndex[spell]
+        local classBuff=classBuffs[spell]
+        if classBuff then
+            local stat,amount=classBuff[1],classBuff[2]
+            nextClass[stat]=math.max(nextClass[stat] or 0,amount)
+            local instance=scalar(aura.auraInstanceID,"number")
+            if instance then nextInstances[instance]=true else partial=true end
+        elseif info or isWellFed(spell,name) then
+            local instance=scalar(aura.auraInstanceID,"number")
+            if instance then nextInstances[instance]=true else partial=true end
+            local effect={name=name or (spellName and spell and scalar(spellName(spell),"string")),icon=scalar(aura.icon,"number"),spell=spell,external=info and info.external}
+            readTimer(aura,instance,effect)
+            if isWellFed(spell,name) and newer(effect,nextFood) then nextFood=effect end
+            if info then
+                if info.group then
+                    local previous=nextGroups[info.group]
+                    if (effect.external and not (previous and previous.external))
+                        or (not (previous and previous.external) and newer(effect,previous)) then
+                        nextGroups[info.group]=effect
+                    end
+                end
+                for stat,amount in pairs(info.stats) do
+                    local best=nextCoverage[stat] or 0
+                    if amount>best then
+                        runner[stat],nextCoverage[stat],source[stat]=best,amount,spell
+                    elseif spell~=source[stat] then
+                        runner[stat]=math.max(runner[stat] or 0,amount)
+                    end
+                end
+                for _,node in ipairs(info.nodes) do
+                    if newer(effect,nextEffects[node]) then nextEffects[node]=effect end
+                end
+            end
+        end
+    end
+    instances,effects,activeCoverage,groupEffects,foodEffect=nextInstances,nextEffects,nextCoverage,nextGroups,nextFood
+    classAmounts,topSource,secondAmount=nextClass,source,runner
+    effectUnknown,partialEffects=false,partial
+end
+
+local function itemAPI(fn, ...)
+    if debugEnabled then stats.items = stats.items + 1 end
+    return fn(...)
+end
+
+local function stock(id)
+    if counts[id] == nil then
+        counts[id] = scalar(itemAPI(C_Item.GetItemCount, id, false, false, false), "number") or false
+    end
+    return counts[id]
+end
+
+local function readItem(id)
+    local name, _, _, _, required = itemAPI(C_Item.GetItemInfo, id)
+    name, required = scalar(name, "string"), scalar(required, "number")
+    if name and required then
+        local icon = itemAPI(C_Item.GetItemIconByID, id)
+        metadata[id] = {name=name, required=required, icon=scalar(icon,"number") or scalar(icon,"string")}
+        missingIcons[id] = not metadata[id].icon or nil
+        return metadata[id]
+    end
+end
+
+local function itemData(id)
+    if metadata[id] then return metadata[id] end
+    if pending[id] or failed[id] then return end
+    local item = readItem(id)
+    if item then return item end
+    pending[id] = true
+    itemAPI(C_Item.RequestLoadItemDataByID, id)
+end
+
+local function usable(id)
+    local allowed = classLimits[id]
+    if not allowed then return true end
+    local match = false
+    for _,v in ipairs(allowed) do if classIDs[class]==v then match=true; break end end
+    if not match then return false end
+    if class=="DRUID" then
+        local power = UnitPowerType and scalar(UnitPowerType("player"),"number")
+        if id==7676 then return power==3 end
+        if id==13442 or id==5633 or id==5631 then return power==1 end
+    end
+    return true
+end
+
+-- 属性收益用于推荐去重，实际增益互斥关系单独维护。
+local function statPriority(stat)
+    local entry=profile and profile[stat]
+    if entry then return (128-entry%128)/128 end
+    if stat==staminaStat then return (role=="tank" or role=="tankcaster") and 1 or 0.2 end
+    return 0
+end
+
+local function coveredAmount(id,stat,covered,renew)
+    local amount=covered[stat] or 0
+    if renew and topSource[stat]==renew and amount==(activeCoverage[stat] or 0) then
+        amount=secondAmount[stat] or 0
+    end
+    if classAmounts[stat] and classOverlap[id] and classOverlap[id][stat] then
+        return math.max(amount,classAmounts[stat])
+    end
+    return amount
+end
+
+local function addsRecommendation(id,covered,renew)
+    local amounts=recommendationStats[id]
+    if not amounts then return true end
+    for stat,amount in pairs(amounts) do
+        if statPriority(stat)>0 and amount>coveredAmount(id,stat,covered,renew) then return true end
+    end
+    return false
+end
+
+-- 同档暴击药剂在职业增益出现后按剩余收益比较，得分相同保留原专精顺序。
+local function needsCritRanking()
+    for _,stat in ipairs(critComponents) do
+        if activeCoverage[stat] or classAmounts[stat] then return true end
+    end
+    return false
+end
+
+local function critScore(id,covered)
+    local score=0
+    for stat,amount in pairs(recommendationStats[id]) do
+        score=score+statPriority(stat)*math.max(0,amount-coveredAmount(id,stat,covered,nil))/statMax[stat]
+    end
+    return score
+end
+
+local function choose(list,covered,preferredAura,reorder)
+    local first, second, unknown, matching
+    local best,backup=-1,-1
+    for _,id in ipairs(list) do
+        local renew=preferredAura and itemAura[id]==preferredAura and preferredAura
+        if (not covered or addsRecommendation(id,covered,renew)) and usable(id) then
+            local count = stock(id)
+            if count == false then
+                unknown = true
+            elseif count > 0 then
+                local item = itemData(id)
+                if not item then
+                    unknown = true
+                elseif item.required <= level then
+                    if preferredAura and itemAura[id]==preferredAura and not matching then
+                        matching=id
+                    elseif reorder then
+                        local score=critScore(id,covered)
+                        if score>best then
+                            second,backup,first,best=first,best,id,score
+                        elseif score>backup then
+                            second,backup=id,score
+                        end
+                    elseif not first then
+                        first=id
+                    elseif not second then
+                        second=id
+                    end
+                    if matching and first and not reorder then return matching,first end
+                    if second and not preferredAura and not reorder then break end
+                end
+            end
+        end
+    end
+    if matching then return matching,first end
+    if first or unknown or not options.showMissing then return first,second end
+    local shopping,shoppingScore=nil,-1
+    -- 购物建议与库存分开，缺货物品不能传给点击按钮。
+    for _,id in ipairs(list) do
+        local source=supplemental[id]
+        -- 获取任务的接取条件仅用于缺货提示。
+        if (not source or level>=source.obtainLevel)
+            and (not covered or addsRecommendation(id,covered)) and usable(id) then
+            local item=itemData(id)
+            if not item then return nil,nil,shopping end
+            if item.required<=level then
+                if not reorder then return nil,nil,item.icon and id or nil end
+                local score=critScore(id,covered)
+                if item.icon and score>shoppingScore then shopping,shoppingScore=id,score end
+            end
+        end
+    end
+    return nil,nil,shopping
+end
+
+local function playerClass(unit)
+    local _, token = UnitClass(unit)
+    return scalar(token, "string")
+end
+
+local waitingWeapons = {}
+local function weaponType(slot)
+    waitingWeapons[slot] = nil
+    local link = scalar(GetInventoryItemLink("player", slot), "string")
+    if link then
+        local _, _, _, _, _, kind, sub = itemAPI(C_Item.GetItemInfoInstant, link)
+        kind = scalar(kind, "number")
+        if kind then
+            if kind == 2 and readable(sub) and sub ~= 20 then return scalar(sub,"number") or -1 end
+            return
+        end
+    end
+    if GetInventoryItemID then
+        waitingWeapons[slot] = scalar(itemAPI(GetInventoryItemID,"player",slot),"number")
+    end
+end
+
+-- 已核对的海加尔地图编号优先；副本缺少地图时再使用区域名称。
+local function inRegion()
+    local map = C_Map and C_Map.GetBestMapForUnit and scalar(C_Map.GetBestMapForUnit("player"), "number")
+    for _ = 1, 8 do
+        if map == 2482 then return true end
+        if not map or map == 0 or not C_Map.GetMapInfo then break end
+        local info = record(C_Map.GetMapInfo(map))
+        map = info and scalar(info.parentMapID, "number")
+    end
+    local info = C_Map and C_Map.GetMapInfo and record(C_Map.GetMapInfo(2482))
+    local nativeName = info and scalar(info.name,"string")
+    local real = GetRealZoneText and scalar(GetRealZoneText(),"string")
+    local zone = GetZoneText and scalar(GetZoneText(),"string")
+    return regionalNames[real] or regionalNames[zone] or (nativeName and (nativeName==real or nativeName==zone))
+end
+local function evaluate(row)
+    if debugEnabled then stats.evaluations = stats.evaluations + 1 end
+    local cfg=row.cfg
+    local entry=profile and profile[cfg.index]
+    row.list=entry and lists[math.floor(entry/128)]
+    row.priority=entry and entry%128 or 999
+    row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
+    local allowed=eligible(cfg)
+    row.available=allowed
+    if cfg.mode~="buff" then
+        local groupEffect=groupEffects[cfg.exclusive]
+        local effect=effects[cfg.index] or (cfg.kind=="food" and foodEffect)
+        if groupEffect and (effect~=groupEffect) then effect=nil end
+        if effect and (entry or cfg.kind=="flask")
+            and (allowed or (not cfg.optional and cfg.kind~="burst")) then
+            row.effect=effect
+            row.reason=effect.external and L.zanza
+                or (cfg.kind=="food" and L.fed or L.active)
+        end
+        -- 分别确定当前增益和可点击的库存物品。
+        if allowed and entry and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
+            row.offer,row.alt,row.purchase=choose(row.list,nil,row.effect and row.effect.spell)
+        end
+        row.available=row.effect~=nil or row.offer~=nil or row.purchase~=nil
+    end
+    row.detected=row.effect
+    row.ready=true
+end
+
+local function coverItem(id,covered)
+    local amounts=recommendationStats[id]
+    if not amounts then return end
+    for index,amount in pairs(amounts) do covered[index]=math.max(covered[index] or 0,amount) end
+end
+
+-- 按属性整理普通药剂推荐，实际互斥组另行选择。
+local function resolve()
+    local winners,scores,covered={},{},{}
+    for index,amount in pairs(activeCoverage) do covered[index]=amount end
+    local owners={}
+    for _,index in ipairs(planOrder[profileID] or {}) do
+        local row=core.rows[index]
+        local effect=row and row.detected
+        if effect then
+            local owner=owners[effect]
+            if not owner or (itemAura[row.offer]==effect.spell and itemAura[owner.offer]~=effect.spell) then
+                owners[effect]=row
+            end
+        end
+    end
+    for _,index in ipairs(planOrder[profileID] or {}) do
+        local row=core.rows[index]
+        if row then
+            row.effect=owners[row.detected]==row and row.detected or nil
+            row.selected,row.alternative,row.shopping=row.offer,row.alt,row.purchase
+            local renew=row.effect and row.effect.spell
+            local reorder=index==critStat and needsCritRanking()
+            if (reorder and (row.offer or row.purchase)) or (row.offer and not addsRecommendation(row.offer,covered,itemAura[row.offer]==renew and renew))
+                or (row.alt and not addsRecommendation(row.alt,covered,itemAura[row.alt]==renew and renew)) then
+                row.selected,row.alternative,row.shopping=choose(row.list,covered,renew,reorder)
+            end
+            if row.selected and not row.effect then coverItem(row.selected,covered) end
+        end
+    end
+    for _,index in ipairs(planOrder[profileID] or {}) do
+        local row=core.rows[index]
+        if row and row.shopping and not row.effect then
+            if not addsRecommendation(row.shopping,covered) then
+                local _,_,fallback=choose(row.list,covered,nil,index==critStat and needsCritRanking())
+                row.shopping=fallback
+            end
+            coverItem(row.shopping,covered)
+        end
+    end
+    for _,row in pairs(core.rows) do
+        local effect=row.effect
+        row.group=row.cfg.exclusive or (effect and effect.spell)
+        if row.available and row.group then
+            local score=row.priority+(effect and 0 or row.offer and 1000 or 2000)
+            local g=row.group
+            if not winners[g] or score<scores[g] or (score==scores[g] and row.cfg.index<winners[g].cfg.index) then
+                winners[g],scores[g]=row,score
+            end
+        end
+    end
+    for _,row in pairs(core.rows) do
+        local show=row.available and (not row.group or winners[row.group]==row)
+        local first,second,purchase=row.offer,row.alt,row.purchase
+        if row.cfg.kind=="long" then
+            first,second,purchase=row.selected,row.alternative,row.shopping
+            if not row.effect then show=show and (first~=nil or purchase~=nil) end
+        end
+        first,second,purchase=show and first or nil,show and second or nil,show and purchase or nil
+        row.show,row.first,row.second,row.recommended=show,first,second,purchase
+        row.missing=purchase~=nil and not row.effect and not first
+        local item,effect=metadata[first or purchase],row.effect
+        row.name=effect and (effect.name or L.known:format(effect.spell)) or item and item.name or L[row.cfg.label]
+        row.icon=effect and (effect.icon or row.cfg.icon or 134400) or item and item.icon or row.cfg.icon or 134400
+        row.stacks=first and counts[first] or 0
+    end
+end
+
+local routing = {
+    PLAYER_ENTERING_WORLD="world", BAG_UPDATE_DELAYED="bag",
+    PLAYER_REGEN_DISABLED="lock", PLAYER_LEVEL_UP="level", PLAYER_EQUIPMENT_CHANGED="weapon", PLAYER_REGEN_ENABLED="regen",
+    TRAIT_CONFIG_UPDATED="talent", PLAYER_TALENT_UPDATE="talent", ACTIVE_TALENT_GROUP_CHANGED="talent",
+    UPDATE_SHAPESHIFT_FORM="form", UNIT_AURA="form", UNIT_DISPLAYPOWER="form",
+    ZONE_CHANGED="zone", ZONE_CHANGED_INDOORS="zone", ZONE_CHANGED_NEW_AREA="zone",
+    GET_ITEM_INFO_RECEIVED="info", WEAPON_ENCHANT_CHANGED="enchant", WEAPON_SLOT_CHANGED="enchant"
+}
+-- 检查客户端支持情况后再注册 Forever 的额外事件。
+if C_EventUtils and C_EventUtils.IsEventValid then
+    routing.ACTIVE_COMBAT_CONFIG_CHANGED = "talent"
+    routing.PLAYER_SPECIALIZATION_CHANGED = "talent"
+end
+
+
+core.routing = routing
+
+function core.collect(name, arg, success)
+    local flag = routing[name]
+    if name == "PLAYER_SPECIALIZATION_CHANGED" and readable(arg) and arg and arg ~= "player" then return end
+    if name == "UNIT_AURA" then
+        if auraLocked() then
+            restricted.effects=true
+            if class=="PRIEST" then restricted.form=true end
+            if effectUnknown then return end
+            core.dirty.effects=true
+            return true
+        end
+        local effect = restricted.effects or effectEvent(success)
+        restricted.effects=nil
+        if effect then core.dirty.effects = true end
+        local form=restricted.form or affectsShadow(success)
+        restricted.form=nil
+        if not form then
+            return effect
+        end
+    end
+    if name == "PLAYER_ENTERING_WORLD" and class and scalar(arg,"boolean") == false
+        and scalar(success,"boolean") == false then flag = "zone"; core.dirty.form = true end
+    if name == "UNIT_DISPLAYPOWER" and class ~= "DRUID" then return end
+    if flag == "info" then
+        local id = scalar(arg,"number")
+        if not id then return end
+        local tracked = pending[id] or missingIcons[id]
+        for slot = 16, 17 do
+            if waitingWeapons[slot] == id then core.dirty[slot] = true; tracked = true end
+        end
+        if not tracked then return end
+        if pending[id] or missingIcons[id] then
+            core.dirty.loaded = core.dirty.loaded or {}
+            core.dirty.loaded[id] = scalar(success,"boolean") ~= false
+        end
+    elseif flag == "weapon" then
+        local slot = scalar(arg,"number")
+        if slot and slot ~= 16 and slot ~= 17 then return end
+        if slot then core.dirty[slot] = true else core.dirty.weapon = true end
+    elseif flag == "level" then
+        core.dirty.newLevel = scalar(arg,"number")
+    end
+    if flag ~= "weapon" and flag ~= "info" then core.dirty[flag] = true end
+    return true
+end
+
+local function usesReceivedItem(list, loaded)
+    if not loaded or not list then return false end
+    for _, id in ipairs(list) do if loaded[id] ~= nil then return true end end
+    return false
+end
+
+function core.update(adapter)
+    local cfg = adapter.settings()
+    local d = core.dirty
+    core.dirty = {}
+    local previousLanguage = L
+    L = adapter.locale()
+    local languageChanged = previousLanguage ~= L
+    local optionsChanged = d.config
+    options = cfg
+    core.taintLog = cfg.taintDiagnostics
+    debugEnabled = cfg.performanceDebug == true
+    local start = timedStart()
+    if debugEnabled then stats.refresh = stats.refresh + 1 end
+    if d.regen then
+        d.effects=true
+        for flag in pairs(restricted) do d[flag] = true end
+        if restricted.bag then wipe(pending); wipe(metadata); wipe(missingIcons) end
+        wipe(restricted)
+    end
+    if d.world then
+        domain = "world"
+        cacheFoodNames()
+        class = playerClass("player")
+        wipe(pending)
+        wipe(metadata)
+        wipe(missingIcons)
+    end
+    domain = "bag"
+    if d.world then wipe(counts); wipe(failed)
+    elseif d.bag then
+        local changed = next(failed) or next(pending) or next(missingIcons) or d.regen
+        local partial=not changed and {} or nil
+        wipe(failed)
+        -- 只重新统计上次判断优先级时用到的物品。
+        for id,before in pairs(counts) do
+            local count=scalar(itemAPI(C_Item.GetItemCount,id,false,false,false),"number") or false
+            counts[id]=count
+            if (count==false)~=(before==false) or ((count or 0)>0)~= ((before or 0)>0) then
+                changed=true
+                if partial then partial[id]=true end
+            end
+        end
+        if changed then d.bagItems=partial end
+        if not changed then
+            d.bag=nil
+            if not next(d) and not languageChanged and not optionsChanged then
+                for _,row in pairs(core.rows) do
+                    if row.show then
+                        row.stacks=row.first and counts[row.first] or 0
+                    end
+                end
+                domain=nil
+                timedEnd(start)
+                return
+            end
+        end
+    end
+    for id, success in pairs(d.loaded or {}) do
+        pending[id] = nil
+        if not success or not readItem(id) then failed[id] = true end
+    end
+    if d.bag then
+        for id in pairs(missingIcons) do if not (d.loaded and d.loaded[id] ~= nil) then readItem(id) end end
+        for id in pairs(pending) do if readItem(id) then pending[id] = nil end end
+    end
+    domain = "talent"
+    if d.world or d.talent then tree = talentTree() end
+    local previousRole,previousProfile = role,profile
+    domain = "form"
+    if d.world or d.talent or d.form or optionsChanged then role = currentRole() end
+    if d.world or d.talent or d.form or optionsChanged then profile=currentProfile() end
+    if previousProfile~=profile or optionsChanged then wipe(counts) end
+    domain = "level"
+    if d.world or d.level then level = d.newLevel or scalar(UnitLevel("player"),"number") or 1 end
+    domain = "zone"
+    if d.world or d.zone then regional = inRegion() end
+    domain = "weapon"
+    for slot = 16, 17 do
+        if d.world or d.weapon or d[slot] then weapons[slot] = weaponType(slot) end
+        if d.world or d.weapon or d[slot] or d.enchant or d.lock or d.regen then
+            core.coatings[slot] = ns.readCoating(slot, core.coatings[slot])
+        end
+    end
+
+    domain = "effects"
+    if d.lock then d.effects=true end
+    if d.world or d.effects then refreshEffects() end
+    domain = "bag"
+    local all = languageChanged or d.world or d.talent or optionsChanged or previousRole ~= role
+    for _, row in pairs(core.rows) do
+        local rule = row.cfg
+        local needs = not row.ready or all or ((d.level or (d.bag and (not d.bagItems or usesReceivedItem(row.list,d.bagItems)))) and rule.mode ~= "buff")
+            or (d.form and rule.kind=="burst") or (d.effects and (rule.kind=="food" or rule.kind=="long" or rule.kind=="special" or rule.kind=="flask" or (rule.kind=="burst" and rule.tracksEffect)))
+            or (rule.regional and d.zone)
+            or (rule.slot and (d.weapon or d[rule.slot])) or usesReceivedItem(row.list,d.loaded)
+        if needs then evaluate(row) end
+    end
+    resolve()
+    domain = nil
+    timedEnd(start)
+end
+
+
+for index, rule in ipairs(D.database) do
+    core.rows[index] = {cfg = rule, key = rule.label .. index}
+end
+core.coatings = {}
+core.metadata, core.counts = metadata, counts
+core.readable, core.scalar, core.record = readable, scalar, record
+function core.partial()
+    return effectUnknown or partialEffects
+end
+function core.preset()
+    return class, tree, role
+end
+
+-- 返回数值收益，两个宿主仅负责格式化文字。
+function core.gains(id, effect)
+    local result = {}
+    if not recommendationStats[id] or (effect and itemAura[id]==effect.spell) then return result end
+    for stat,amount in pairs(recommendationStats[id]) do
+        if statPriority(stat)>0 then
+            local previous = coveredAmount(id,stat,activeCoverage)
+            result[stat] = {previous=previous, amount=amount, delta=math.max(0,amount-previous)}
+        end
+    end
+    return result
+end
