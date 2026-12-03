@@ -172,7 +172,7 @@ local function applyAction(button,key,id,target,combat)
         local current=button.values
         if current["type"..key]==kind and current["item"..key]==item
             and current["target-slot"..key]==slot and current["unit"..key]==unit then return end
-        -- 战斗中仅清除不匹配的按键，新绑定等脱战后设置。
+        -- Clear only mismatched bindings during combat. Apply new bindings after combat.
         kind,item,slot,unit=nil,nil,nil,nil
     end
     attribute(button,"type"..key,kind)

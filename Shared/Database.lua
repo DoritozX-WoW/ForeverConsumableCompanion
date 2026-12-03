@@ -1,4 +1,4 @@
--- 从上游消耗品源码生成，更新方式见同步文档。
+-- Canonical catalogue migrated from the upstream consumables source.
 local _, ns = ...
 ns.data = {
     regionalNames = {

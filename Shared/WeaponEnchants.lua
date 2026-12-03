@@ -22,7 +22,7 @@ function ns.readCoating(slot, previous)
     local ms = scalar(chosen.timeLeft,"number")
     if ms and ms > 0 then
         result.expires = GetTime() + ms / 1000
-        -- 接口只给剩余毫秒，同一次涂层沿用首次观察的起点。
+        -- The API reports remaining milliseconds. Reuse the first observed start time for the same coating.
         result.start = previous and previous.id == result.id and previous.expires
             and math.abs(previous.expires-result.expires) < 1 and previous.start or GetTime()
         result.duration = result.expires - result.start

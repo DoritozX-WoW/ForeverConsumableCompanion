@@ -49,7 +49,7 @@ local function record(v)
     return v
 end
 
--- 先检查 71139 的保密状态，跳过禁止访问的列表。
+-- Check the build 71139 secrecy predicate before reading the aura list.
 local function auraLocked()
     local check=C_Secrets and C_Secrets.ShouldAurasBeSecret
     if not check then return InCombatLockdown() end
@@ -194,7 +194,7 @@ local function eligible(cfg)
     return true
 end
 
--- 仅使用已核对 Forever 物品链接和增益定义的法术编号。
+-- Use only aura spell IDs verified against Forever items and buffs.
 local instances,effects,activeCoverage,groupEffects={},{},{},{}
 local classAmounts,topSource,secondAmount={},{},{}
 local foodEffect
@@ -209,7 +209,7 @@ local function invalidateEffects()
     foodEffect=nil
 end
 
--- 由已核对的食物法术取得客户端名称，兼容共用名称的其他等级。
+-- Obtain localized food buff names from verified spells that share names across ranks.
 local spellName = C_Spell and C_Spell.GetSpellName or GetSpellInfo
 local foodNames = {}
 local function cacheFoodNames()
@@ -247,7 +247,7 @@ local function newer(a,b)
         or ((a.expires or 0)==(b.expires or 0) and (a.spell or 0)<(b.spell or 0))
 end
 
--- 原生时长对象返回真实秒数和帧时钟终点。读取受限时不进行换算。
+-- Native duration objects use real seconds and frame-clock end times. Skip conversion when access is restricted.
 local function readTimer(aura,instance,effect)
     local duration=scalar(aura.duration,"number")
     local expires=scalar(aura.expirationTime,"number")
@@ -395,7 +395,7 @@ local function usable(id)
     return true
 end
 
--- 属性收益用于推荐去重，实际增益互斥关系单独维护。
+-- Deduplicate recommendations by stat gain. Buff exclusivity is tracked separately.
 local function statPriority(stat)
     local entry=profile and profile[stat]
     if entry then return (128-entry%128)/128 end
@@ -423,7 +423,7 @@ local function addsRecommendation(id,covered,renew)
     return false
 end
 
--- 同档暴击药剂在职业增益出现后按剩余收益比较，得分相同保留原专精顺序。
+-- Rank equal-tier crit elixirs by remaining benefit after class buffs, preserving preset order on ties.
 local function needsCritRanking()
     for _,stat in ipairs(critComponents) do
         if activeCoverage[stat] or classAmounts[stat] then return true end
@@ -476,10 +476,10 @@ local function choose(list,covered,preferredAura,reorder)
     if matching then return matching,first end
     if first or unknown or not options.showMissing then return first,second end
     local shopping,shoppingScore=nil,-1
-    -- 购物建议与库存分开，缺货物品不能传给点击按钮。
+    -- Keep shopping suggestions separate from stock so missing items never become click actions.
     for _,id in ipairs(list) do
         local source=supplemental[id]
-        -- 获取任务的接取条件仅用于缺货提示。
+        -- Quest requirements apply only to acquisition hints.
         if (not source or level>=source.obtainLevel)
             and (not covered or addsRecommendation(id,covered)) and usable(id) then
             local item=itemData(id)
@@ -516,7 +516,7 @@ local function weaponType(slot)
     end
 end
 
--- 已核对的海加尔地图编号优先；副本缺少地图时再使用区域名称。
+-- Prefer verified Hyjal map IDs and fall back to zone names when instances lack map data.
 local function inRegion()
     local map = C_Map and C_Map.GetBestMapForUnit and scalar(C_Map.GetBestMapForUnit("player"), "number")
     for _ = 1, 8 do
@@ -550,7 +550,7 @@ local function evaluate(row)
             row.reason=effect.external and L.zanza
                 or (cfg.kind=="food" and L.fed or L.active)
         end
-        -- 分别确定当前增益和可点击的库存物品。
+        -- Resolve the active buff separately from items available for use.
         if allowed and entry and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
             row.offer,row.alt,row.purchase=choose(row.list,nil,row.effect and row.effect.spell)
         end
@@ -566,7 +566,7 @@ local function coverItem(id,covered)
     for index,amount in pairs(amounts) do covered[index]=math.max(covered[index] or 0,amount) end
 end
 
--- 按属性整理普通药剂推荐，实际互斥组另行选择。
+-- Group ordinary elixirs by stat and resolve exclusive groups separately.
 local function resolve()
     local winners,scores,covered={},{},{}
     for index,amount in pairs(activeCoverage) do covered[index]=amount end
@@ -641,7 +641,7 @@ local routing = {
     ZONE_CHANGED="zone", ZONE_CHANGED_INDOORS="zone", ZONE_CHANGED_NEW_AREA="zone",
     GET_ITEM_INFO_RECEIVED="info", WEAPON_ENCHANT_CHANGED="enchant", WEAPON_SLOT_CHANGED="enchant"
 }
--- 检查客户端支持情况后再注册 Forever 的额外事件。
+-- Register additional Forever events only when the client supports them.
 if C_EventUtils and C_EventUtils.IsEventValid then
     routing.ACTIVE_COMBAT_CONFIG_CHANGED = "talent"
     routing.PLAYER_SPECIALIZATION_CHANGED = "talent"
@@ -735,7 +735,7 @@ function core.update(adapter)
         local changed = next(failed) or next(pending) or next(missingIcons) or d.regen
         local partial=not changed and {} or nil
         wipe(failed)
-        -- 只重新统计上次判断优先级时用到的物品。
+        -- Recount only items inspected by the previous priority calculation.
         for id,before in pairs(counts) do
             local count=scalar(itemAPI(C_Item.GetItemCount,id,false,false,false),"number") or false
             counts[id]=count
@@ -818,7 +818,7 @@ function core.preset()
     return class, tree, role
 end
 
--- 返回数值收益，两个宿主仅负责格式化文字。
+-- Return numeric gains for both hosts to format.
 function core.gains(id, effect)
     local result = {}
     if not recommendationStats[id] or (effect and itemAura[id]==effect.spell) then return result end
