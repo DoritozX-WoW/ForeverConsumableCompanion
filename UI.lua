@@ -1,7 +1,8 @@
 local _, ns = ...
-local anchor, handle, grip
+local iconSize, labelHeight, labelGap = 40, 16, 2
+local anchor, handle, grip, anchorHeight
 local views, order = {}, {}
-local timer, deadline
+local timer, deadline, positionPending
 local function label(parent, font, point, x, y)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
     text:SetPoint(point, parent, point, x, y)
@@ -10,7 +11,7 @@ end
 
 local function createIcon(row)
     local frame = CreateFrame("Frame", nil, anchor)
-    frame:SetSize(40,40)
+    frame:SetSize(iconSize,iconSize)
     local icon = frame:CreateTexture(nil,"ARTWORK")
     icon:SetAllPoints()
     local cd = CreateFrame("Cooldown",nil,frame,"CooldownFrameTemplate")
@@ -24,7 +25,12 @@ local function createIcon(row)
     local count = label(face,"NumberFontNormal","BOTTOMRIGHT",-1,1)
     local badge = label(face,"GameFontNormal","TOPRIGHT",-1,-1)
     badge:SetText("?")
-    local category = label(face,"GameFontNormalSmall","BOTTOM",0,1)
+    local category = face:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    category:SetPoint("TOP",frame,"BOTTOM",0,-labelGap)
+    category:SetSize(iconSize,labelHeight)
+    category:SetWordWrap(false)
+    category:SetMaxLines(1)
+    category:Hide()
     local glow = face:CreateTexture(nil,"OVERLAY")
     glow:SetAtlas("bags-glow-white")
     glow:SetVertexColor(1,.68,.12)
@@ -40,6 +46,8 @@ local function createIcon(row)
 end
 
 function ns.position()
+    if InCombatLockdown() and anchor:IsProtected() then positionPending=true; return end
+    positionPending=false
     local cfg = ns.config
     anchor:SetScale(cfg.scale)
     anchor:ClearAllPoints()
@@ -108,7 +116,11 @@ local function updateIcon(view,row,L,now)
         view.missing=row.missing
     end
     if view.quantity~=count then view.count:SetText(count); view.quantity=count end
-    if view.language~=L then view.category:SetText(L[cfg.label]); view.language=L end
+    if ns.config.showCategories and view.language~=L then
+        view.category:SetText(L[cfg.label])
+        view.language=L
+    end
+    view.category:SetShown(ns.config.showCategories)
     view.glow:SetShown(glow==true)
     view.badge:SetShown(unknown==true)
     return nextTime
@@ -122,6 +134,8 @@ end
 
 function ns.render()
     local now,L,nextTime=GetTime(),ns.locale(),nil
+    local inCombat=InCombatLockdown()
+    if positionPending and not inCombat then ns.position() end
     local lengths={0,0}
     for _,row in ipairs(order) do
         local coat=row.cfg.slot and ns.engine.coatings[row.cfg.slot]
@@ -131,24 +145,37 @@ function ns.render()
             lengths[line]=lengths[line]+1
         end
     end
+    local gap=ns.config.iconSpacing
+    local labelSpace=ns.config.showCategories and (labelGap+labelHeight) or 0
+    local rowHeight=iconSize+labelSpace
+    local twoRows=lengths[1]>0 and lengths[2]>0
+    local height=twoRows and (2*rowHeight+gap) or rowHeight
+    if anchorHeight~=height and not (inCombat and anchor:IsProtected()) then
+        anchor:SetHeight(height)
+        anchorHeight=height
+    end
     local used={0,0}
     for _,row in ipairs(order) do
         local v=views[row.cfg.index]
+        local canLayout=not inCombat or not v.frame:IsProtected()
         ns.bind(row,v.frame)
         if row.visible then
             local line=row.cfg.slot and 2 or 1
-            local x=(used[line]-(lengths[line]-1)/2)*42
+            local x=(used[line]-(lengths[line]-1)/2)*(iconSize+gap)
+            -- ラベルを含む行全体の中心を基準に、アイコンの中心へ戻す。
+            local y=labelSpace/2
+            if twoRows then y=y+(line==1 and 1 or -1)*(rowHeight+gap)/2 end
             used[line]=used[line]+1
-            if v.x~=x then
+            if canLayout and (v.x~=x or v.y~=y) then
                 v.frame:ClearAllPoints()
-                v.frame:SetPoint("CENTER",anchor,"CENTER",x,line==1 and 23 or -23)
-                v.x=x
+                v.frame:SetPoint("CENTER",anchor,"CENTER",x,y)
+                v.x,v.y=x,y
             end
             local boundary=updateIcon(v,row,L,now)
             if boundary and (not nextTime or boundary<nextTime) then nextTime=boundary end
         end
         local shown=row.visible and true or false
-        if shown~=v.frame:IsShown() then v.frame:SetShown(shown) end
+        if canLayout and shown~=v.frame:IsShown() then v.frame:SetShown(shown) end
     end
     ns.refreshTooltip()
     if nextTime~=deadline then

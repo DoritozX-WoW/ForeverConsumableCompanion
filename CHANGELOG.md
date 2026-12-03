@@ -1,3 +1,11 @@
+# v0.1.0-alpha.2
+
+- Fill all native settings text at creation and on canvas refresh. Language changes immediately update titles, option values and buttons.
+- Category labels start hidden. Enable them in `/fcc` for a single line below each icon. Hover for the full category and item details.
+- The default gap is 6 UI pixels, adjustable from 0 to 24. Each row stays centered, with room for captions at every addon scale.
+
+设置页首次打开即可显示文字，切换语言会立即刷新。图标默认隐藏分类，可在 `/fcc` 中开启图标下方的单行标签。间距默认为 6，可在 0–24 之间调整。升级保留已有配置。
+
 # v0.1.0-alpha.1
 
 - First native addon for World of Warcraft Forever 1.60.1, interface 16001.

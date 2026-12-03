@@ -19,6 +19,8 @@ for _,list in ipairs(ns.data.lists) do
 end
 local function count(t) local n=0;for _ in pairs(t) do n=n+1 end;return n end
 assert(count(ids)==203 and #ns.data.lists==82 and count(ns.data.profileIDs)==28)
+local oldConfig={scale=1.25, x=17, y=-8, customValue="keep"}
+ForeverConsumableCompanionDB=oldConfig
 world.shadow=false
 fire("ADDON_LOADED","ForeverConsumableCompanion")
 fire("PLAYER_ENTERING_WORLD")
@@ -26,7 +28,8 @@ assert(#client.callbacks==1)
 drain()
 SlashCmdList.FOREVERCONSUMABLECOMPANION()
 assert(world.opened==9)
-world.panel.scripts.OnShow()
+assert(ns.config==oldConfig and ns.config.customValue=="keep" and ns.config.x==17 and ns.config.y==-8)
+assert(loadfile("tests/ui.lua"))(ns,client)
 local oil=row("manaOil",16)
 assert(oil.first==20748 and oil.button.template=="InsecureActionButtonTemplate")
 assert(oil.button.attributes.item2=="item:20747" and oil.button.attributes["target-slot2"]==16)

@@ -3,7 +3,7 @@ local defaults = {
     roleMode=1, regionalMode=1, crossWeaponOptions=false, showMissing=true,
     showBurst=false, showEmergency=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
-    language=1, x=0, y=0, scale=1, locked=true,
+    language=1, x=0, y=0, scale=1, locked=true, showCategories=false, iconSpacing=6,
 }
 ns.config = defaults
 function ns.locale()
@@ -57,7 +57,7 @@ ns.adapter = {
 
 local function initialize()
     local limits = {roleMode={1,7}, regionalMode={1,3}, coatingClickMode={1,3},
-        expiryWarning={0,600}, language={1,3}, scale={0.5,2}}
+        expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}}
     if type(ForeverConsumableCompanionDB) ~= "table" then ForeverConsumableCompanionDB = {} end
     ns.config = ForeverConsumableCompanionDB
     for key, default in pairs(defaults) do

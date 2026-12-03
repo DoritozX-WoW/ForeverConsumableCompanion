@@ -2,9 +2,24 @@ dofile("tests/mock.lua")
 
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
 local function widget(parent)
-    local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true}
+    local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
     for name in ("SetSize SetWidth SetAllPoints EnableMouse SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren"):gmatch("%S+") do
         w[name]=function() end
+    end
+    function w:SetWidth(width) self.width=width end
+    function w:SetHeight(height) self.height=height end
+    function w:SetSize(width,height) self.width,self.height=width,height end
+    function w:SetScale(scale) self.scale=scale end
+    function w:SetMaxLines(n) self.maxLines=n end
+    function w:SetWordWrap(v) self.wrap=v end
+    function w:SetChecked(v) self.checked=v end
+    function w:GetChecked() return self.checked end
+    function w:HookScript(name,fn)
+        local previous=self.scripts[name]
+        self.scripts[name]=function(...)
+            if previous then previous(...) end
+            fn(...)
+        end
     end
     function w:SetPoint(...) self.point={...} end
     function w:ClearAllPoints() self.point=nil end
@@ -19,16 +34,25 @@ local function widget(parent)
     function w:RegisterEvent(name) self.events[name]=true end
     function w:RegisterUnitEvent(name,unit) self.events[name]=unit end
     function w:UnregisterEvent(name) self.events[name]=nil end
-    function w:IsProtected() return false end
+    function w:IsProtected() return self.protected==true end
     function w:SetAttribute(k,v)
         assert(not world.combat or v==nil)
         self.attributes[k]=v
     end
     function w:GetAttribute(k) return self.attributes[k] end
     function w:CreateTexture() return widget(self) end
-    function w:CreateFontString() return widget(self) end
+    function w:CreateFontString(_,layer,font)
+        local child=widget(self)
+        child.layer,child.font=layer,font
+        self.strings[#self.strings+1]=child
+        return child
+    end
     function w:SetText(t) self.text=t end
-    function w:SetValue(v) self.value=v end
+    function w:SetValue(v)
+        if self.value==v then return end
+        self.value=v
+        if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end
+    end
     function w:SetAlpha(v) self.alpha=v end
     function w:SetTexture(id) self.texture=id end
     function w:SetDesaturated(v) self.gray=v end
@@ -40,6 +64,7 @@ UIParent=widget()
 function CreateFrame(kind,name,parent,template)
     local f=widget(parent)
     if name then assert(not _G[name]); _G[name]=f end
+    if parent then parent.children[#parent.children+1]=f end
     f.kind,f.template=kind,template
     frames[#frames+1]=f
     if kind=="Cooldown" then parent.cooldown=f end

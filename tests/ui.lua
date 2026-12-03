@@ -1,0 +1,129 @@
+local ns,client=...
+local body=world.panel.children[1].children[1]
+local function stringsByText(parent,text)
+    for _,s in ipairs(parent.strings) do if s.text==text then return s end end
+    for _,w in ipairs(parent.children) do
+        local found=stringsByText(w,text)
+        if found then return found end
+    end
+end
+local function controlByText(text)
+    for _,w in ipairs(body.children) do if w.text==text then return w end end
+    error(text)
+end
+local function assertLabels()
+    local L=ns.locale()
+    for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showBurst",
+        "showEmergency","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "taintDiagnostics","locked","scale","showCategories","iconSpacing","language"}) do
+        local title=assert(stringsByText(body,L["option_"..key]),key)
+        assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
+    end
+    for _,key in ipairs({"roleMode","regionalMode","coatingClickMode","language"}) do
+        controlByText(L[key..ns.config[key]])
+    end
+    controlByText(L.resetPosition)
+    controlByText(L.statsButton)
+end
+
+-- OnShow が一度も来ない場合と、既に表示中のキャンバスの更新を確認する。
+assertLabels()
+local reset=controlByText(ns.locale().resetPosition)
+reset:SetText("")
+world.panel:OnRefresh()
+assertLabels()
+world.panel.scripts.OnShow(world.panel)
+for _=1,3 do
+    local selector=controlByText(ns.locale()["language"..ns.config.language])
+    selector.scripts.OnClick(selector)
+    assertLabels()
+end
+assert(ns.config.language==1 and ns.locale()==ns.zhCN)
+world.locale="enUS"
+world.panel:OnRefresh()
+assertLabels()
+assert(ns.locale()==ns.enUS)
+world.locale="zhCN"
+world.panel:OnRefresh()
+client.drain()
+
+local function checkLayout(gap, labels, scale)
+    local lanes={{},{}}
+    for _,row in ipairs(ns.engine.rows) do
+        if row.visible and row.button then
+            local frame=row.button.parent
+            local text=frame.children[2].strings[3]
+            assert(text:IsShown()==labels)
+            if labels then
+                assert(text.text==ns.locale()[row.cfg.label])
+                assert(text.point[1]=="TOP" and text.point[3]=="BOTTOM" and text.point[5]<0)
+                assert(text.width<=frame.width and text.maxLines==1 and text.wrap==false)
+            end
+            assert(frame.parent.scale==scale)
+            local lane=lanes[row.cfg.slot and 2 or 1]
+            lane[#lane+1]=frame
+        end
+    end
+    for _,lane in ipairs(lanes) do
+        assert(#lane>=2)
+        table.sort(lane,function(a,b)return a.point[4]<b.point[4] end)
+        assert(lane[1].point[4]+lane[#lane].point[4]==0)
+        for i=2,#lane do assert(lane[i].point[4]-lane[i-1].point[4]==40+gap) end
+    end
+    local top,bottom=lanes[1][1],lanes[2][1]
+    local text=top.children[2].strings[3]
+    local extra=labels and text.height-text.point[5] or 0
+    assert((top.point[5]-bottom.point[5]-40-extra)*scale>=gap*scale-.001)
+    assert(math.abs(top.point[5]+bottom.point[5]-extra)<.001)
+    top.scripts.OnEnter(top)
+    assert(client.lines()[1]==ns.locale()[top.ownerRow.cfg.label])
+end
+
+assert(ns.config.showCategories==false and ns.config.iconSpacing==6)
+checkLayout(6,false,1.25)
+local toggle=stringsByText(body,ns.locale().option_showCategories).point[2]
+toggle:SetChecked(true)
+toggle.scripts.OnClick(toggle)
+client.drain()
+checkLayout(6,true,1.25)
+local slider
+for _,w in ipairs(body.children) do if w.kind=="Slider" and w.value==6 then slider=w end end
+assert(slider):SetValue(16)
+client.drain()
+ns.config.scale=2
+ns.configure()
+client.drain()
+checkLayout(16,true,2)
+local tracked
+for _,r in ipairs(ns.engine.rows) do if r.visible and r.button then tracked=r;break end end
+local frame=tracked.button.parent
+local left,right=tracked.button.attributes.item1,tracked.button.attributes.item2
+frame.protected,world.combat=true,true
+local oldPoint=frame.point
+slider:SetValue(0)
+client.drain()
+assert(frame.point==oldPoint and tracked.button.attributes.item1==left and tracked.button.attributes.item2==right)
+world.combat,frame.protected=false,false
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
+checkLayout(0,true,2)
+toggle:SetChecked(false)
+toggle.scripts.OnClick(toggle)
+client.drain()
+checkLayout(0,false,2)
+world.bag={}
+client.fire("BAG_UPDATE_DELAYED")
+client.drain()
+local missing=0
+for _,r in ipairs(ns.engine.rows) do
+    if r.visible and r.missing then
+        local f=r.button.parent
+        assert(f.children[2].strings[1].text=="0" and not f.children[2].strings[3]:IsShown())
+        missing=missing+1
+    end
+end
+assert(missing>0)
+for _,list in ipairs(ns.data.lists) do for _,id in ipairs(list) do world.bag[id]=3 end end
+client.fire("BAG_UPDATE_DELAYED")
+client.drain()
+print("PASS settings initialization, bilingual refresh, migration, tooltips and scaled two-row layout")

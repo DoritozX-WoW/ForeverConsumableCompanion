@@ -3,13 +3,15 @@ local fields = {
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showBurst"}, {"showEmergency"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
-    {"scale",0.5,2,0.05}, {"language",3},
+    {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
 local extra = {
     drag={"拖动 FCC 图标组","Drag FCC icons"},
     option_locked={"锁定图标位置","Lock icon position"},
     option_scale={"图标缩放","Icon scale"},
+    option_showCategories={"在图标下方显示分类文字","Show category labels below icons"},
+    option_iconSpacing={"图标间距（像素）","Icon spacing (pixels)"},
     resetPosition={"恢复默认位置","Reset position"},
     stats={"刷新 %d 次，合并调度 %d 次，推荐计算 %d 次，物品查询 %d 次，天赋查询 %d 次，计算耗时 %.2f 毫秒",
            "%d refreshes, %d scheduled updates, %d evaluations, %d item queries, %d talent queries, %.2f ms computing"},
@@ -25,8 +27,7 @@ end
 
 function ns.createSettings()
     local panel = CreateFrame("Frame")
-    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion")
-    Settings.RegisterAddOnCategory(category)
+    panel:Hide()
     local scroll = CreateFrame("ScrollFrame",nil,panel,"UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT",12,-12)
     scroll:SetPoint("BOTTOMRIGHT",-30,12)
@@ -34,16 +35,19 @@ function ns.createSettings()
     body:SetSize(550, #fields*44+72)
     scroll:SetScrollChild(body)
     local redraw = {}
+    local refreshing = false
     local function refresh()
+        refreshing = true
         for _, update in ipairs(redraw) do update() end
+        refreshing = false
     end
     local function change(key,value)
         ns.config[key]=value
-        ns.configure()
+        if key=="showCategories" or key=="iconSpacing" then ns.render() else ns.configure() end
         refresh()
     end
     local function caption(parent)
-        return parent:CreateFontString(nil,"ARTWORK","GameFontHighlight")
+        return parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     end
     for i, field in ipairs(fields) do
         local key = field[1]
@@ -58,9 +62,10 @@ function ns.createSettings()
             slider:SetMinMaxValues(field[2],field[3])
             slider:SetValueStep(field[4])
             slider:SetObeyStepOnDrag(true)
-            local value = caption(body)
+            local value = caption(slider)
             value:SetPoint("LEFT",slider,"RIGHT",10,0)
             slider:SetScript("OnValueChanged",function(_,v)
+                if refreshing then return end
                 v=math.floor(v/field[4]+.5)*field[4]
                 if math.abs(ns.config[key]-v)>.00001 then change(key,v) end
             end)
@@ -100,7 +105,12 @@ function ns.createSettings()
         reset:SetText(ns.locale().resetPosition)
         stats:SetText(ns.locale().statsButton)
     end
-    panel:SetScript("OnShow",refresh)
+    -- 表示状態が変わらなくても、初期化と標準キャンバスの再表示時に文字を設定する。
+    panel.OnRefresh=refresh
+    panel:HookScript("OnShow",refresh)
+    refresh()
+    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion")
+    Settings.RegisterAddOnCategory(category)
     SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
     SlashCmdList.FOREVERCONSUMABLECOMPANION=function() Settings.OpenToCategory(category:GetID()) end
 end
