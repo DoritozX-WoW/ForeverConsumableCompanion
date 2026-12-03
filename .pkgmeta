@@ -1,0 +1,17 @@
+package-as: ForeverConsumableCompanion
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+ignore:
+  - .github
+  - .gitattributes
+  - .gitignore
+  - .luacheckrc
+  - .upstream
+  - tests
+  - scripts
+  - docs
+  - README.md
+  - README.zh-CN.md
+  - wa
+  - Shared/migration-revision

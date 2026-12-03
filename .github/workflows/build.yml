@@ -1,0 +1,77 @@
+name: Build and publish
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.1 lua-check
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install lupa==2.8
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Check pinned sources, Lua syntax and globals
+        run: |
+          python scripts/shared.py
+          find Shared -name '*.lua' -exec luac5.1 -p '{}' \;
+          for file in Core.lua UI.lua Settings.lua tests/*.lua; do luac5.1 -p "$file"; done
+          luacheck Core.lua UI.lua Settings.lua Shared
+      - name: Test native addon and both host adapters
+        run: |
+          lua5.1 tests/addon.lua
+          python tests/parity.py
+      - name: Build and decode the WA import with the reference host
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 1.4.22 -R neroxrw/foreverauras -p ForeverAuras-1.4.22.zip -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          echo "608b7b7cadae588389ccc44abe73a90ca78dbbee8b16c9405bd1bc9704a3e8f4  ForeverAuras-1.4.22.zip" | sha256sum -c
+          unzip -q ForeverAuras-1.4.22.zip -d codec
+          cd "$GITHUB_WORKSPACE"
+          python wa/build.py --libs "$RUNNER_TEMP/codec/ForeverAuras/Libs"
+      - name: Package WoW Forever addon
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812
+        with:
+          args: -d -g forever
+          pandoc: 'false'
+      - name: Inspect installable ZIP and verify core blobs
+        run: python scripts/verify_zip.py .release/*.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: distribution
+          include-hidden-files: true
+          path: |
+            .release/*.zip
+            wa/dist/import.txt
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist
+      - name: Publish verified files
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish.py

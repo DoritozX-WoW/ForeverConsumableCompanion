@@ -1,0 +1,10 @@
+std = "lua51"
+max_line_length = false
+globals = {"ForeverConsumableCompanionDB", "SLASH_FOREVERCONSUMABLECOMPANION1", "SlashCmdList"}
+read_globals = {
+    "C_ClassTalents","C_EventUtils","C_Item","C_Map","C_Secrets","C_Spell","C_Timer",
+    "C_Traits","C_UnitAuras","CreateFrame","Enum","GameTooltip","GetInventoryItemID",
+    "GetInventoryItemLink","GetInventoryItemTexture","GetLocale","GetRealZoneText",
+    "GetSpellInfo","GetTime","GetZoneText","InCombatLockdown","Settings","UIParent",
+    "UnitClass","UnitLevel","UnitPowerType","debugprofilestop","issecretvalue","issecrettable","wipe",
+}

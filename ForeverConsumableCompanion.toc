@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Forever Consumable Companion
+## Notes: Class and talent consumable recommendations, buff timers and weapon coatings for WoW Forever.
+## Notes-zhCN: 无限服职业消耗品推荐、增益倒计时及武器涂层。
+## Author: DoritozX-WoW
+## Version: @project-version@
+## X-Curse-Project-ID: 1848049
+## SavedVariables: ForeverConsumableCompanionDB
+Shared/Locales/zhCN.lua
+Shared/Locales/enUS.lua
+Core.lua
+Shared/Database.lua
+Shared/Engine.lua
+Shared/WeaponEnchants.lua
+Shared/Actions.lua
+UI.lua
+Settings.lua

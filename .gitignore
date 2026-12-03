@@ -1,0 +1,6 @@
+.release/
+*.zip
+__pycache__/
+*.pyc
+.upstream/
+wa/dist/

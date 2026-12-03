@@ -1,0 +1,94 @@
+dofile("tests/mock.lua")
+
+local frames, callbacks, alarms, lines = {}, {}, {}, {}
+local function widget(parent)
+    local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true}
+    for name in ("SetSize SetWidth SetAllPoints EnableMouse SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren"):gmatch("%S+") do
+        w[name]=function() end
+    end
+    function w:SetPoint(...) self.point={...} end
+    function w:ClearAllPoints() self.point=nil end
+    function w:SetShown(v) self.shown=v end
+    function w:IsShown() return self.shown end
+    function w:Show() self.shown=true end
+    function w:Hide() self.shown=false end
+    function w:SetScript(name,fn) self.scripts[name]=fn end
+    function w:GetParent() return self.parent end
+    function w:GetFrameLevel() return self.level end
+    function w:SetFrameLevel(n) self.level=n end
+    function w:RegisterEvent(name) self.events[name]=true end
+    function w:RegisterUnitEvent(name,unit) self.events[name]=unit end
+    function w:UnregisterEvent(name) self.events[name]=nil end
+    function w:IsProtected() return false end
+    function w:SetAttribute(k,v)
+        assert(not world.combat or v==nil)
+        self.attributes[k]=v
+    end
+    function w:GetAttribute(k) return self.attributes[k] end
+    function w:CreateTexture() return widget(self) end
+    function w:CreateFontString() return widget(self) end
+    function w:SetText(t) self.text=t end
+    function w:SetValue(v) self.value=v end
+    function w:SetAlpha(v) self.alpha=v end
+    function w:SetTexture(id) self.texture=id end
+    function w:SetDesaturated(v) self.gray=v end
+    function w:SetCooldown(start,duration) self.start,self.duration=start,duration end
+    function w:Clear() self.start,self.duration=nil,nil end
+    return w
+end
+UIParent=widget()
+function CreateFrame(kind,name,parent,template)
+    local f=widget(parent)
+    if name then assert(not _G[name]); _G[name]=f end
+    f.kind,f.template=kind,template
+    frames[#frames+1]=f
+    if kind=="Cooldown" then parent.cooldown=f end
+    return f
+end
+SlashCmdList={}
+Settings={
+    RegisterCanvasLayoutCategory=function(panel) world.panel=panel; return {GetID=function()return 9 end} end,
+    RegisterAddOnCategory=function()end,
+    OpenToCategory=function(id) world.opened=id end,
+}
+C_Timer={
+    After=function(seconds,fn) assert(seconds==0);callbacks[#callbacks+1]=fn end,
+    NewTimer=function(seconds,fn)
+        local t={time=world.now+seconds, fn=fn, Cancel=function(self) self.cancelled=true end}
+        alarms[#alarms+1]=t
+        return t
+    end,
+}
+Enum={WeaponSlot={MainHand=0,OffHand=1},ItemEnchantType={Temporary=2,Imbue=3}}
+function C_Item.GetWeaponEnchantInfo(slot) return world.enchant[slot] or {} end
+function GetInventoryItemTexture(_,slot) return slot end
+GameTooltip={SetOwner=function()end,SetText=function(_,s) lines={s} end,
+    AddLine=function(_,s) lines[#lines+1]=s end,Show=function()end,Hide=function()end}
+local function fire(event,...)
+    for _,f in ipairs(frames) do
+        if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then
+            f.scripts.OnEvent(f,event,...)
+        end
+    end
+end
+local function drain()
+    while #callbacks>0 do table.remove(callbacks,1)() end
+end
+local function alarm()
+    local nextAlarm
+    for _,t in ipairs(alarms) do
+        if not t.cancelled and not t.fired then
+            assert(not nextAlarm,"重复的到期计时器")
+            nextAlarm=t
+        end
+    end
+    return nextAlarm
+end
+local function advance()
+    local t=assert(alarm())
+    world.now,t.fired=t.time,true
+    t.fn()
+    drain()
+end
+
+return {fire=fire, drain=drain, alarm=alarm, advance=advance, callbacks=callbacks, lines=function()return lines end}

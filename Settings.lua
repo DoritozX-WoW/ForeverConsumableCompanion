@@ -1,0 +1,106 @@
+local _, ns = ...
+local fields = {
+    {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
+    {"showBurst"}, {"showEmergency"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
+    {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
+    {"scale",0.5,2,0.05}, {"language",3},
+}
+
+local extra = {
+    drag={"拖动 FCC 图标组","Drag FCC icons"},
+    option_locked={"锁定图标位置","Lock icon position"},
+    option_scale={"图标缩放","Icon scale"},
+    resetPosition={"恢复默认位置","Reset position"},
+    stats={"刷新 %d 次，合并调度 %d 次，推荐计算 %d 次，物品查询 %d 次，天赋查询 %d 次，计算耗时 %.2f 毫秒",
+           "%d refreshes, %d scheduled updates, %d evaluations, %d item queries, %d talent queries, %.2f ms computing"},
+    statsButton={"查看性能统计","Show performance counters"},
+}
+for key, pair in pairs(extra) do ns.zhCN[key], ns.enUS[key] = pair[1], pair[2] end
+
+local function button(parent, width)
+    local b = CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    b:SetSize(width,23)
+    return b
+end
+
+function ns.createSettings()
+    local panel = CreateFrame("Frame")
+    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion")
+    Settings.RegisterAddOnCategory(category)
+    local scroll = CreateFrame("ScrollFrame",nil,panel,"UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT",12,-12)
+    scroll:SetPoint("BOTTOMRIGHT",-30,12)
+    local body = CreateFrame("Frame",nil,scroll)
+    body:SetSize(550, #fields*44+72)
+    scroll:SetScrollChild(body)
+    local redraw = {}
+    local function refresh()
+        for _, update in ipairs(redraw) do update() end
+    end
+    local function change(key,value)
+        ns.config[key]=value
+        ns.configure()
+        refresh()
+    end
+    local function caption(parent)
+        return parent:CreateFontString(nil,"ARTWORK","GameFontHighlight")
+    end
+    for i, field in ipairs(fields) do
+        local key = field[1]
+        local y = -(i-1)*44
+        local title = caption(body)
+        title:SetPoint("TOPLEFT",0,y)
+        local show
+        if field[4] then
+            local slider = CreateFrame("Slider",nil,body,"OptionsSliderTemplate")
+            slider:SetPoint("TOPLEFT",4,y-18)
+            slider:SetWidth(235)
+            slider:SetMinMaxValues(field[2],field[3])
+            slider:SetValueStep(field[4])
+            slider:SetObeyStepOnDrag(true)
+            local value = caption(body)
+            value:SetPoint("LEFT",slider,"RIGHT",10,0)
+            slider:SetScript("OnValueChanged",function(_,v)
+                v=math.floor(v/field[4]+.5)*field[4]
+                if math.abs(ns.config[key]-v)>.00001 then change(key,v) end
+            end)
+            show=function()
+                slider:SetValue(ns.config[key])
+                value:SetText(key=="scale" and ("%.0f%%"):format(ns.config[key]*100) or tostring(ns.config[key]))
+            end
+        elseif field[2] then
+            local selector = button(body,380)
+            selector:SetPoint("TOPLEFT",0,y-16)
+            selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
+            show=function() selector:SetText(ns.locale()[key..ns.config[key]]) end
+        else
+            local toggle = CreateFrame("CheckButton",nil,body,"UICheckButtonTemplate")
+            toggle:SetSize(24,24)
+            toggle:SetPoint("TOPLEFT",0,y+4)
+            title:ClearAllPoints()
+            title:SetPoint("LEFT",toggle,"RIGHT",4,0)
+            toggle:SetScript("OnClick",function(self) change(key,self:GetChecked()==true) end)
+            show=function() toggle:SetChecked(ns.config[key]) end
+        end
+        redraw[#redraw+1]=function() title:SetText(ns.locale()["option_"..key]); show() end
+    end
+    local reset = button(body,160)
+    reset:SetPoint("TOPLEFT",0,-#fields*44)
+    reset:SetScript("OnClick",function()
+        ns.config.x,ns.config.y=0,0
+        ns.position()
+    end)
+    local stats = button(body,200)
+    stats:SetPoint("LEFT",reset,"RIGHT",8,0)
+    stats:SetScript("OnClick",function()
+        local s=ns.engine.stats
+        print(ns.locale().stats:format(s.refresh,s.broadcasts,s.evaluations,s.items,s.talents,s.cpuMs))
+    end)
+    redraw[#redraw+1]=function()
+        reset:SetText(ns.locale().resetPosition)
+        stats:SetText(ns.locale().statsButton)
+    end
+    panel:SetScript("OnShow",refresh)
+    SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
+    SlashCmdList.FOREVERCONSUMABLECOMPANION=function() Settings.OpenToCategory(category:GetID()) end
+end

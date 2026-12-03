@@ -1,0 +1,95 @@
+-- 每个独立根组拥有一份运行实例，子图标仅转换状态与接收点击。
+local function mount(env, index, root, factory)
+    local name = "FCCSharedWA_" .. root.uid:gsub(".",function(c) return ("%02x"):format(string.byte(c)) end)
+    local frame = _G[name] or CreateFrame("Frame",name)
+    local ns = frame.instance
+    if not ns or ns.factory ~= factory then
+        if ns then ns.stop() end
+        ns = {factory=factory, regions={}, root=root.id, config=root.config}
+        frame.instance=ns
+        function ns.locale()
+            local language=ns.config.language
+            if language==2 or (language~=3 and GetLocale()=="zhCN") then return ns.zhCN end
+            return ns.enUS
+        end
+        function ns.diagnostic(message)
+            if ns.config.taintDiagnostics then print(ns.locale().diag:format(message)) end
+        end
+        ns.adapter={
+            settings=function() return ns.config end,
+            locale=ns.locale,
+            diagnostic=ns.diagnostic,
+            present=function()
+                for i,region in pairs(ns.regions) do ns.bind(ns.engine.rows[i],region) end
+                ns.refreshTooltip()
+                WeakAuras.ScanEvents("FCC_SHARED_UPDATED",ns)
+            end,
+        }
+        install(ns)
+        local diagnostics={ADDON_ACTION_BLOCKED=true,ADDON_ACTION_FORBIDDEN=true,REPLACE_ENCHANT=true}
+        local queued
+        local observed={}
+        function ns.schedule()
+            if queued then return end
+            queued=true
+            C_Timer.After(0,function()
+                queued=false
+                if frame.instance~=ns or not next(ns.regions) then return end
+                local data=WeakAuras.GetData(ns.root)
+                if not data then ns.stop(); return end
+                ns.config=data.config or {}
+                for key,value in pairs(ns.config) do
+                    if observed[key]~=value then ns.engine.dirty.config=true; observed[key]=value end
+                end
+                if ns.engine.dirty.config then
+                    for event in pairs(diagnostics) do
+                        if ns.config.taintDiagnostics then frame:RegisterEvent(event) else frame:UnregisterEvent(event) end
+                    end
+                end
+                ns.engine.update(ns.adapter)
+                ns.adapter.present()
+            end)
+        end
+        local function detach(i)
+            local region=ns.regions[i]
+            ns.regions[i]=nil
+            local row=ns.engine.rows[i]
+            if row.button then
+                row.show=false
+                row.first,row.second=nil,nil
+                ns.bind(row,region)
+                ns.leaveTooltip(row.button)
+            end
+        end
+        function ns.stop()
+            if frame.instance~=ns then return end
+            for i in pairs(ns.regions) do detach(i) end
+            frame:UnregisterAllEvents()
+            frame:SetScript("OnEvent",nil)
+            frame.instance=nil
+        end
+        function ns.detach(i)
+            detach(i)
+            if not next(ns.regions) then ns.stop() end
+        end
+        frame:SetScript("OnEvent",function(_,event,arg,detail)
+            if not WeakAuras.IsAuraLoaded(ns.root) then ns.stop(); return end
+            if diagnostics[event] then
+                local L=ns.locale()
+                ns.diagnostic(event=="REPLACE_ENCHANT" and L.replace or L.blocked:format(event,
+                    ns.engine.scalar(arg,"string") or L.unknown, ns.engine.scalar(detail,"string") or L.unknown))
+            elseif ns.engine.collect(event,arg,detail) then ns.schedule() end
+        end)
+        for event in pairs(ns.engine.routing) do
+            if C_EventUtils.IsEventValid(event) then
+                if event=="UNIT_AURA" or event=="UNIT_DISPLAYPOWER" then frame:RegisterUnitEvent(event,"player")
+                else frame:RegisterEvent(event) end
+            end
+        end
+    end
+    ns.regions[index]=env.region
+    env.fcc,env.fccIndex=ns,index
+    ns.engine.dirty.config=true
+    ns.schedule()
+end
+return mount
