@@ -105,7 +105,7 @@ function ns.createSettings()
         reset:SetText(ns.locale().resetPosition)
         stats:SetText(ns.locale().statsButton)
     end
-    -- 表示状態が変わらなくても、初期化と標準キャンバスの再表示時に文字を設定する。
+    -- Populate captions at creation and when the native canvas refreshes an already visible panel.
     panel.OnRefresh=refresh
     panel:HookScript("OnShow",refresh)
     refresh()

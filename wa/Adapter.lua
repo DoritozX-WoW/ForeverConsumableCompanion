@@ -1,4 +1,4 @@
--- 每个独立根组拥有一份运行实例，子图标仅转换状态与接收点击。
+-- Each root owns one engine. Child icons adapt state and handle clicks.
 local function mount(env, index, root, factory)
     local name = "FCCSharedWA_" .. root.uid:gsub(".",function(c) return ("%02x"):format(string.byte(c)) end)
     local frame = _G[name] or CreateFrame("Frame",name)

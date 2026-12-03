@@ -162,7 +162,7 @@ function ns.render()
         if row.visible then
             local line=row.cfg.slot and 2 or 1
             local x=(used[line]-(lengths[line]-1)/2)*(iconSize+gap)
-            -- ラベルを含む行全体の中心を基準に、アイコンの中心へ戻す。
+            -- Offset the icon center from the center of the row including its caption.
             local y=labelSpace/2
             if twoRows then y=y+(line==1 and 1 or -1)*(rowHeight+gap)/2 end
             used[line]=used[line]+1

@@ -24,13 +24,14 @@ jobs:
       - name: Check pinned sources, Lua syntax and globals
         run: |
           python scripts/shared.py
-          find Shared -name '*.lua' -exec luac5.1 -p '{}' \;
+          find Shared -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
           for file in Core.lua UI.lua Settings.lua tests/*.lua; do luac5.1 -p "$file"; done
           luacheck Core.lua UI.lua Settings.lua Shared
       - name: Test native addon and both host adapters
         run: |
           lua5.1 tests/addon.lua
           python tests/parity.py
+          python -m unittest discover -s tests -p test_release.py
       - name: Build and decode the WA import with the reference host
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,10 +43,10 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python wa/build.py --libs "$RUNNER_TEMP/codec/ForeverAuras/Libs"
       - name: Package WoW Forever addon
-        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812
-        with:
-          args: -d -g forever
-          pandoc: 'false'
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/01e8631a69c69d7654c788d152630d5fed9e3812/release.sh -o "$RUNNER_TEMP/release.sh"
+          # Standalone mode also packages a branch tip that already has a tag.
+          env -u GITHUB_ACTIONS bash "$RUNNER_TEMP/release.sh" -t "$GITHUB_WORKSPACE" -d -g forever
       - name: Inspect installable ZIP and verify core blobs
         run: python scripts/verify_zip.py .release/*.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -59,13 +60,22 @@ jobs:
   publish:
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
     needs: build
+    concurrency:
+      group: publish-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
+      actions: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+      - name: Require a successful main push build of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow build.yml --branch main --event push --commit "$GITHUB_SHA" --json conclusion | jq -e 'any(.[]; .conclusion == "success")'
       - uses: actions/download-artifact@v4
         with:
           name: distribution

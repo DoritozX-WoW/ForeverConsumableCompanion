@@ -10,6 +10,6 @@ Active buffs dim. Zero stock appears in grey. A question mark identifies unavail
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-The initial alpha targets Forever 1.60.1.71139 and interface 16001. Native UI and combat interaction still require in-game acceptance. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+Beta **v0.1.0-beta.1** targets Forever 1.60.1 (interface 16001). In-game testing on the Chinese client confirmed that settings text is visible and consumable icon labels no longer overlap. Upgrading from alpha.2 preserves existing settings. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

@@ -26,7 +26,7 @@ local function assertLabels()
     controlByText(L.statsButton)
 end
 
--- OnShow が一度も来ない場合と、既に表示中のキャンバスの更新を確認する。
+-- Exercise initialization without OnShow and refresh an already visible canvas.
 assertLabels()
 local reset=controlByText(ns.locale().resetPosition)
 reset:SetText("")

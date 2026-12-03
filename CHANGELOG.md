@@ -1,3 +1,11 @@
+# v0.1.0-beta.1
+
+- Promotes the tested alpha.2 UI to Beta. The project owner confirmed in the Chinese WoW Forever client (interface 16001) that settings text renders and consumable icon labels no longer overlap.
+- Packages and verifies the addon ZIP for both main and tag builds, including tagged branch tips. Publication retries reuse existing assets and guard the CurseForge upload.
+- Includes the independently built WA import. The addon uses the existing SavedVariables schema.
+
+国服实机验收通过：设置文字正常显示，消耗品图标文字不再重叠。本版沿用 alpha.2 的功能及配置，发布渠道升级为 Beta。
+
 # v0.1.0-alpha.2
 
 - Fill all native settings text at creation and on canvas refresh. Language changes immediately update titles, option values and buttons.

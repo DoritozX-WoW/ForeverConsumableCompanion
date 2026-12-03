@@ -9,10 +9,17 @@ from shared import sources
 def verify(path):
     folder = "ForeverConsumableCompanion/"
     with ZipFile(path) as archive:
+        bad = archive.testzip()
+        if bad:
+            raise ValueError(f"CRC check failed for {bad}")
+        if len(archive.namelist()) != len(set(archive.namelist())):
+            raise ValueError("Duplicate ZIP member")
         files = {n for n in archive.namelist() if not n.endswith("/")}
         toc = folder + "ForeverConsumableCompanion.toc"
         contents = archive.read(toc).decode("utf-8-sig")
         assert "## Interface: 16001" in contents and "@project-version@" not in contents
+        assert "## SavedVariables: ForeverConsumableCompanionDB" in contents.splitlines()
+        assert "## X-Curse-Project-ID: 1848049" in contents.splitlines()
         entries = {folder+p.strip() for p in contents.splitlines() if p.strip().endswith(".lua")}
         assert entries <= files
         for name, code in sources():
@@ -27,5 +34,6 @@ def verify(path):
 
 
 if __name__ == "__main__":
-    for filename in sys.argv[1:]:
-        verify(filename)
+    if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
+        raise SystemExit("Expected exactly one generated addon ZIP: " + repr(sys.argv[1:]))
+    verify(sys.argv[1])
