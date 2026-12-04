@@ -1,4 +1,4 @@
-# Unreleased
+# v0.1.1
 
 - Both the addon and WA show Blizzard's full item tooltip for the primary and alternate consumable. Out-of-stock recommendations show the quality-colored item name and a red zero-stock notice. Inventory, remaining charges, specialization, gains, acquisition hints and actual bindings stay visible as item data loads.
 

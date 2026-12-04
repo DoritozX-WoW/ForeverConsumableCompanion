@@ -47,6 +47,8 @@ The distributed LICENSE credits the original engine and catalogue maintainer and
 
 ### Native item tooltip acceptance
 
+On 2026-12-05 the project owner accepted the installed standalone addon candidate from commit `36a191a` on the Chinese Forever client for release as v0.1.1. The WA import passed automated verification.
+
 Use the same character to test the addon and WA separately on Forever 1.60.1 (interface 16001).
 
 - Hover a row with two different items. Compare each section against the client's item-link tooltip for name color, effects, stats, duration and restrictions. Check the actual left and right bindings and the physical quantity or remaining charges.
