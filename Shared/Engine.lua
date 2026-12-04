@@ -385,11 +385,11 @@ function core.chargeStock(id)
 end
 
 local function readItem(id)
-    local name, _, _, _, required = itemAPI(C_Item.GetItemInfo, id)
+    local name, _, quality, _, required = itemAPI(C_Item.GetItemInfo, id)
     name, required = scalar(name, "string"), scalar(required, "number")
     if name and required then
         local icon = itemAPI(C_Item.GetItemIconByID, id)
-        metadata[id] = {name=name, required=required, icon=scalar(icon,"number") or scalar(icon,"string")}
+        metadata[id] = {name=name, required=required, quality=scalar(quality,"number"), icon=scalar(icon,"number") or scalar(icon,"string")}
         missingIcons[id] = not metadata[id].icon or nil
         return metadata[id]
     end

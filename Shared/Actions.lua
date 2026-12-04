@@ -10,30 +10,92 @@ local function diagnosticMouse(button, key)
     if key == "RightButton" then id = row.second end
     ns.diagnostic(L.mouse:format(L[row.cfg.label], key, tostring(id), tostring(row.cfg.slot)))
 end
-local hoveredButton
+local hoveredButton, shownLines
+local requests = {}
+local drawTooltip
+
+-- Blizzard calls this when either item's native tooltip data changes.
+local function rebuildTooltip()
+    if hoveredButton and GameTooltip:IsOwned(hoveredButton) and shownLines then
+        drawTooltip()
+    end
+    return true
+end
+
+local function drawItem(entry)
+    local id = entry[1]
+    local info = {getterName="GetItemByID", getterArgs={id}, append=true, rebuildPreCall=rebuildTooltip}
+    if GameTooltip:ProcessInfo(info) then
+        requests[id] = nil
+        return
+    end
+
+    local r,g,b = 1,1,1
+    if entry[3] then r,g,b = C_Item.GetItemQualityColor(entry[3]) end
+    GameTooltip:AddLine(entry[2],r,g,b)
+    GameTooltip:AddLine(ns.locale().itemDetailsPending,.75,.75,.75,true)
+    if not requests[id] then
+        requests[id] = {}
+        C_Item.RequestLoadItemDataByID(id)
+    end
+end
+
+drawTooltip = function()
+    GameTooltip:ClearHandlerInfo()
+    GameTooltip:ClearLines()
+    for _,entry in ipairs(shownLines) do
+        if type(entry[1]) == "number" then drawItem(entry)
+        else GameTooltip:AddLine(unpack(entry)) end
+    end
+    GameTooltip:Show()
+end
+
+-- Only a request made for this hover can cause an asynchronous redraw.
+function ns.tooltipItemLoaded(event, id, success)
+    if not hoveredButton then return end
+    local request = requests[core.scalar(id,"number")]
+    if not request or request[event] or core.scalar(success,"boolean") ~= true then return end
+    request[event] = true
+    if not GameTooltip:IsOwned(hoveredButton) then return end
+    for _,entry in ipairs(shownLines or {}) do
+        if entry[1] == id then drawTooltip(); return end
+    end
+end
+
+local function sameLines(before, after)
+    if not before or #before ~= #after then return false end
+    for i,entry in ipairs(after) do
+        local previous = before[i]
+        if #entry ~= #previous then return false end
+        for j,value in ipairs(entry) do
+            if previous[j] ~= value then return false end
+        end
+    end
+    return true
+end
 local function boundAttribute(button,key,expected)
     local value=button:GetAttribute(key)
     return readable(value) and value==expected
 end
 
-local function gainHint(candidate,effect)
+local function gainHint(line,candidate,effect)
     local L = ns.locale()
     if recommendationStats[candidate] and not (effect and itemAura[candidate]==effect.spell) then
         if core.partial() then
-            GameTooltip:AddLine(L.partialGain,.85,.75,.45,true)
+            line(L.partialGain,.85,.75,.45,true)
         end
         if supplemental[candidate] then
-            GameTooltip:AddLine(L.estimatedOverlap,.8,.8,.8,true)
+            line(L.estimatedOverlap,.8,.8,.8,true)
         end
         for stat,gain in pairs(core.gains(candidate,effect)) do
             local unit=stat==critStat and "%" or ""
             local label=L[statNames[stat]]
             if gain.delta>0 and gain.previous>0 then
-                GameTooltip:AddLine(L.upgrade:format(label,gain.delta,unit,gain.previous,gain.amount),.6,1,.65,true)
+                line(L.upgrade:format(label,gain.delta,unit,gain.previous,gain.amount),.6,1,.65,true)
             elseif gain.previous>0 then
-                GameTooltip:AddLine(L.covered:format(label),.75,.75,.75,true)
+                line(L.covered:format(label),.75,.75,.75,true)
             else
-                GameTooltip:AddLine(L.gain:format(label,gain.amount,unit),.8,.9,.8,true)
+                line(L.gain:format(label,gain.amount,unit),.8,.9,.8,true)
             end
         end
     end
@@ -44,48 +106,69 @@ local function tooltip(button)
     local class, tree, role = core.preset()
     local row = button.ownerRow
     if not row or not row.show then return end
-    hoveredButton=button
     local cfg = row.cfg
-    GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
-    GameTooltip:SetText(L[cfg.label])
+    if hoveredButton ~= button or not GameTooltip:IsOwned(button) then
+        hoveredButton, shownLines = button, nil
+        wipe(requests)
+        GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
+    end
+    local entries = {}
+    local function line(...) entries[#entries+1] = {...} end
+    local function item(id)
+        local data = metadata[id]
+        if data then line(id,data.name,data.quality) end
+    end
+    if row.missing then
+        item(row.recommended)
+        line(L.zeroStock,1,.15,.15,true)
+    end
+    line(L[cfg.label],1,.82,0)
+    local reason = row.reason or (row.missing and L.purchaseReason) or (row.first and L.stockReason)
+    if reason then line(reason,.8,.85,1,true) end
     if core.taintLog and row.effect then
         local e=row.effect
-        GameTooltip:AddLine(L.clockHint:format(
+        line(L.clockHint:format(
             L[cfg.label],row.key,tostring(e.spell),tostring(e.clockSource or L.pendingSample),
             e.expires and ("%.1f"):format(e.expires-GetTime()) or L.unknown),.8,.85,1,true)
     end
     if cfg.slot then
         local coat = core.coatings[cfg.slot]
         local hand = cfg.slot == 16 and L.main or L.off
-        GameTooltip:AddLine(hand, .6, .8, 1)
+        line(hand, .6, .8, 1)
         if coat and coat.active then
-            GameTooltip:AddLine(L.currentBuff:format(coat.id and L.enchantID:format(coat.id) or L[cfg.label]), .8,.85,1,true)
+            line(L.currentBuff:format(coat.id and L.enchantID:format(coat.id) or L[cfg.label]), .8,.85,1,true)
         elseif coat and coat.unknown then
-            GameTooltip:AddLine(L.buffUnknown,1,.72,.18,true)
+            line(L.buffUnknown,1,.72,.18,true)
         end
     end
-    if cfg.note then GameTooltip:AddLine(L[cfg.note],1,.8,.2,true) end
+    if cfg.note then line(L[cfg.note],1,.8,.2,true) end
     if row.effect then
-        GameTooltip:AddLine(L.currentBuff:format(row.name),.8,.85,1,true)
+        line(L.currentBuff:format(row.name),.8,.85,1,true)
         if row.effect.timeUnknown then
-            GameTooltip:AddLine(L.timeUnknown,1,.72,.18,true)
+            line(L.timeUnknown,1,.72,.18,true)
         end
     elseif (core.partial()) and (cfg.kind=="food" or cfg.kind=="long" or cfg.kind=="special" or cfg.kind=="flask" or cfg.tracksEffect) then
-        GameTooltip:AddLine(L.buffUnknown,1,.72,.18,true)
+        line(L.buffUnknown,1,.72,.18,true)
     end
-    GameTooltip:AddLine(L.preset:format(L[class] or L.unassigned,L["tree"..tostring(tree)] or L.unassigned,L["role_"..tostring(role)] or L.unassigned),.6,.8,1,true)
+    line(L.preset:format(L[class] or L.unassigned,L["tree"..tostring(tree)] or L.unassigned,L["role_"..tostring(role)] or L.unassigned),.6,.8,1,true)
     local manual=cfg.slot and options.coatingClickMode==3
     local anyBound=false
-    if manual and metadata[row.first] then GameTooltip:AddLine(L.manualItem:format(metadata[row.first].name),1,.8,.2,true) end
+    if manual and metadata[row.first] then line(L.manualItem:format(metadata[row.first].name),1,.8,.2,true) end
     for key=1,2 do
         local id=row.first
         if key==2 then id=row.second end
         if id and metadata[id] then
+            if key == 1 or id ~= row.first then
+                line(key==1 and L.leftCandidate or L.rightCandidate,.6,.8,1)
+                item(id)
+            end
             local multi, uses = core.chargeStock(id)
             if multi then
                 local hint = uses and L.chargeStock:format(metadata[id].name,counts[id],uses)
                     or L.chargeFallback:format(metadata[id].name,counts[id] or L.unknown)
-                GameTooltip:AddLine(hint,1,1,1,true)
+                line(hint,1,1,1,true)
+            else
+                line(L.itemStock:format(counts[id] or L.unknown),1,1,1,true)
             end
         end
         if id and metadata[id] and not manual then
@@ -96,61 +179,67 @@ local function tooltip(button)
             if bound then
                 anyBound=true
                 local use=row.effect and itemAura[id] and itemAura[id]==row.effect.spell and L.refresh or L.use
-                GameTooltip:AddLine(L.bound:format(label,use,metadata[id].name,counts[id] or L.unknown),1,1,1,true)
+                line(L.bound:format(label,use,metadata[id].name,counts[id] or L.unknown),1,1,1,true)
             else
-                GameTooltip:AddLine(L.unbound:format(label,metadata[id].name),1,.72,.18,true)
+                line(L.unbound:format(label,metadata[id].name),1,.72,.18,true)
             end
-            gainHint(id,row.effect)
         end
+        if id then gainHint(line,id,row.effect) end
     end
-    if row.missing then gainHint(row.recommended) end
-    if cfg.mode=="buff" then GameTooltip:Show(); return end
+    if row.missing then gainHint(line,row.recommended) end
+    local function show()
+        if sameLines(shownLines,entries) then return end
+        shownLines = entries
+        drawTooltip()
+    end
+    if cfg.mode=="buff" then show(); return end
     local source=supplemental[row.first or row.recommended]
     if row.missing then
         if source then
-            GameTooltip:AddLine(L.out:format(row.name),1,.25,.2,true)
-            GameTooltip:AddLine(L.obtain:format(L["source"..(row.first or row.recommended)]),.9,.8,.4,true)
+            line(L.out:format(row.name),1,.25,.2,true)
+            line(L.obtain:format(L["source"..(row.first or row.recommended)]),.9,.8,.4,true)
         else
-            GameTooltip:AddLine(L.buy:format(row.name),1,.25,.2,true)
+            line(L.buy:format(row.name),1,.25,.2,true)
         end
-    elseif not row.first and not row.second then
-        GameTooltip:AddLine(row.effect and row.effect.external and row.reason or L.noAction,1,.5,.2,true)
+    elseif not row.first and not row.second and not row.reason then
+        line(L.noAction,1,.5,.2,true)
     end
     if source then
         if cfg.exclusive=="blasted" then
-            GameTooltip:AddLine(L.blastedSlot,.9,.8,.4,true)
+            line(L.blastedSlot,.9,.8,.4,true)
         elseif row.first==12451 or row.recommended==12451 then
-            GameTooltip:AddLine(L.strengthSlot,.9,.8,.4,true)
+            line(L.strengthSlot,.9,.8,.4,true)
         elseif row.first==12460 or row.recommended==12460 then
-            GameTooltip:AddLine(L.apSlot,.9,.8,.4,true)
+            line(L.apSlot,.9,.8,.4,true)
         else
-            GameTooltip:AddLine(L.unverifiedStack,.9,.8,.4,true)
+            line(L.unverifiedStack,.9,.8,.4,true)
         end
         if row.first==8410 or row.recommended==8410 then
-            GameTooltip:AddLine(L.roidsNote,.9,.8,.4,true)
+            line(L.roidsNote,.9,.8,.4,true)
         end
         if class=="HUNTER" and (row.first==12460 or row.recommended==12460) then
-            GameTooltip:AddLine(L.mightNote,.9,.8,.4,true)
+            line(L.mightNote,.9,.8,.4,true)
         end
     end
-    if InCombatLockdown() then GameTooltip:AddLine(L.combat,1,.7,.2,true) end
+    if InCombatLockdown() then line(L.combat,1,.7,.2,true) end
     if cfg.slot then
         local hand = cfg.slot == 16 and L.main or L.off
         local mode = options.coatingClickMode
         if mode == 3 then
-            GameTooltip:AddLine(L.manualCoat:format(hand),1,.8,.2,true)
+            line(L.manualCoat:format(hand),1,.8,.2,true)
         elseif mode == 2 and anyBound then
-            GameTooltip:AddLine(L.pickWeapon:format(hand),1,.8,.2,true)
+            line(L.pickWeapon:format(hand),1,.8,.2,true)
         elseif mode==1 and anyBound then
-            GameTooltip:AddLine(L.coatHand:format(hand),.8,.8,.8,true)
+            line(L.coatHand:format(hand),.8,.8,.8,true)
         end
     end
-    GameTooltip:Show()
+    show()
 end
 
 local function leaveTooltip(button)
     if hoveredButton~=button then return end
-    hoveredButton=nil
+    hoveredButton,shownLines=nil,nil
+    wipe(requests)
     if not GameTooltip.IsOwned or GameTooltip:IsOwned(button) then GameTooltip:Hide() end
 end
 

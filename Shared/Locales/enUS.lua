@@ -1,5 +1,12 @@
 local _, ns = ...
 ns.enUS = {
+    purchaseReason = "Fits your active profile and level. No eligible candidate is in your bags.",
+    stockReason = "Selected for your active profile and level from items in your bags.",
+    zeroStock = "Out of stock: 0",
+    itemStock = "In bags: %s",
+    leftCandidate = "Primary item",
+    rightCandidate = "Alternate item",
+    itemDetailsPending = "Item details are currently unavailable.",
     chargeStock = "%s: %d items, %d uses remaining",
     chargeFallback = "%s: %s items. Remaining uses unavailable; showing item count.",
     enchantID = "Temporary enchant #%d",

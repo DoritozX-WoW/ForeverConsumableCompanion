@@ -1,5 +1,12 @@
 local _, ns = ...
 ns.zhCN = {
+    purchaseReason = "符合当前角色预设和等级，背包中没有可用候选。",
+    stockReason = "已按当前角色预设、等级和背包库存选择。",
+    zeroStock = "库存不足：0",
+    itemStock = "背包数量：%s",
+    leftCandidate = "首选物品",
+    rightCandidate = "备选物品",
+    itemDetailsPending = "物品详情暂不可用。",
     chargeStock = "%s：%d 件，剩余可使用 %d 次",
     chargeFallback = "%s：%s 件。剩余次数不可读，图标显示物品数量。",
     enchantID = "临时附魔 #%d",
