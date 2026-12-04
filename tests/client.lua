@@ -1,4 +1,7 @@
 dofile("tests/mock.lua")
+LibStub, LibDBIconTooltip, LibDBIcon10_ForeverConsumableCompanion = nil, nil, nil
+strmatch = string.match
+securecallfunction = function(fn,...) return fn(...) end
 
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
 local function widget(parent)
@@ -9,6 +12,15 @@ local function widget(parent)
     function w:SetWidth(width) self.width=width end
     function w:GetWidth() return self.width end
     function w:GetHeight() return self.height end
+    function w:GetScript(name) return self.scripts[name] end
+    function w:SetParent(owner) self.parent=owner end
+    function w:GetName() return self.name end
+    function w:GetVertexColor() return 1,1,1 end
+    function w:CreateAnimationGroup() return widget(self) end
+    function w:CreateAnimation() return widget(self) end
+    for name in ("SetFrameStrata SetFixedFrameStrata SetFixedFrameLevel SetTexCoord SetOrder SetDuration SetFromAlpha SetToAlpha SetStartDelay SetToFinalAlpha LockHighlight UnlockHighlight"):gmatch("%S+") do
+        w[name]=function() end
+    end
     function w:GetCenter() return self.cx,self.cy end
     function w:GetEffectiveScale() return self.scale or 1 end
     function w:SetHighlightTexture(id) self.highlight=id end
@@ -39,8 +51,8 @@ local function widget(parent)
     end
     function w:IsShown() return self.shown end
     function w:IsMouseOver() return self.mouseOver==true end
-    function w:Show() self.shown=true end
-    function w:Hide() self.shown=false end
+    function w:Show() self:SetShown(true) end
+    function w:Hide() self:SetShown(false) end
     function w:SetScript(name,fn) self.scripts[name]=fn end
     function w:GetParent() return self.parent end
     function w:GetFrameLevel() return self.level end
@@ -83,7 +95,7 @@ function CreateFrame(kind,name,parent,template)
     local f=widget(parent)
     if name then assert(not _G[name]); _G[name]=f end
     if parent then parent.children[#parent.children+1]=f end
-    f.kind,f.template=kind,template
+    f.kind,f.template,f.name=kind,template,name
     frames[#frames+1]=f
     if kind=="Cooldown" then parent.cooldown=f end
     return f
@@ -115,7 +127,7 @@ GameTooltip={SetOwner=function(self,owner) self.owner=owner end,
 local function fire(event,...)
     for _,f in ipairs(frames) do
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then
-            f.scripts.OnEvent(f,event,...)
+            if f.scripts.OnEvent then f.scripts.OnEvent(f,event,...) end
         end
     end
 end

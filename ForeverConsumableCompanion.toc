@@ -6,6 +6,10 @@
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1848049
 ## SavedVariables: ForeverConsumableCompanionDB
+Libs/LibStub.lua
+Libs/CallbackHandler-1.0.lua
+Libs/LibDataBroker-1.1.lua
+Libs/LibDBIcon-1.0.lua
 Shared/Locales/zhCN.lua
 Shared/Locales/enUS.lua
 Core.lua

@@ -7,9 +7,16 @@ local function boot(saved)
         if path:match("%.lua$") then assert(loadfile(path))("ForeverConsumableCompanion",ns) end
     end
     ForeverConsumableCompanionDB=saved
+    local icons=LibStub("LibDBIcon-1.0")
+    local collected
+    icons.RegisterCallback("testCollector","LibDBIcon_IconCreated",function(_,frame) collected=frame end)
     client.fire("ADDON_LOADED","ForeverConsumableCompanion")
+    client.fire("PLAYER_LOGIN")
     client.drain()
-    return ns,client,assert(Minimap.children[1])
+    local name="ForeverConsumableCompanion"
+    assert(icons:GetButtonList()[1]==name and icons:GetMinimapButton(name)==collected)
+    assert(collected:GetName()=="LibDBIcon10_"..name and LibStub("LibDataBroker-1.1"):GetDataObjectByName(name).type=="launcher")
+    return ns,client,collected
 end
 
 local saved={locked=false,x=15,scale=1.25,extra="keep"}
@@ -17,7 +24,7 @@ local ns,client,button=boot(saved)
 assert(ns.config==saved and saved.showMinimap and saved.minimapAngle==225)
 assert(saved.locked==false and saved.x==15 and saved.scale==1.25 and saved.extra=="keep")
 assert(button:IsShown() and button.template==nil and button.dragButton=="LeftButton")
-assert(table.concat(button.clicks,",")=="LeftButtonUp,RightButtonUp" and not button.scripts.OnUpdate)
+assert(table.concat(button.clicks,",")=="anyUp" and not button.scripts.OnUpdate)
 local function click(mouse)
     button.scripts.OnMouseDown(button,mouse)
     button.scripts.OnClick(button,mouse)
@@ -61,7 +68,11 @@ for _,language in ipairs({2,3}) do
     assert(messages[#messages]==L.iconsUnlocked and not option("locked"):GetChecked())
 end
 
-local anchor=UIParent.children[1]
+local anchor
+for _,frame in ipairs(UIParent.children) do
+    if frame.children[1] and frame.children[1].dragButton=="LeftButton" then anchor=frame; break end
+end
+assert(anchor)
 local handle=anchor.children[1]
 local moving=false
 function anchor:StartMoving() assert(not world.combat); moving=true end
@@ -96,32 +107,48 @@ end
 cursor(100,0)
 button.scripts.OnMouseDown(button,"LeftButton")
 button.scripts.OnDragStart(button)
-assert(saved.minimapAngle==0 and button.point[4]==100)
+button.scripts.OnUpdate(button)
+assert(saved.minimap.minimapPos==0 and button.point[4]==105)
 cursor(0,80)
 button.scripts.OnUpdate(button)
-assert(saved.minimapAngle==90 and math.abs(button.point[5]-80)<.001)
+assert(saved.minimap.minimapPos==90 and math.abs(button.point[5]-85)<.001)
 world.cursorX=SECRET
 button.scripts.OnUpdate(button)
-assert(saved.minimapAngle==90)
-cursor(-100,80)
+assert(saved.minimap.minimapPos==90)
+cursor(-80,80)
+button.scripts.OnUpdate(button)
 button.mouseOver=true
 button.scripts.OnDragStop(button)
 button.scripts.OnClick(button,"LeftButton")
-assert(saved.minimapAngle==135 and not button.scripts.OnUpdate and world.openCount==3)
-assert(GameTooltip:IsOwned(button))
-GetMinimapShape=function() return "SQUARE" end
-Minimap:SetSize(120,100)
-Minimap.scripts.OnSizeChanged(Minimap)
-assert(math.abs(button.point[4]+60)<.001 and math.abs(button.point[5]-50)<.001)
-GetMinimapShape=nil
+assert(saved.minimap.minimapPos==135 and not button.scripts.OnUpdate and world.openCount==3)
+local collector=CreateFrame("Frame")
+button:SetParent(collector)
+button:SetPoint("CENTER",collector,"CENTER",12,14)
+local collectedPoint=button.point
+click("LeftButton")
+click("RightButton")
+click("RightButton")
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
+assert(world.openCount==4 and saved.locked and button.point==collectedPoint and button:GetParent()==collector)
 button.scripts.OnEnter(button)
+button.protected,world.combat=true,true
 toggle("showMinimap",false)
+assert(button:IsShown() and saved.minimap.hide==true)
+world.combat=false
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
 assert(not button:IsShown() and not GameTooltip:IsOwned(button))
+toggle("showMinimap",true)
+assert(button:IsShown() and button.point==collectedPoint)
+toggle("showMinimap",false)
 ns,client,button=boot(saved)
-assert(not button:IsShown() and saved.minimapAngle==135 and saved.locked and saved.extra=="keep")
+assert(not button:IsShown() and saved.minimap.minimapPos==135 and saved.locked and saved.extra=="keep")
 SlashCmdList.FOREVERCONSUMABLECOMPANION()
 toggle("showMinimap",true)
-assert(button:IsShown() and math.abs(button.point[5]-90/math.sqrt(2))<.001)
+assert(button:IsShown() and math.abs(button.point[5]-95/math.sqrt(2))<.001)
+ns,client,button=boot({minimapAngle=73,showMinimap=false})
+assert(saved.minimap.minimapPos==135 and ns.config.minimap.minimapPos==73 and not button:IsShown())
 ns=boot({showMinimap="broken",minimapAngle=999})
 assert(ns.config.showMinimap==true and ns.config.minimapAngle==225)
 print=output

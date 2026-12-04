@@ -22,6 +22,11 @@ def verify(path, wa=None):
         assert "## X-Curse-Project-ID: 1848049" in contents.splitlines()
         entries = {folder+p.strip() for p in contents.splitlines() if p.strip().endswith(".lua")}
         assert entries <= files
+        for library in ("LibStub", "CallbackHandler-1.0", "LibDataBroker-1.1", "LibDBIcon-1.0"):
+            rel = f"Libs/{library}.lua"
+            assert folder+rel in entries
+            source = (Path(__file__).resolve().parents[1] / rel).read_bytes()
+            assert archive.read(folder+rel).splitlines() == source.splitlines(), rel
         if wa is not None:
             assert archive.read(folder+"import.txt") == wa.read_bytes(), "Packaged WA differs from the standalone import"
         license_text = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()

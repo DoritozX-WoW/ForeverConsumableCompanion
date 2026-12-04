@@ -12,13 +12,15 @@
 
 ## 安装与使用
 
-通过 [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) 安装和更新 FCC。手动安装时，将项目页的 ZIP 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。从 v0.1.0 起，ForeverAuras 玩家可从同一 ZIP 的 `ForeverConsumableCompanion/import.txt` 复制独立 WA 导入串。
+通过 [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) 安装和更新 FCC，也可以从 [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) 下载同一份 ZIP。手动安装时，将 ZIP 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。从 v0.1.0 起，ForeverAuras 玩家可从同一 ZIP 的 `ForeverConsumableCompanion/import.txt` 复制独立 WA 导入串。
 
 上行显示消耗品，下行显示主副手涂层。悬停可查看库存和实际左右键绑定。涂层可选指定手位、手选武器或仅提示；战斗点击由客户端处理，覆盖已有涂层时由玩家确认。
 
 左键点击小地图药剂按钮可打开与 `/fcc` 相同的设置页，右键可锁定或解锁两行图标。悬停可查看当前锁定状态，右键切换后聊天栏也会提示。按住左键沿小地图边缘拖动可保存新位置。在设置中关闭「显示小地图药剂图标」即可隐藏，之后可用 `/fcc` 重新显示。战斗中请求打开设置会延至脱战后执行。
 
 ## 维护与验收
+
+巫师之油、法力之油等多次使用型物品按背包内同一物品 ID 的剩余次数合计显示。悬停可查看物品数量和可用次数，客户端无法提供次数时会注明回退。小地图收纳插件可以通过内置的 DataBroker 接口发现 FCC。
 
 `Shared/` 保存唯一一套业务源码。独立 WA 构建目录和 Addon 通过同一份 `shared.lock` 固定完整 Git 提交，打包时核对每个共享 Lua 文件。初始目录有 203 种候选物品、82 组列表、9 职业、27 棵天赋树和 28 个天赋形态组合。
 

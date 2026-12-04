@@ -71,12 +71,13 @@ def client(is_wa):
                     if state and state.show then
                         assert(state.itemID==r.first and state.alternateID==r.second and state.purchaseID==r.recommended)
                         assert(state.priority==r.priority and state.exclusiveGroup==r.group)
+                        assert(state.stacks==r.stacks)
                     end
                 end
                 local b=r.button
                 local visible
                 if states then visible=state and state.show else visible=r.visible end
-                result[index]={visible=not not visible, first=r.first, alternate=r.second,
+                result[index]={visible=not not visible, first=r.first, alternate=r.second, stacks=r.stacks,
                     buy=r.recommended, priority=r.priority, group=r.group, spell=r.effect and r.effect.spell,
                     gains=ns.engine.gains(r.first or r.recommended,r.effect),
                     alternateGains=ns.engine.gains(r.second,r.effect),
@@ -100,6 +101,8 @@ def client(is_wa):
             for _,list in ipairs(ns.data.lists) do
                 for _,id in ipairs(list) do world.bag[id]=(mode==1 or id%5==0) and 3 or 0 end
             end
+            world.charges={[20748]={3,5},[20749]={2,4}}
+            world.restrictedChargeID=mode==4 and 20748 or nil
             ns.config.showBurst=true; ns.config.showEmergency=true; ns.config.showArthas=true
             ns.config.showMissing=mode~=4; ns.config.language=mode%2==0 and 2 or 3
             ns.config.coatingClickMode=1+(mode%3)
@@ -130,6 +133,16 @@ def main():
                     comparisons += len(a)
                     scenarios += 1
     assert seen=={"gains","first","buy","group","spell","right"}
+    for host in (addon, wa):
+        rows = plain(host.scenario("PRIEST",11608,0,1))
+        i = next(i for i, r in rows.items() if r.get("first")==20748)
+        assert rows[i]["stacks"] == 8
+        host.world.charges[20748][1] = 2
+        host.send("ITEM_COUNT_CHANGED",20748)
+        assert plain(host.snapshot())[i]["stacks"] == 7
+        host.world.noChargeID = 20748
+        host.send("BAG_UPDATE_DELAYED")
+        assert plain(host.snapshot())[i]["stacks"] == 2
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 

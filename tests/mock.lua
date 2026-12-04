@@ -51,7 +51,20 @@ C_Traits={
 local function item(k) metrics.items=metrics.items+1; if k then metrics[k]=metrics[k]+1 end end
 C_Item={
     GetItemSpell=function(id)item();return "使用",world.itemSpells[id] end,
-    GetItemCount=function(id) item("counts");return world.bag[id] or 0 end,
+    GetItemCount=function(id,bank,useCharges,reagent,account)
+        assert(not bank and not reagent and not account)
+        item("counts")
+        if useCharges and world.restrictedChargeID==id then return SECRET end
+        if useCharges and world.noChargeID==id then return nil end
+        local bottles=world.charges and world.charges[id]
+        if bottles then
+            if not useCharges then return #bottles end
+            local total=0
+            for _,remaining in ipairs(bottles) do total=total+remaining end
+            return total
+        end
+        return world.bag[id] or 0
+    end,
     GetItemInfo=function(id) item("info");if not world.unavailable[id] then return (GetLocale()=="zhCN" and "物品" or "Item ")..id,"link",1,1,world.required[id] or 1 end end,
     GetItemIconByID=function(id)item();return id+100000 end,
     RequestLoadItemDataByID=function(id)item("requests") end,

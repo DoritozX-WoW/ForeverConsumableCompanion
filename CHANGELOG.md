@@ -2,9 +2,13 @@
 
 - Adds a potion button to the minimap. Left-click to open FCC settings and right-click to lock or unlock the consumable icon group. The tooltip, chat message and settings checkbox follow the same lock state.
 - Drag the button around the minimap. Its position and visibility survive reloads. Existing installations retain their settings and start with the button visible.
-- During combat, a settings request opens once after combat ends. Protected layout changes wait for combat to end. The shared recommendation engine and independent WA import use the same pinned revision as beta.1.
+- During combat, a settings request opens once after combat ends. Protected layout changes wait for combat to end.
+- Registers a launcher with the bundled LibDataBroker and LibDBIcon libraries so minimap collectors can discover it. Existing visibility and angle settings migrate on upgrade.
+- Both hosts display remaining uses for charged consumables. The tooltip reports physical quantity and charges, or labels the item-count fallback when charges cannot be read.
 
 新增小地图药剂按钮：左键打开设置，右键切换图标组锁定并在聊天栏提示。拖动可保存位置，输入 `/fcc` 可隐藏或重新显示按钮。升级保留已有配置。战斗期间请求打开的设置会在脱战后打开一次。
+
+小地图按钮使用标准注册接口供收纳插件发现。Addon 和 WA 均按同种物品的实际剩余次数显示武器油库存，次数不可读时在提示中注明回退至物品数量。
 
 # v0.1.0-beta.1
 

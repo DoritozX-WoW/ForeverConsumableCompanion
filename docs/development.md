@@ -30,7 +30,7 @@ The WA build validates a decode round trip for all nodes and writes `wa/dist/imp
 
 Use the English and Simplified Chinese copy in [CurseForge project listing](curseforge-listing.md) for project 1848049. The public display name is **Forever Consumable Companion – Spec-Aware**. Package paths, the repository slug and the SavedVariables name are upgrade identifiers.
 
-Direct players to [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) for downloads and updates. Leave the public Source and Issues URLs empty. The private GitHub release retains the ZIP, the standalone WA import and the upload receipt. Starting with v0.1.0, the public ZIP contains the same import as a text file outside the TOC.
+Direct players to CurseForge or GitHub Releases for downloads. Set the CurseForge Source URL to https://github.com/DoritozX-WoW/ForeverConsumableCompanion and the Issues URL to https://github.com/DoritozX-WoW/ForeverConsumableCompanion/issues. The public GitHub release retains the ZIP, the standalone WA import and the upload receipt. Starting with v0.1.0, the ZIP contains the same import as a text file outside the TOC.
 
 The distributed LICENSE credits the original engine and catalogue maintainer and the author of the clickable layout. The recorded upstream migration revision carries those credits in its README and has no standalone license file. The packager and the reference host's codecs are build tools; the distribution contains the generated import and FCC runtime files. Keep these notices with future packages and review the terms of any new bundled code.
 
@@ -52,6 +52,8 @@ Use the addon ZIP inside the successful main run's distribution artifact. The br
 - Upgrade with existing settings. Check that role, scale, icon group location and lock are preserved and that the potion is visible by default.
 - Left-click the potion and compare the category with `/fcc`. Hover and verify the product name, state and all three controls in both English and Simplified Chinese.
 - Keep settings open. Right-click twice and check the checkbox, drag handle, tooltip and one chat message per click. Change the checkbox directly and check the tooltip and handle again.
+- Enable MBB, MBB Reborn and HidingBar individually. Check automatic discovery after login, left/right clicks inside each collector and retained placement after combat. Check the saved angle and visibility with the collector disabled. The bundled libraries are the four Lua files from LibDBIcon v12.1.2 (CurseForge file 9278071).
+- With two bottles of Wizard Oil (20750) holding three and five uses, run `/dump C_Item.GetItemCount(20750), C_Item.GetItemCount(20750,false,true)`. Verify 2 and 8, then 2 and 7 after applying one charge. Compare the addon and WA on the same character. Check an ordinary potion and exclude banked bottles.
 - Drag the potion to different sides of the minimap at your usual UI scale. Releasing it must leave settings closed. Reload the UI and check its position. Hide it, reload, then restore it with `/fcc`; the position should be preserved.
 - In a battleground, repeat the clicks during combat. The selected lock updates immediately, any protected layout waits, and repeated settings requests open the panel once after combat. Check BugGrabber and blocked-action messages. Confirm combat item bindings still behave as before.
 
