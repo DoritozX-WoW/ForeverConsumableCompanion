@@ -18,8 +18,9 @@ python tests/parity.py
 python -m unittest discover -s tests -p 'test_release.py'
 python wa/build.py --libs /path/to/ForeverAuras/Libs
 luacheck *.lua Shared
-cp wa/dist/import.txt import.txt
 /path/to/packager/release.sh -t "$PWD" -d -g forever
+cp wa/dist/import.txt .release/ForeverConsumableCompanion/import.txt
+(cd .release && zip -X *.zip ForeverConsumableCompanion/import.txt)
 python scripts/verify_zip.py .release/*.zip --wa wa/dist/import.txt
 ```
 

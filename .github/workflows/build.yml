@@ -45,10 +45,12 @@ jobs:
           python wa/build.py --libs "$RUNNER_TEMP/codec/ForeverAuras/Libs"
       - name: Package WoW Forever addon
         run: |
-          cp wa/dist/import.txt import.txt
           curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/01e8631a69c69d7654c788d152630d5fed9e3812/release.sh -o "$RUNNER_TEMP/release.sh"
           # Standalone mode also packages a branch tip that already has a tag.
           env -u GITHUB_ACTIONS bash "$RUNNER_TEMP/release.sh" -t "$GITHUB_WORKSPACE" -d -g forever
+          # The packager excludes generated, untracked files from the source tree.
+          cp wa/dist/import.txt .release/ForeverConsumableCompanion/import.txt
+          (cd .release && zip -X *.zip ForeverConsumableCompanion/import.txt)
       - name: Inspect installable ZIP and verify core blobs
         run: python scripts/verify_zip.py .release/*.zip --wa wa/dist/import.txt
       - name: Check CurseForge release credentials without uploading

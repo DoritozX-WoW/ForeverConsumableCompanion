@@ -4,4 +4,3 @@ __pycache__/
 *.pyc
 .upstream/
 wa/dist/
-/import.txt
