@@ -26,6 +26,8 @@ Open `/fcc` to set the warning time, choose a role manually or adjust the two-ro
 
 The minimap potion button gives you quick access to FCC. Left-click for settings, right-click to lock or unlock the icon rows, or left-drag to save its position around the map. Hover to see the lock state and controls. The button is visible by default and can be hidden or restored under `/fcc`.
 
+Install or update FCC in the CurseForge app, or get the ZIP from this project's Files tab. Starting with v0.1.0, ForeverAuras users can also find the WA import in `ForeverConsumableCompanion/import.txt` inside the ZIP.
+
 ### 简体中文
 
 魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。
@@ -39,3 +41,5 @@ The minimap potion button gives you quick access to FCC. Left-click for settings
 输入 `/fcc` 可调整提醒时间、手动选择角色或设置两行图标的布局。悬停图标可查看当前 Buff、库存、预计收益和实际点击绑定，使用时机由你决定。
 
 小地图药剂按钮默认显示。左键打开 FCC 设置，右键锁定或解锁两行图标，按住左键沿小地图边缘拖动可保存位置。悬停可查看锁定状态和操作说明，输入 `/fcc` 可隐藏或恢复按钮。
+
+在 CurseForge 客户端中安装或更新 FCC，也可以从本项目的 Files 页下载 ZIP。从 v0.1.0 起，ForeverAuras 玩家还可以在 ZIP 的 `ForeverConsumableCompanion/import.txt` 中找到独立 WA 导入串。

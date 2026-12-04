@@ -12,7 +12,7 @@
 
 ## 安装与使用
 
-将 [Release 中的 ZIP](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。使用 ForeverAuras 的玩家可单独导入同一发布中的 `import.txt`。
+通过 [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) 安装和更新 FCC。手动安装时，将项目页的 ZIP 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。从 v0.1.0 起，ForeverAuras 玩家可从同一 ZIP 的 `ForeverConsumableCompanion/import.txt` 复制独立 WA 导入串。
 
 上行显示消耗品，下行显示主副手涂层。悬停可查看库存和实际左右键绑定。涂层可选指定手位、手选武器或仅提示；战斗点击由客户端处理，覆盖已有涂层时由玩家确认。
 

@@ -18,8 +18,9 @@ python tests/parity.py
 python -m unittest discover -s tests -p 'test_release.py'
 python wa/build.py --libs /path/to/ForeverAuras/Libs
 luacheck *.lua Shared
+cp wa/dist/import.txt import.txt
 /path/to/packager/release.sh -t "$PWD" -d -g forever
-python scripts/verify_zip.py .release/*.zip
+python scripts/verify_zip.py .release/*.zip --wa wa/dist/import.txt
 ```
 
 The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 44 rows.
@@ -27,6 +28,10 @@ The WA build validates a decode round trip for all nodes and writes `wa/dist/imp
 ## Project listing
 
 Use the English and Simplified Chinese copy in [CurseForge project listing](curseforge-listing.md) for project 1848049. The public display name is **Forever Consumable Companion – Spec-Aware**. Package paths, the repository slug and the SavedVariables name are upgrade identifiers.
+
+Direct players to [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) for downloads and updates. Leave the public Source and Issues URLs empty. The private GitHub release retains the ZIP, the standalone WA import and the upload receipt. Starting with v0.1.0, the public ZIP contains the same import as a text file outside the TOC.
+
+The distributed LICENSE credits the original engine and catalogue maintainer and the author of the clickable layout. The recorded upstream migration revision carries those credits in its README and has no standalone license file. The packager and the reference host's codecs are build tools; the distribution contains the generated import and FCC runtime files. Keep these notices with future packages and review the terms of any new bundled code.
 
 ## Release procedure
 

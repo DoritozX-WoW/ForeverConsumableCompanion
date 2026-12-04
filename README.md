@@ -12,7 +12,7 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 
 ## In game
 
-Install the [release ZIP](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. The separate `import.txt` asset is available for ForeverAuras users.
+Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion). For a manual install, extract its ZIP under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. Starting with v0.1.0, ForeverAuras users can copy the separate WA import from `ForeverConsumableCompanion/import.txt` inside the same ZIP.
 
 The upper row shows consumables and the lower row shows main- and off-hand coatings. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 

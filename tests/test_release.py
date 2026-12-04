@@ -38,7 +38,7 @@ class ReleaseTests(unittest.TestCase):
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
         self.stack.enter_context(patch.dict(os.environ, GITHUB_REF_NAME=self.tag, CF_API_TOKEN="test"))
-        for key, fn in [("verify", lambda path: None), ("gh", self.gh), ("submit", self.submit)]:
+        for key, fn in [("verify", lambda path, wa: None), ("gh", self.gh), ("submit", self.submit)]:
             self.stack.enter_context(patch.object(publish, key, fn))
         self.stack.enter_context(patch.object(publish.subprocess, "run", side_effect=lambda *a, **kw:
             publish.subprocess.CompletedProcess([], 0 if self.created else 1)))

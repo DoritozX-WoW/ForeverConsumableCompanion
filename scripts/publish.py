@@ -44,7 +44,7 @@ def main():
     tag = os.environ["GITHUB_REF_NAME"]
     archive, = Path("dist").rglob("*.zip")
     wa, = Path("dist").rglob("import.txt")
-    verify(archive)
+    verify(archive, wa)
     with ZipFile(archive) as z:
         toc = z.read("ForeverConsumableCompanion/ForeverConsumableCompanion.toc").decode("utf-8-sig")
         if f"## Version: {tag}" not in toc.splitlines():
@@ -80,7 +80,7 @@ def main():
             if assets[path.name]["digest"] != "sha256:" + sha256(saved):
                 raise ValueError("Downloaded release asset digest mismatch: " + path.name)
             if path == archive:
-                verify(saved)
+                verify(saved, wa)
                 with ZipFile(archive) as built, ZipFile(saved) as staged:
                     if (set(built.namelist()) != set(staged.namelist()) or
                             any(built.read(n) != staged.read(n) for n in built.namelist())):

@@ -1,12 +1,12 @@
 """Check the game install path, TOC files and pinned shared source in the release ZIP."""
-import sys
+import argparse
 from pathlib import Path
 from zipfile import ZipFile
 
 from shared import sources
 
 
-def verify(path):
+def verify(path, wa=None):
     folder = "ForeverConsumableCompanion/"
     with ZipFile(path) as archive:
         bad = archive.testzip()
@@ -22,18 +22,24 @@ def verify(path):
         assert "## X-Curse-Project-ID: 1848049" in contents.splitlines()
         entries = {folder+p.strip() for p in contents.splitlines() if p.strip().endswith(".lua")}
         assert entries <= files
+        if wa is not None:
+            assert archive.read(folder+"import.txt") == wa.read_bytes(), "Packaged WA differs from the standalone import"
+        license_text = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()
+        assert archive.read(folder+"LICENSE").splitlines() == license_text.splitlines(), "Packaged LICENSE differs"
         for name, code in sources():
             assert folder+name in entries
             assert archive.read(folder+name).decode("utf8").replace("\r\n","\n") == code
         for name in files:
             assert name.startswith(folder) and ".." not in Path(name).parts
             rel = name[len(folder):]
-            assert rel in {"LICENSE","CHANGELOG.md","shared.lock","ForeverConsumableCompanion.toc"} or name in entries or (
+            assert rel in {"LICENSE","CHANGELOG.md","shared.lock","ForeverConsumableCompanion.toc","import.txt"} or name in entries or (
                 "/" not in rel and rel.lower().startswith("changelog") and Path(rel).suffix in {".txt",".md"}), rel
         print(path, len(entries), "runtime Lua files verified")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
-        raise SystemExit("Expected exactly one generated addon ZIP: " + repr(sys.argv[1:]))
-    verify(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--wa", type=Path, help="Compare the packaged WA with the independent build")
+    args = parser.parse_args()
+    verify(args.archive, args.wa)
