@@ -23,6 +23,10 @@ python scripts/verify_zip.py .release/*.zip
 
 The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 44 rows.
 
+## Project listing
+
+Use the English and Simplified Chinese copy in [CurseForge project listing](curseforge-listing.md) for project 1848049. The public display name is **Forever Consumable Companion – Spec-Aware**. Package paths, the repository slug and the SavedVariables name are upgrade identifiers.
+
 ## Release procedure
 
 1. Push the release commit to main. Wait for its full build, tests and ZIP verification to succeed.

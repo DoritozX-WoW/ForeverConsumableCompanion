@@ -7,6 +7,8 @@ local fields = {
 }
 
 local extra = {
+    productIntro={"魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。",
+        "Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."},
     drag={"拖动 FCC 图标组","Drag FCC icons"},
     option_locked={"锁定图标位置","Lock icon position"},
     option_scale={"图标缩放","Icon scale"},
@@ -32,7 +34,8 @@ function ns.createSettings()
     scroll:SetPoint("TOPLEFT",12,-12)
     scroll:SetPoint("BOTTOMRIGHT",-30,12)
     local body = CreateFrame("Frame",nil,scroll)
-    body:SetSize(550, #fields*44+72)
+    local introHeight = 64
+    body:SetSize(550, introHeight+#fields*44+72)
     scroll:SetScrollChild(body)
     local redraw = {}
     local refreshing = false
@@ -49,9 +52,15 @@ function ns.createSettings()
     local function caption(parent)
         return parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     end
+    local intro=caption(body)
+    intro:SetPoint("TOPLEFT",body,"TOPLEFT",0,0)
+    intro:SetWidth(510)
+    intro:SetJustifyH("LEFT")
+    intro:SetWordWrap(true)
+    redraw[#redraw+1]=function() intro:SetText(ns.locale().productIntro) end
     for i, field in ipairs(fields) do
         local key = field[1]
-        local y = -(i-1)*44
+        local y = -introHeight-(i-1)*44
         local title = caption(body)
         title:SetPoint("TOPLEFT",0,y)
         local show
@@ -90,7 +99,7 @@ function ns.createSettings()
         redraw[#redraw+1]=function() title:SetText(ns.locale()["option_"..key]); show() end
     end
     local reset = button(body,160)
-    reset:SetPoint("TOPLEFT",0,-#fields*44)
+    reset:SetPoint("TOPLEFT",0,-introHeight-#fields*44)
     reset:SetScript("OnClick",function()
         ns.config.x,ns.config.y=0,0
         ns.position()
@@ -109,7 +118,7 @@ function ns.createSettings()
     panel.OnRefresh=refresh
     panel:HookScript("OnShow",refresh)
     refresh()
-    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion")
+    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion – Spec-Aware")
     Settings.RegisterAddOnCategory(category)
     SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
     SlashCmdList.FOREVERCONSUMABLECOMPANION=function() Settings.OpenToCategory(category:GetID()) end

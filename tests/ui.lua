@@ -13,6 +13,7 @@ local function controlByText(text)
 end
 local function assertLabels()
     local L=ns.locale()
+    assert(stringsByText(body,L.productIntro))
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showBurst",
         "showEmergency","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","locked","scale","showCategories","iconSpacing","language"}) do

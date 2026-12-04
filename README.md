@@ -1,10 +1,20 @@
-# Forever Consumable Companion
+# Forever Consumable Companion – Spec-Aware
 
-A native World of Warcraft Forever addon for personal raid consumables. Install the ZIP from Releases under `_forever_/Interface/AddOns` and open `/fcc` in game. The TOC belongs directly inside `ForeverConsumableCompanion/`. The separate `import.txt` asset is for players who prefer ForeverAuras.
+Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts.
 
-FCC selects items by class, talent points, form, level, bags, zone, weapon and current buffs. The upper row holds consumables and the lower row holds weapon coatings. Hover an icon to inspect its active buff, stock, gains and bound actions. Left and right click use the displayed choices. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and replacement confirmation.
+## Switching from healing to melee
 
-Active buffs dim. Zero stock appears in grey. A question mark identifies unavailable buff information. A readable buff glows in its final 60 seconds by default. Unlock the group in settings to drag its handle. The same panel controls scale, language, role overrides, optional items, performance counters and diagnostics.
+A druid can heal one pull in Restoration and switch to Feral for the next. With automatic role selection enabled, FCC reads the new talent allocation as soon as you switch. With suitable items in the same bags, healing power and healer food can give way to a Strength elixir and physical food in Cat Form. Changing to Bear Form can change the food choice again.
+
+- **Stat gains.** FCC compares supported elixirs against the stats already supplied by readable buffs. A mixed-stat elixir can still be useful if one of its bonuses adds value. Hover to inspect the gain.
+- **What you can use now.** FCC filters candidates by level and stock. When you use the last of a preferred item, an eligible alternative in your bags can take its place. Enable out-of-stock hints to see what to replenish.
+- **When to refresh.** Active buffs dim their icons. A readable timed buff glows in its last 60 seconds by default. If the client restricts buff data, including in PvP, a question mark indicates unknown status or time.
+
+## In game
+
+Install the [release ZIP](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. The separate `import.txt` asset is available for ForeverAuras users.
+
+The upper row shows consumables and the lower row shows main- and off-hand coatings. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 
 ## Shared source
 

@@ -3,7 +3,7 @@ dofile("tests/mock.lua")
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
-    for name in ("SetSize SetWidth SetAllPoints EnableMouse SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren"):gmatch("%S+") do
+    for name in ("SetSize SetWidth SetAllPoints EnableMouse SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
         w[name]=function() end
     end
     function w:SetWidth(width) self.width=width end
