@@ -121,9 +121,29 @@ C_Timer={
 Enum={WeaponSlot={MainHand=0,OffHand=1},ItemEnchantType={Temporary=2,Imbue=3}}
 function C_Item.GetWeaponEnchantInfo(slot) return world.enchant[slot] or {} end
 function GetInventoryItemTexture(_,slot) return slot end
-GameTooltip={SetOwner=function(self,owner) self.owner=owner end,
-    IsOwned=function(self,owner) return self.owner==owner end,SetText=function(_,s) lines={s} end,
-    AddLine=function(_,s) lines[#lines+1]=s end,Show=function()end,Hide=function(self) self.owner=nil end}
+GameTooltip = {queries=0, repaints=0, colors={}}
+function GameTooltip:SetOwner(owner) self.owner=owner end
+function GameTooltip:IsOwned(owner) return self.owner==owner end
+function GameTooltip:ClearHandlerInfo() self.nativeInfo={} end
+function GameTooltip:ClearLines() lines={}; self.colors={}; self.repaints=self.repaints+1 end
+function GameTooltip:SetText(text) self:ClearLines(); self:AddLine(text) end
+function GameTooltip:AddLine(text,r,g,b)
+    lines[#lines+1]=text
+    self.colors[#lines]={r,g,b}
+end
+function GameTooltip:Show() end
+function GameTooltip:Hide() self.owner=nil; self:ClearHandlerInfo() end
+function C_Item.GetItemQualityColor(quality) assert(quality==1); return .4,.7,1 end
+function GameTooltip:ProcessInfo(info)
+    assert(info.getterName=="GetItemByID" and info.append)
+    self.queries=self.queries+1
+    local id=info.getterArgs[1]
+    if world.tooltipUnavailable==id then return false end
+    self.nativeInfo[#self.nativeInfo+1]=info
+    self:AddLine("Native name "..id,.4,.7,1)
+    self:AddLine("Native effect, stats, duration and restrictions "..id)
+    return true
+end
 local function fire(event,...)
     for _,f in ipairs(frames) do
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then

@@ -73,6 +73,10 @@ local function mount(env, index, root, factory)
             if not next(ns.regions) then ns.stop() end
         end
         frame:SetScript("OnEvent",function(_,event,arg,detail)
+            if event == "GET_ITEM_INFO_RECEIVED" or event == "ITEM_DATA_LOAD_RESULT" then
+                ns.tooltipItemLoaded(event,arg,detail)
+                if event == "ITEM_DATA_LOAD_RESULT" then return end
+            end
             if not WeakAuras.IsAuraLoaded(ns.root) then
                 for i,id in pairs(ns.ids) do
                     if not WeakAuras.IsAuraLoaded(id) then detach(i) end
@@ -85,6 +89,7 @@ local function mount(env, index, root, factory)
                     ns.engine.scalar(arg,"string") or L.unknown, ns.engine.scalar(detail,"string") or L.unknown))
             elseif ns.engine.collect(event,arg,detail) then ns.schedule() end
         end)
+        if C_EventUtils.IsEventValid("ITEM_DATA_LOAD_RESULT") then frame:RegisterEvent("ITEM_DATA_LOAD_RESULT") end
         for event in pairs(ns.engine.routing) do
             if C_EventUtils.IsEventValid(event) then
                 if event=="UNIT_AURA" or event=="UNIT_DISPLAYPOWER" then frame:RegisterUnitEvent(event,"player")

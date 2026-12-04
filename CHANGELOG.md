@@ -1,3 +1,9 @@
+# Unreleased
+
+- Both the addon and WA show Blizzard's full item tooltip for the primary and alternate consumable. Out-of-stock recommendations show the quality-colored item name and a red zero-stock notice. Inventory, remaining charges, specialization, gains, acquisition hints and actual bindings stay visible as item data loads.
+
+Addon 和 WA 均显示首选及备选消耗品的原生物品说明。缺货时，顶部显示品质着色的推荐物品名称，并以红字提示库存为零。异步加载物品说明时仍可查看专精、收益、库存、获取提示和实际绑定。
+
 # v0.1.0
 
 - Adds a potion button to the minimap. Left-click to open FCC settings and right-click to lock or unlock the consumable icon group. The tooltip, chat message and settings checkbox follow the same lock state.

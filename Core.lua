@@ -71,6 +71,7 @@ local function initialize()
     ns.createUI()
     ns.createSettings()
     ns.createMinimap()
+    if C_EventUtils.IsEventValid("ITEM_DATA_LOAD_RESULT") then listener:RegisterEvent("ITEM_DATA_LOAD_RESULT") end
     for event in pairs(ns.engine.routing) do
         if C_EventUtils.IsEventValid(event) then
             if event == "UNIT_AURA" or event == "UNIT_DISPLAYPOWER" then
@@ -83,6 +84,10 @@ end
 
 listener:RegisterEvent("ADDON_LOADED")
 listener:SetScript("OnEvent", function(_, event, arg, detail)
+    if event == "GET_ITEM_INFO_RECEIVED" or event == "ITEM_DATA_LOAD_RESULT" then
+        ns.tooltipItemLoaded(event,arg,detail)
+        if event == "ITEM_DATA_LOAD_RESULT" then return end
+    end
     if event == "ADDON_LOADED" then
         if arg == addon then
             listener:UnregisterEvent(event)

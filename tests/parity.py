@@ -143,6 +143,14 @@ def main():
         host.world.noChargeID = 20748
         host.send("BAG_UPDATE_DELAYED")
         assert plain(host.snapshot())[i]["stacks"] == 2
+    for is_wa in (False, True):
+        host = client(is_wa)
+        rows = plain(host.scenario("PRIEST", 11608, 0, 1))
+        index = next(i for i, row in rows.items() if row.get("first") == 20748)
+        host.ns.config.language = 2 if is_wa else 3
+        host.change()
+        host.client.drain()
+        host.loadfile("tests/tooltip.lua")(host.ns, host.client, host.ns.engine.rows[index])
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 

@@ -45,6 +45,15 @@ The distributed LICENSE credits the original engine and catalogue maintainer and
 
 ## Client acceptance
 
+### Native item tooltip acceptance
+
+Use the same character to test the addon and WA separately on Forever 1.60.1 (interface 16001).
+
+- Hover a row with two different items. Compare each section against the client's item-link tooltip for name color, effects, stats, duration and restrictions. Check the actual left and right bindings and the physical quantity or remaining charges.
+- Enable missing-item suggestions and empty one category. Check the item name at the top, the red zero-stock line, gain and any known acquisition hint. An empty slot must have no usable item binding.
+- With a cold item cache, keep the pointer still until details arrive. Move to another icon or another addon's tooltip during loading and check that the previous item never replaces the new tooltip.
+- Check both FCC languages, a battleground with restricted aura data, and a tooltip that is already open when inventory changes. Native descriptions follow the client language. Check for duplicate lines, flashing and Lua errors.
+
 ### v0.1.0 minimap checklist
 
 Use the addon ZIP inside the successful main run's distribution artifact. The branch build uses a Git-derived TOC version. Record the tested commit, client build, locale and any Lua or blocked-action messages.
