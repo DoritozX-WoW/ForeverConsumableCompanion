@@ -1,6 +1,7 @@
 -- Canonical catalogue migrated from the upstream consumables source.
 local _, ns = ...
 ns.data = {
+    multiUse = {[20744]=true,[20745]=true,[20746]=true,[20747]=true,[20748]=true,[20749]=true,[20750]=true},
     regionalNames = {
         ["海加尔"] = true,
         ["Hyjal"] = true,

@@ -1,5 +1,7 @@
 local _, ns = ...
 ns.enUS = {
+    chargeStock = "%s: %d items, %d uses remaining",
+    chargeFallback = "%s: %s items. Remaining uses unavailable; showing item count.",
     enchantID = "Temporary enchant #%d",
     ["DRUID"] = "Druid",
     ["HUNTER"] = "Hunter",

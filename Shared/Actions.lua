@@ -80,6 +80,14 @@ local function tooltip(button)
     for key=1,2 do
         local id=row.first
         if key==2 then id=row.second end
+        if id and metadata[id] then
+            local multi, uses = core.chargeStock(id)
+            if multi then
+                local hint = uses and L.chargeStock:format(metadata[id].name,counts[id],uses)
+                    or L.chargeFallback:format(metadata[id].name,counts[id] or L.unknown)
+                GameTooltip:AddLine(hint,1,1,1,true)
+            end
+        end
         if id and metadata[id] and not manual then
             local label=key==1 and L.left or L.right
             local bound=not button.awaitingBind and boundAttribute(button,"type"..key,"item") and boundAttribute(button,"item"..key,"item:"..id)

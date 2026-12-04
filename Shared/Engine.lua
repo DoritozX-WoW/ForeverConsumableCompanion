@@ -25,6 +25,7 @@ core.stats = stats
 local debugEnabled, options = false, {}
 local role, class, tree, level, regional
 local counts, metadata, pending, failed = {}, {}, {}, {}
+local uses, observedMultiUse = {}, {}
 local missingIcons = {}
 local weapons = {}
 local profile,profileID
@@ -361,6 +362,28 @@ local function stock(id)
     return counts[id]
 end
 
+-- The Forever item API sums actual charges across matching bag instances with includeUses.
+-- Keep physical counts separate: availability, priority and item bindings use those counts.
+local function readUses(id)
+    local count = counts[id]
+    if count and count > 0 and uses[id] == nil then
+        local total = scalar(itemAPI(C_Item.GetItemCount, id, false, true, false, false), "number")
+        uses[id] = total and total >= count and total == math.floor(total) and total or false
+        if uses[id] and total > count then observedMultiUse[id] = true end
+    end
+    return uses[id]
+end
+
+local function displayStock(row)
+    local first = row.first
+    row.stacks = first and (readUses(first) or counts[first]) or 0
+    if row.second then readUses(row.second) end
+end
+
+function core.chargeStock(id)
+    return D.multiUse[id] or observedMultiUse[id] or uses[id] == false, uses[id]
+end
+
 local function readItem(id)
     local name, _, _, _, required = itemAPI(C_Item.GetItemInfo, id)
     name, required = scalar(name, "string"), scalar(required, "number")
@@ -629,12 +652,12 @@ local function resolve()
         local item,effect=metadata[first or purchase],row.effect
         row.name=effect and (effect.name or L.known:format(effect.spell)) or item and item.name or L[row.cfg.label]
         row.icon=effect and (effect.icon or row.cfg.icon or 134400) or item and item.icon or row.cfg.icon or 134400
-        row.stacks=first and counts[first] or 0
+        displayStock(row)
     end
 end
 
 local routing = {
-    PLAYER_ENTERING_WORLD="world", BAG_UPDATE_DELAYED="bag",
+    PLAYER_ENTERING_WORLD="world", BAG_UPDATE_DELAYED="bag", ITEM_COUNT_CHANGED="bag",
     PLAYER_REGEN_DISABLED="lock", PLAYER_LEVEL_UP="level", PLAYER_EQUIPMENT_CHANGED="weapon", PLAYER_REGEN_ENABLED="regen",
     TRAIT_CONFIG_UPDATED="talent", PLAYER_TALENT_UPDATE="talent", ACTIVE_TALENT_GROUP_CHANGED="talent",
     UPDATE_SHAPESHIFT_FORM="form", UNIT_AURA="form", UNIT_DISPLAYPOWER="form",
@@ -652,6 +675,10 @@ core.routing = routing
 
 function core.collect(name, arg, success)
     local flag = routing[name]
+    if name == "ITEM_COUNT_CHANGED" then
+        local id = scalar(arg,"number")
+        if id and counts[id] == nil then return end
+    end
     if name == "PLAYER_SPECIALIZATION_CHANGED" and readable(arg) and arg and arg ~= "player" then return end
     if name == "UNIT_AURA" then
         if auraLocked() then
@@ -730,6 +757,7 @@ function core.update(adapter)
         wipe(missingIcons)
     end
     domain = "bag"
+    if d.world or d.bag or d.enchant or d.regen then wipe(uses) end
     if d.world then wipe(counts); wipe(failed)
     elseif d.bag then
         local changed = next(failed) or next(pending) or next(missingIcons) or d.regen
@@ -750,7 +778,7 @@ function core.update(adapter)
             if not next(d) and not languageChanged and not optionsChanged then
                 for _,row in pairs(core.rows) do
                     if row.show then
-                        row.stacks=row.first and counts[row.first] or 0
+                        displayStock(row)
                     end
                 end
                 domain=nil

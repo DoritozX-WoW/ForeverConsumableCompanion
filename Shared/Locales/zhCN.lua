@@ -1,5 +1,7 @@
 local _, ns = ...
 ns.zhCN = {
+    chargeStock = "%s：%d 件，剩余可使用 %d 次",
+    chargeFallback = "%s：%s 件。剩余次数不可读，图标显示物品数量。",
     enchantID = "临时附魔 #%d",
     ["DRUID"] = "德鲁伊",
     ["HUNTER"] = "猎人",
