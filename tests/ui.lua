@@ -16,7 +16,7 @@ local function assertLabels()
     assert(stringsByText(body,L.productIntro))
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showBurst",
         "showEmergency","coatingClickMode","expiryWarning","showArthas","performanceDebug",
-        "taintDiagnostics","locked","scale","showCategories","iconSpacing","language"}) do
+        "taintDiagnostics","locked","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
     end

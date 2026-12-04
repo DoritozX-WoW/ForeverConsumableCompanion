@@ -13,10 +13,11 @@ Run from the repository root with Lua 5.1, luacheck and Python with `lupa==2.8`.
 ```sh
 python scripts/shared.py
 lua5.1 tests/addon.lua
+lua5.1 tests/minimap.lua
 python tests/parity.py
 python -m unittest discover -s tests -p 'test_release.py'
 python wa/build.py --libs /path/to/ForeverAuras/Libs
-luacheck Core.lua UI.lua Settings.lua Shared
+luacheck *.lua Shared
 /path/to/packager/release.sh -t "$PWD" -d -g forever
 python scripts/verify_zip.py .release/*.zip
 ```
@@ -30,12 +31,23 @@ Use the English and Simplified Chinese copy in [CurseForge project listing](curs
 ## Release procedure
 
 1. Push the release commit to main. Wait for its full build, tests and ZIP verification to succeed.
+   For v0.1.0, install the addon ZIP from that main build and obtain the owner's in-game acceptance before creating the tag.
 2. Tag that exact commit and push the tag. The build runs the pinned BigWigs packager v2.7.0 in standalone mode on both refs. Its Actions integration suppresses branch packages when the commit is tagged. Standalone mode always generates the ZIP for inspection.
 3. The tag job publishes the tested ZIP and WA import through a GitHub draft. Alpha and beta tags keep the GitHub pre-release flag. The CurseForge destination is project 1848049, game version 1.60.1, Forever version type 88568. The uploader reads its token from the repository secret.
 4. Publication is serialized by tag. A unique intent asset records the version, channel and hashes before the single upload request. An existing receipt verifies the GitHub asset hashes and allows a retry to finish the draft. If only an intent exists, inspect the original job log and the author's file list. When a matching file exists, reconcile its ID, type and bytes and attach the verified receipt before rerunning. An ambiguous response requires investigation before any further submission.
 5. Check the file's moderation status separately. Compare the downloaded CurseForge bytes with the GitHub asset. Record project discoverability and desktop search, installation and update detection independently.
 
 ## Client acceptance
+
+### v0.1.0 minimap checklist
+
+Use the addon ZIP inside the successful main run's distribution artifact. The branch build uses a Git-derived TOC version. Record the tested commit, client build, locale and any Lua or blocked-action messages.
+
+- Upgrade with existing settings. Check that role, scale, icon group location and lock are preserved and that the potion is visible by default.
+- Left-click the potion and compare the category with `/fcc`. Hover and verify the product name, state and all three controls in both English and Simplified Chinese.
+- Keep settings open. Right-click twice and check the checkbox, drag handle, tooltip and one chat message per click. Change the checkbox directly and check the tooltip and handle again.
+- Drag the potion to different sides of the minimap at your usual UI scale. Releasing it must leave settings closed. Reload the UI and check its position. Hide it, reload, then restore it with `/fcc`; the position should be preserved.
+- In a battleground, repeat the clicks during combat. The selected lock updates immediately, any protected layout waits, and repeated settings requests open the panel once after combat. Check BugGrabber and blocked-action messages. Confirm combat item bindings still behave as before.
 
 The project owner tested v0.1.0-alpha.2 on the Chinese WoW Forever client (interface 16001) and confirmed that text appears in settings and consumable icon labels no longer overlap. This acceptance supports promotion to v0.1.0-beta.1. The addon keeps the same SavedVariables name and schema.
 

@@ -3,6 +3,7 @@ local iconSize, labelHeight, labelGap = 40, 16, 2
 local anchor, handle, grip, anchorHeight
 local views, order = {}, {}
 local timer, deadline, positionPending
+local lockPending, moving, stopPending
 local function label(parent, font, point, x, y)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
     text:SetPoint(point, parent, point, x, y)
@@ -45,6 +46,27 @@ local function createIcon(row)
     return {frame=frame, icon=icon, cd=cd, badge=badge, count=count, category=category, glow=glow}
 end
 
+local function stopMoving()
+    if not moving then return end
+    if InCombatLockdown() and anchor:IsProtected() then stopPending=true; return end
+    anchor:StopMovingOrSizing()
+    moving,stopPending=false,false
+    local x,y = anchor:GetCenter()
+    local px,py = UIParent:GetCenter()
+    local ratio = UIParent:GetEffectiveScale()/anchor:GetEffectiveScale()
+    ns.config.x, ns.config.y = x-px*ratio,y-py*ratio
+end
+
+function ns.applyLock()
+    if ns.config.locked then stopMoving() end
+    if InCombatLockdown() and (anchor:IsProtected() or handle:IsProtected()) then
+        lockPending=true
+        return
+    end
+    lockPending=false
+    handle:SetShown(not ns.config.locked)
+end
+
 function ns.position()
     if InCombatLockdown() and anchor:IsProtected() then positionPending=true; return end
     positionPending=false
@@ -53,7 +75,7 @@ function ns.position()
     anchor:ClearAllPoints()
     anchor:SetPoint("CENTER",UIParent,"CENTER",cfg.x,cfg.y)
     grip:SetText(ns.locale().drag)
-    handle:SetShown(not cfg.locked)
+    ns.applyLock()
 end
 
 function ns.createUI()
@@ -67,13 +89,13 @@ function ns.createUI()
     handle:EnableMouse(true)
     handle:RegisterForDrag("LeftButton")
     grip = label(handle,"GameFontNormal","CENTER",0,0)
-    handle:SetScript("OnDragStart",function() if not ns.config.locked then anchor:StartMoving() end end)
+    handle:SetScript("OnDragStart",function()
+        if ns.config.locked or (InCombatLockdown() and anchor:IsProtected()) then return end
+        anchor:StartMoving()
+        moving=true
+    end)
     handle:SetScript("OnDragStop",function()
-        anchor:StopMovingOrSizing()
-        local x,y = anchor:GetCenter()
-        local px,py = UIParent:GetCenter()
-        local ratio = UIParent:GetEffectiveScale()/anchor:GetEffectiveScale()
-        ns.config.x, ns.config.y = x-px*ratio,y-py*ratio
+        stopMoving()
         ns.position()
     end)
     for i,row in ipairs(ns.engine.rows) do
@@ -135,6 +157,8 @@ end
 function ns.render()
     local now,L,nextTime=GetTime(),ns.locale(),nil
     local inCombat=InCombatLockdown()
+    if stopPending and not inCombat then stopMoving() end
+    if lockPending and not inCombat then ns.applyLock() end
     if positionPending and not inCombat then ns.position() end
     local lengths={0,0}
     for _,row in ipairs(order) do

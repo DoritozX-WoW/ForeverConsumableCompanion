@@ -16,10 +16,12 @@ Install the [release ZIP](https://github.com/DoritozX-WoW/ForeverConsumableCompa
 
 The upper row shows consumables and the lower row shows main- and off-hand coatings. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 
+The minimap potion button opens the same settings as `/fcc` on left-click. Right-click it to lock or unlock both icon rows. The tooltip and chat show the current lock state. Left-drag to save a new position on the map edge, or turn off **Show minimap potion button** in settings. You can always bring the button back with `/fcc`. During combat, settings open once combat ends.
+
 ## Shared source
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-Beta **v0.1.0-beta.1** targets Forever 1.60.1 (interface 16001). In-game testing on the Chinese client confirmed that settings text is visible and consumable icon labels no longer overlap. Upgrading from alpha.2 preserves existing settings. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.1.0** targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

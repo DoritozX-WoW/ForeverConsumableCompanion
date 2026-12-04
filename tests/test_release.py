@@ -15,8 +15,10 @@ import publish
 
 
 class ReleaseTests(unittest.TestCase):
+    tag = "v0.1.0-beta.1"
+    channel = "beta"
+
     def setUp(self):
-        self.tag = "v0.1.0-beta.1"
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         prev = Path.cwd()
@@ -31,13 +33,15 @@ class ReleaseTests(unittest.TestCase):
         Path("CHANGELOG.md").write_text("Beta")
         self.assets = {}
         self.draft = True
+        self.created = []
         self.files = []
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
         self.stack.enter_context(patch.dict(os.environ, GITHUB_REF_NAME=self.tag, CF_API_TOKEN="test"))
         for key, fn in [("verify", lambda path: None), ("gh", self.gh), ("submit", self.submit)]:
             self.stack.enter_context(patch.object(publish, key, fn))
-        self.stack.enter_context(patch.object(publish.subprocess, "run", return_value=publish.subprocess.CompletedProcess([], 0)))
+        self.stack.enter_context(patch.object(publish.subprocess, "run", side_effect=lambda *a, **kw:
+            publish.subprocess.CompletedProcess([], 0 if self.created else 1)))
         self.stack.enter_context(patch.object(publish, "urlopen", side_effect=self.versions))
 
     def versions(self, *args, **kwargs):
@@ -58,12 +62,15 @@ class ReleaseTests(unittest.TestCase):
             Path(args[1]).write_bytes(self.assets[args[1]])
         elif op == "edit":
             self.draft = False
-        elif op != "create":
+        elif op == "create":
+            self.assertIn("--draft", args)
+            self.created.append(args)
+        else:
             self.fail(op)
 
     def submit(self, path, metadata, token):
         self.assertIn("curseforge-upload-intent.json", self.assets)
-        self.assertEqual(metadata["releaseType"], "beta")
+        self.assertEqual(metadata["releaseType"], self.channel)
         self.assertEqual(metadata["gameVersions"], [17053])
         self.assertEqual(self.assets["test.zip"], path.read_bytes())
         self.files.append(42)
@@ -74,6 +81,8 @@ class ReleaseTests(unittest.TestCase):
         publish.main()
         self.assertEqual(self.files, [42])
         self.assertFalse(self.draft)
+        self.assertEqual(len(self.created), 1)
+        self.assertEqual("--prerelease" in self.created[0], self.channel != "release")
 
     def test_uncertain_upload(self):
         with patch.object(publish, "submit", side_effect=TimeoutError("missing response")):
@@ -88,3 +97,8 @@ class ReleaseTests(unittest.TestCase):
         self.assets.update({"test.zip":self.archive.read_bytes(),"import.txt":b"WA import"})
         publish.main()
         self.assertEqual(self.files, [42])
+
+
+class StableReleaseTests(ReleaseTests):
+    tag = "v0.1.0"
+    channel = "release"

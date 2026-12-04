@@ -15,3 +15,4 @@ Shared/WeaponEnchants.lua
 Shared/Actions.lua
 UI.lua
 Settings.lua
+Minimap.lua

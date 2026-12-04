@@ -1,0 +1,128 @@
+-- Boot fresh addon instances against the same saved table to exercise a real reload boundary.
+local function boot(saved)
+    local client=dofile("tests/client.lua")
+    local ns={}
+    for path in io.lines("ForeverConsumableCompanion.toc") do
+        path=path:gsub("%s+$","")
+        if path:match("%.lua$") then assert(loadfile(path))("ForeverConsumableCompanion",ns) end
+    end
+    ForeverConsumableCompanionDB=saved
+    client.fire("ADDON_LOADED","ForeverConsumableCompanion")
+    client.drain()
+    return ns,client,assert(Minimap.children[1])
+end
+
+local saved={locked=false,x=15,scale=1.25,extra="keep"}
+local ns,client,button=boot(saved)
+assert(ns.config==saved and saved.showMinimap and saved.minimapAngle==225)
+assert(saved.locked==false and saved.x==15 and saved.scale==1.25 and saved.extra=="keep")
+assert(button:IsShown() and button.template==nil and button.dragButton=="LeftButton")
+assert(table.concat(button.clicks,",")=="LeftButtonUp,RightButtonUp" and not button.scripts.OnUpdate)
+local function click(mouse)
+    button.scripts.OnMouseDown(button,mouse)
+    button.scripts.OnClick(button,mouse)
+end
+local function option(key)
+    local body=world.panel.children[1].children[1]
+    for _,label in ipairs(body.strings) do
+        if label.text==ns.locale()["option_"..key] then return label.point[2] end
+    end
+    error(key)
+end
+local function toggle(key,checked)
+    local w=option(key)
+    w:SetChecked(checked)
+    w.scripts.OnClick(w)
+end
+click("LeftButton")
+local category=world.opened
+world.opened=nil
+SlashCmdList.FOREVERCONSUMABLECOMPANION()
+assert(category==9 and world.opened==category and world.openCount==2)
+
+local messages={}
+local output=print
+print=function(line) messages[#messages+1]=line end
+for _,language in ipairs({2,3}) do
+    saved.language=language
+    world.panel:OnRefresh()
+    local L=ns.locale()
+    button.scripts.OnEnter(button)
+    local lines=client.lines()
+    assert(lines[1]==ns.productName and lines[2]==L.iconsUnlocked and lines[3]==L.minimapOpen
+        and lines[4]==L.minimapLock and lines[5]==L.minimapDrag)
+    click("RightButton")
+    assert(saved.locked and option("locked"):GetChecked() and client.lines()[2]==L.iconsLocked)
+    assert(messages[#messages]==L.iconsLocked)
+    toggle("locked",false)
+    assert(not saved.locked and client.lines()[2]==L.iconsUnlocked)
+    click("RightButton")
+    click("RightButton")
+    assert(messages[#messages]==L.iconsUnlocked and not option("locked"):GetChecked())
+end
+
+local anchor=UIParent.children[1]
+local handle=anchor.children[1]
+local moving=false
+function anchor:StartMoving() assert(not world.combat); moving=true end
+function anchor:StopMovingOrSizing() assert(not world.combat); moving=false end
+anchor.cx,anchor.cy=415,340
+UIParent.cx,UIParent.cy=500,400
+handle.scripts.OnDragStart(handle)
+assert(moving)
+anchor.protected=true
+world.combat,world.auraLocked=true,true
+client.fire("PLAYER_REGEN_DISABLED")
+handle.scripts.OnDragStop(handle)
+click("RightButton")
+assert(option("locked"):GetChecked() and handle:IsShown())
+click("LeftButton")
+SlashCmdList.FOREVERCONSUMABLECOMPANION()
+assert(world.openCount==2 and messages[#messages]==ns.locale().settingsAfterCombat)
+world.combat=false
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
+assert(world.openCount==3 and not handle:IsShown() and not moving and saved.x==15 and saved.y==20)
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
+assert(world.openCount==3)
+
+Minimap:SetScale(.75)
+Minimap:SetSize(200,160)
+local function cursor(dx,dy)
+    world.cursorX=(Minimap.cx+dx)*Minimap.scale
+    world.cursorY=(Minimap.cy+dy)*Minimap.scale
+end
+cursor(100,0)
+button.scripts.OnMouseDown(button,"LeftButton")
+button.scripts.OnDragStart(button)
+assert(saved.minimapAngle==0 and button.point[4]==100)
+cursor(0,80)
+button.scripts.OnUpdate(button)
+assert(saved.minimapAngle==90 and math.abs(button.point[5]-80)<.001)
+world.cursorX=SECRET
+button.scripts.OnUpdate(button)
+assert(saved.minimapAngle==90)
+cursor(-100,80)
+button.mouseOver=true
+button.scripts.OnDragStop(button)
+button.scripts.OnClick(button,"LeftButton")
+assert(saved.minimapAngle==135 and not button.scripts.OnUpdate and world.openCount==3)
+assert(GameTooltip:IsOwned(button))
+GetMinimapShape=function() return "SQUARE" end
+Minimap:SetSize(120,100)
+Minimap.scripts.OnSizeChanged(Minimap)
+assert(math.abs(button.point[4]+60)<.001 and math.abs(button.point[5]-50)<.001)
+GetMinimapShape=nil
+button.scripts.OnEnter(button)
+toggle("showMinimap",false)
+assert(not button:IsShown() and not GameTooltip:IsOwned(button))
+ns,client,button=boot(saved)
+assert(not button:IsShown() and saved.minimapAngle==135 and saved.locked and saved.extra=="keep")
+SlashCmdList.FOREVERCONSUMABLECOMPANION()
+toggle("showMinimap",true)
+assert(button:IsShown() and math.abs(button.point[5]-90/math.sqrt(2))<.001)
+ns=boot({showMinimap="broken",minimapAngle=999})
+assert(ns.config.showMinimap==true and ns.config.minimapAngle==225)
+print=output
+print("PASS minimap migration, reload, bilingual clicks, lock synchronization, combat deferral and scaled dragging")

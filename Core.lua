@@ -4,6 +4,7 @@ local defaults = {
     showBurst=false, showEmergency=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
     language=1, x=0, y=0, scale=1, locked=true, showCategories=false, iconSpacing=6,
+    showMinimap=true, minimapAngle=225,
 }
 ns.config = defaults
 function ns.locale()
@@ -57,7 +58,7 @@ ns.adapter = {
 
 local function initialize()
     local limits = {roleMode={1,7}, regionalMode={1,3}, coatingClickMode={1,3},
-        expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}}
+        expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}, minimapAngle={0,359}}
     if type(ForeverConsumableCompanionDB) ~= "table" then ForeverConsumableCompanionDB = {} end
     ns.config = ForeverConsumableCompanionDB
     for key, default in pairs(defaults) do
@@ -69,6 +70,7 @@ local function initialize()
     end
     ns.createUI()
     ns.createSettings()
+    ns.createMinimap()
     for event in pairs(ns.engine.routing) do
         if C_EventUtils.IsEventValid(event) then
             if event == "UNIT_AURA" or event == "UNIT_DISPLAYPOWER" then
@@ -92,6 +94,8 @@ listener:SetScript("OnEvent", function(_, event, arg, detail)
             L.blocked:format(event, scalar(arg,"string") or L.unknown, scalar(detail,"string") or L.unknown))
     elseif ns.engine.collect(event, arg, detail) then
         if event == "PLAYER_REGEN_ENABLED" and not InCombatLockdown() then
+            ns.resumeSettings()
+            ns.refreshMinimap()
             for _,row in ipairs(ns.engine.rows) do
                 if row.button then
                     row.button:EnableMouse(false)

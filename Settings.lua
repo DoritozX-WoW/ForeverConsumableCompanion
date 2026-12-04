@@ -3,10 +3,18 @@ local fields = {
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showBurst"}, {"showEmergency"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
+    {"showMinimap"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
 local extra = {
+    option_showMinimap={"显示小地图药剂图标","Show minimap potion button"},
+    iconsLocked={"FCC：图标组已锁定","FCC: Icon group locked"},
+    iconsUnlocked={"FCC：图标组已解锁","FCC: Icon group unlocked"},
+    minimapOpen={"左键：打开 FCC 设置","Left-click to open FCC settings"},
+    minimapLock={"右键：锁定或解锁图标组","Right-click to lock or unlock the icon group"},
+    minimapDrag={"按住左键拖动：沿小地图边缘移动","Left-drag to move around the minimap"},
+    settingsAfterCombat={"FCC：脱离战斗后打开设置","FCC: Settings will open after combat"},
     productIntro={"魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。",
         "Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."},
     drag={"拖动 FCC 图标组","Drag FCC icons"},
@@ -27,6 +35,14 @@ local function button(parent, width)
     return b
 end
 
+ns.productName = "Forever Consumable Companion – Spec-Aware"
+function ns.setLocked(locked)
+    ns.config.locked=locked
+    ns.applyLock()
+    ns.refreshSettings()
+    ns.refreshMinimapTooltip()
+end
+
 function ns.createSettings()
     local panel = CreateFrame("Frame")
     panel:Hide()
@@ -45,8 +61,12 @@ function ns.createSettings()
         refreshing = false
     end
     local function change(key,value)
+        if key=="locked" then ns.setLocked(value); return end
         ns.config[key]=value
-        if key=="showCategories" or key=="iconSpacing" then ns.render() else ns.configure() end
+        if key=="showMinimap" then ns.refreshMinimap()
+        elseif key=="showCategories" or key=="iconSpacing" then ns.render()
+        else ns.configure() end
+        if key=="language" then ns.refreshMinimapTooltip() end
         refresh()
     end
     local function caption(parent)
@@ -116,10 +136,24 @@ function ns.createSettings()
     end
     -- Populate captions at creation and when the native canvas refreshes an already visible panel.
     panel.OnRefresh=refresh
+    ns.refreshSettings=refresh
     panel:HookScript("OnShow",refresh)
     refresh()
-    local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Consumable Companion – Spec-Aware")
+    local category = Settings.RegisterCanvasLayoutCategory(panel, ns.productName)
     Settings.RegisterAddOnCategory(category)
+    local pending
+    function ns.openSettings()
+        if InCombatLockdown() then
+            if not pending then print(ns.locale().settingsAfterCombat) end
+            pending=true
+            return
+        end
+        pending=false
+        Settings.OpenToCategory(category:GetID())
+    end
+    function ns.resumeSettings()
+        if pending then ns.openSettings() end
+    end
     SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
-    SlashCmdList.FOREVERCONSUMABLECOMPANION=function() Settings.OpenToCategory(category:GetID()) end
+    SlashCmdList.FOREVERCONSUMABLECOMPANION=ns.openSettings
 end

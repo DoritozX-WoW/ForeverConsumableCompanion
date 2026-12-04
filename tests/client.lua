@@ -7,6 +7,13 @@ local function widget(parent)
         w[name]=function() end
     end
     function w:SetWidth(width) self.width=width end
+    function w:GetWidth() return self.width end
+    function w:GetHeight() return self.height end
+    function w:GetCenter() return self.cx,self.cy end
+    function w:GetEffectiveScale() return self.scale or 1 end
+    function w:SetHighlightTexture(id) self.highlight=id end
+    function w:RegisterForClicks(...) self.clicks={...} end
+    function w:RegisterForDrag(mouse) self.dragButton=mouse end
     function w:SetHeight(height) self.height=height end
     function w:SetSize(width,height) self.width,self.height=width,height end
     function w:SetScale(scale) self.scale=scale end
@@ -21,10 +28,17 @@ local function widget(parent)
             fn(...)
         end
     end
-    function w:SetPoint(...) self.point={...} end
+    function w:SetPoint(...) assert(not (self.protected and world.combat)); self.point={...} end
     function w:ClearAllPoints() self.point=nil end
-    function w:SetShown(v) self.shown=v end
+    function w:SetShown(v)
+        assert(not (self.protected and world.combat))
+        if self.shown==v then return end
+        self.shown=v
+        local fn=self.scripts[v and "OnShow" or "OnHide"]
+        if fn then fn(self) end
+    end
     function w:IsShown() return self.shown end
+    function w:IsMouseOver() return self.mouseOver==true end
     function w:Show() self.shown=true end
     function w:Hide() self.shown=false end
     function w:SetScript(name,fn) self.scripts[name]=fn end
@@ -61,6 +75,10 @@ local function widget(parent)
     return w
 end
 UIParent=widget()
+Minimap=widget(UIParent)
+Minimap:SetSize(180,180)
+Minimap.cx,Minimap.cy=500,400
+function GetCursorPosition() return world.cursorX,world.cursorY end
 function CreateFrame(kind,name,parent,template)
     local f=widget(parent)
     if name then assert(not _G[name]); _G[name]=f end
@@ -74,7 +92,11 @@ SlashCmdList={}
 Settings={
     RegisterCanvasLayoutCategory=function(panel) world.panel=panel; return {GetID=function()return 9 end} end,
     RegisterAddOnCategory=function()end,
-    OpenToCategory=function(id) world.opened=id end,
+    OpenToCategory=function(id)
+        assert(not world.combat)
+        world.opened=id
+        world.openCount=(world.openCount or 0)+1
+    end,
 }
 C_Timer={
     After=function(seconds,fn) assert(seconds==0);callbacks[#callbacks+1]=fn end,
@@ -87,8 +109,9 @@ C_Timer={
 Enum={WeaponSlot={MainHand=0,OffHand=1},ItemEnchantType={Temporary=2,Imbue=3}}
 function C_Item.GetWeaponEnchantInfo(slot) return world.enchant[slot] or {} end
 function GetInventoryItemTexture(_,slot) return slot end
-GameTooltip={SetOwner=function()end,SetText=function(_,s) lines={s} end,
-    AddLine=function(_,s) lines[#lines+1]=s end,Show=function()end,Hide=function()end}
+GameTooltip={SetOwner=function(self,owner) self.owner=owner end,
+    IsOwned=function(self,owner) return self.owner==owner end,SetText=function(_,s) lines={s} end,
+    AddLine=function(_,s) lines[#lines+1]=s end,Show=function()end,Hide=function(self) self.owner=nil end}
 local function fire(event,...)
     for _,f in ipairs(frames) do
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then

@@ -24,6 +24,8 @@ Automatically recommends and tracks consumable buffs based on your active specia
 
 Open `/fcc` to set the warning time, choose a role manually or adjust the two-row layout. Hover an icon to see the current buff, stock, estimated gain and actual click binding. You choose when to use an item.
 
+The minimap potion button gives you quick access to FCC. Left-click for settings, right-click to lock or unlock the icon rows, or left-drag to save its position around the map. Hover to see the lock state and controls. The button is visible by default and can be hidden or restored under `/fcc`.
+
 ### 简体中文
 
 魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。
@@ -35,3 +37,5 @@ Open `/fcc` to set the warning time, choose a role manually or adjust the two-ro
 - **看到期时间。** 已有 Buff 的图标会淡化，可读取的限时 Buff 默认在最后 60 秒发光。遇到 PvP 等客户端限制读取的情况，问号表示状态或时间未知。
 
 输入 `/fcc` 可调整提醒时间、手动选择角色或设置两行图标的布局。悬停图标可查看当前 Buff、库存、预计收益和实际点击绑定，使用时机由你决定。
+
+小地图药剂按钮默认显示。左键打开 FCC 设置，右键锁定或解锁两行图标，按住左键沿小地图边缘拖动可保存位置。悬停可查看锁定状态和操作说明，输入 `/fcc` 可隐藏或恢复按钮。

@@ -25,11 +25,12 @@ jobs:
         run: |
           python scripts/shared.py
           find Shared -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
-          for file in Core.lua UI.lua Settings.lua tests/*.lua; do luac5.1 -p "$file"; done
-          luacheck Core.lua UI.lua Settings.lua Shared
+          for file in *.lua tests/*.lua; do luac5.1 -p "$file"; done
+          luacheck *.lua Shared
       - name: Test native addon and both host adapters
         run: |
           lua5.1 tests/addon.lua
+          lua5.1 tests/minimap.lua
           python tests/parity.py
           python -m unittest discover -s tests -p test_release.py
       - name: Build and decode the WA import with the reference host
