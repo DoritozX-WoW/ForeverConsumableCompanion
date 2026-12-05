@@ -1,0 +1,49 @@
+name: Publish Forever Dispel Voice alpha.2
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: fdv-alpha2-curseforge
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify GitHub release and upload to existing CurseForge project
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+        shell: python
+        run: |
+          import hashlib, io, json, os, urllib.request, uuid, zipfile
+          from pathlib import Path
+          token = os.environ['CF_API_TOKEN']
+          assert token, 'CF_API_KEY is empty'
+          tag = 'v0.1.0-alpha.2'
+          name = f'ForeverDispelVoice-{tag}.zip'
+          source = 'https://github.com/DoritozX-WoW/ForeverDispelVoice/releases/download/' + tag + '/' + name
+          data = urllib.request.urlopen(source, timeout=90).read()
+          digest = hashlib.sha256(data).hexdigest()
+          assert digest == '448a925be9a7559f58712b3df29392937ac17fe8afc5024527036b5741662dfd'
+          with zipfile.ZipFile(io.BytesIO(data)) as archive:
+              assert archive.testzip() is None
+              toc = archive.read('ForeverDispelVoice/ForeverDispelVoice_Forever.toc').decode('utf8')
+              assert '## Interface: 16001' in toc and '## Version: 0.1.0-alpha.2' in toc
+          api = 'https://wow.curseforge.com/api'
+          headers = {'X-Api-Token': token}
+          versions = json.load(urllib.request.urlopen(urllib.request.Request(api + '/game/versions', headers=headers), timeout=60))
+          matches = [v['id'] for v in versions if v['name'] == '1.60.1' and v['gameVersionTypeID'] == 88568]
+          assert len(matches) == 1, 'Forever version is missing or ambiguous'
+          changelog = urllib.request.urlopen('https://raw.githubusercontent.com/DoritozX-WoW/ForeverDispelVoice/43286c7ac815ba780bb81d6d3c1c719e7026d714/CHANGELOG.md', timeout=60).read().decode('utf8').split('# v0.1.0-alpha.1')[0]
+          metadata = {'displayName': 'Forever Dispel Voice ' + tag, 'changelog': changelog, 'changelogType': 'markdown', 'releaseType': 'alpha', 'gameVersions': matches}
+          boundary = uuid.uuid4().hex
+          body = ('--' + boundary + '\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n' + json.dumps(metadata) + '\r\n--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="' + name + '"\r\nContent-Type: application/zip\r\n\r\n').encode() + data + ('\r\n--' + boundary + '--\r\n').encode()
+          request = urllib.request.Request(api + '/projects/1851525/upload-file', data=body, headers={**headers, 'Content-Type': 'multipart/form-data; boundary=' + boundary}, method='POST')
+          result = json.load(urllib.request.urlopen(request, timeout=180))
+          assert isinstance(result.get('id'), int), 'Upload response missing file ID'
+          receipt = {'project': 1851525, 'file': result['id'], 'tag': tag, 'sha256': digest, 'releaseType': 'alpha', 'gameVersion': '1.60.1', 'versionId': matches[0]}
+          Path('curseforge-receipt.json').write_text(json.dumps(receipt), encoding='utf8')
+          print(json.dumps(receipt))
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fdv-curseforge-receipt
+          path: curseforge-receipt.json
