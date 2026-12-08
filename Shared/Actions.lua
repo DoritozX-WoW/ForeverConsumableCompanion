@@ -118,13 +118,24 @@ local function tooltip(button)
         local data = metadata[id]
         if data then line(id,data.name,data.quality) end
     end
-    if row.missing then
+    if row.recommended and not row.first and not row.effect then
         item(row.recommended)
-        line(L.zeroStock,1,.15,.15,true)
+        if row.missing then line(L.zeroStock,1,.15,.15,true) end
     end
     line(L[cfg.label],1,.82,0)
     local reason = row.reason or (row.missing and L.purchaseReason) or (row.first and L.stockReason)
     if reason then line(reason,.8,.85,1,true) end
+    local function evidence(id)
+        if row.rules and id then
+            local measured=row.list==row.rules.measured and row.rules.gains
+            local tier=measured and row.rules.best==id and "BiS" or row.rules.tiers[id] or "Alternative"
+            line(L["tier"..tier],.65,.85,1,true)
+            if measured and measured[id] then
+                line(("%s %+.1f%% (%s)"):format(row.rules.metric,measured[id],row.rules.context),.65,.85,1,true)
+            end
+        end
+    end
+    if not row.first then evidence(row.recommended) end
     if core.taintLog and row.effect then
         local e=row.effect
         line(L.clockHint:format(
@@ -132,7 +143,7 @@ local function tooltip(button)
             e.expires and ("%.1f"):format(e.expires-GetTime()) or L.unknown),.8,.85,1,true)
     end
     if cfg.slot then
-        local coat = core.coatings[cfg.slot]
+        local coat = ns.rowCoating(cfg)
         local hand = cfg.slot == 16 and L.main or L.off
         line(hand, .6, .8, 1)
         if coat and coat.active then
@@ -161,6 +172,7 @@ local function tooltip(button)
             if key == 1 or id ~= row.first then
                 line(key==1 and L.leftCandidate or L.rightCandidate,.6,.8,1)
                 item(id)
+                evidence(id)
             end
             local multi, uses = core.chargeStock(id)
             if multi then
@@ -187,6 +199,8 @@ local function tooltip(button)
         if id then gainHint(line,id,row.effect) end
     end
     if row.missing then gainHint(line,row.recommended) end
+    local alternative=core.shoppingAlternative(row)
+    if alternative then line(L.shopAlternative:format(alternative),1,.55,.35,true) end
     local function show()
         if sameLines(shownLines,entries) then return end
         shownLines = entries

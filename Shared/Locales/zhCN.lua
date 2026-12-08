@@ -1,5 +1,15 @@
 local _, ns = ...
 ns.zhCN = {
+    shopAlternative = "未持有的补货选择：%s",
+    tierBudget = "低成本替代（有市场依据）",
+    tierBiS = "参考战斗条件下的最优选择",
+    weaponImbue = "武器灌注",
+    manaRune = "回蓝符文",
+    defensePotion = "防御药水",
+    tierPreset = "WoWSims 专精预设首选",
+    tierRule = "FCC 职责规则推荐",
+    tierAlternative = "替代品（职责规则）",
+    tierSituational = "视战斗情况使用（职责规则）",
     purchaseReason = "符合当前角色预设和等级，背包中没有可用候选。",
     stockReason = "已按当前角色预设、等级和背包库存选择。",
     zeroStock = "库存不足：0",

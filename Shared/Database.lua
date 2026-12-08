@@ -608,3 +608,18 @@ ns.data = {
         [11564] = {["obtainLevel"]=47},
     },
 }
+
+-- 回復用ルーンは薬水と別枠。防御薬水は所持中のみ状況別候補にする。
+local data = ns.data
+data.database[45] = {index=45,label="manaRune",kind="emergency",order=145}
+data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146,ownedOnly=true}
+data.database[47] = {index=47,label="weaponImbue",kind="coat",slot=16,order=147,imbue=true}
+data.database[48] = {index=48,label="weaponImbue",kind="coat",slot=17,order=148,imbue=true}
+data.database[36].imbue=true
+data.database[37].imbue=true
+data.lists[83] = {12662,20520}
+data.lists[84] = {13455,4623}
+for _,plan in ipairs(data.plans) do
+    if plan[29] then plan[45] = 83*128+100 end
+    if plan[21] then plan[46] = 84*128+101 end
+end

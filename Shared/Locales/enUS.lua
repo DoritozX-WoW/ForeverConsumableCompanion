@@ -1,5 +1,15 @@
 local _, ns = ...
 ns.enUS = {
+    shopAlternative = "Out-of-stock shopping option: %s",
+    tierBudget = "Budget alternative (market evidence)",
+    tierBiS = "BiS for the reference encounter",
+    weaponImbue = "Weapon imbue",
+    manaRune = "Mana rune",
+    defensePotion = "Defensive potion",
+    tierPreset = "WoWSims preset choice",
+    tierRule = "FCC role rule",
+    tierAlternative = "Alternative (role rule)",
+    tierSituational = "Situational (role rule)",
     purchaseReason = "Fits your active profile and level. No eligible candidate is in your bags.",
     stockReason = "Selected for your active profile and level from items in your bags.",
     zeroStock = "Out of stock: 0",
