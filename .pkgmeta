@@ -12,6 +12,7 @@ ignore:
   - .upstream
   - tests
   - scripts
+  - data
   - docs
   - README.md
   - README.zh-CN.md

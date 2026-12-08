@@ -18,7 +18,7 @@ for _,list in ipairs(ns.data.lists) do
     for _,id in ipairs(list) do ids[id]=true;world.bag[id]=3 end
 end
 local function count(t) local n=0;for _ in pairs(t) do n=n+1 end;return n end
-assert(count(ids)==203 and #ns.data.lists==82 and count(ns.data.profileIDs)==28)
+assert(count(ids)==205 and #ns.data.lists==84 and count(ns.data.profileIDs)==28)
 local oldConfig={scale=1.25, x=17, y=-8, customValue="keep"}
 ForeverConsumableCompanionDB=oldConfig
 world.shadow=false
@@ -99,3 +99,4 @@ fire("PLAYER_ENTERING_WORLD");drain()
 world.shadow=true;fire("UNIT_AURA","player",{addedAuras={{spellId=15473,auraInstanceID=77}}});drain()
 assert(select(3,ns.engine.preset())=="caster")
 print("PASS native TOC, catalogue, settings, coalescing, combat bindings, coatings, forms, restricted aura data and real-time cooldown boundaries")
+assert(loadfile("tests/recommendations.lua"))(ns,client)

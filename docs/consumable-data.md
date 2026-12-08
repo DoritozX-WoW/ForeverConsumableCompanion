@@ -1,0 +1,49 @@
+# Forever consumable data
+
+The v0.2.0-beta.1 snapshot was reviewed on 2026-12-08 for China's pre-raid launch phase. The local game executable reported 1.60.1.71309. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
+
+## Source audit
+
+| Source | Input | Use |
+|---|---|---|
+| [WoWSims Forever at the pinned revision](https://github.com/wowsims/forever/tree/4fb0bc11b36c4d2e5d508ab3aafb2455f18331ac) | December 7 commit. The MIT notice is included in the package LICENSE. | Read the 440 consumable records in `assets/database/db.json`, stat vectors, group keys and item effect IDs. Read generated spell headers in `sim/core/spelldata/spells_auto_gen.go` for durations and triggered food buffs. |
+| WoWSims profiles | `ui/specs` contains SIML, JSON player builds and TypeScript preset declarations. `sim/siml/names.json` and `ui/features/settings/model/consumables_auto_gen.ts` resolve upstream symbols to numeric IDs during generation. | Each of 28 role/tree keys names a pinned source in the manifest. Different trees can legitimately share a class preset. A selected entry can represent a build-specific choice. An upstream potion inventory can contain every available potion and is excluded from the selected choices. |
+| [Swing Timer results](https://swingtimer.com/wow-forever/consumables/) and [JSON](https://swingtimer.com/data/answers/consumables.json) | Reachable. Computed December 3, WoWSims 403367c, item build 71139, level 60, one level-63 target over 120 seconds, four blocks of 1,250 fights. Healer models differ and tank results report threat. | Research reference only. The site's developer page describes reading three rankings files. A redistribution grant for the consumable answers dataset could not be established. The updater does not download the results. The overrides cite a few observed pre-raid item identities; no ranking, measurement, price or log table is included. [Developer documentation](https://swingtimer.com/developers/) · [Terms](https://swingtimer.com/tou/) |
+| FCC and phase review | Existing tested class and form handling, verified spell IDs, class restrictions and regional rules. Evidence links are grouped by item ID in the overrides file. | Regional shopping advice is intentionally conservative. Phase evidence includes observations from other Forever realms; CN availability of each trade item has not been independently confirmed. Four regional flasks await a CN raid review. |
+
+The snapshot has 210 distinct IDs, including four quarantined items. 21 have evidence for acquisition hints and 185 require possession. Two hundred and six have WoWSims catalogue records. Four retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 138 identified aura links and 134 spell durations. Actual remaining time and remaining charges always come from the client.
+
+## How the recommendation is chosen
+
+A profile combines upstream selections, compatible stat groups and FCC's level, weapon, class, inventory and existing-buff checks. Within a compatible single-stat elixir group the generator can discover alternatives and order comparable effects by amount. Explicit role overrides keep their previous profile. One-time market price observations are insufficient for a Budget rating. Dark and Demonic Runes have their own emergency row alongside mana potions. Defensive stoneshield potions use an optional, owned-only row. Temporary coatings and weapon imbues use separate slots on each weapon. A previously active alternate buff remains valid when its item is no longer in the bags.
+
+| Tooltip rating | Meaning |
+|---|---|
+| Preset / role rule | Selected in the mapped Forever build or preferred by a documented FCC rule. |
+| Alternative | A compatible fallback after level, stock, phase and benefit checks. |
+| Situational | Depends on the encounter, incoming damage or resource demand. |
+| BiS | Reserved for a complete reviewed comparison in a single phase, build and encounter. |
+| Budget | Requires dated market evidence, a region and a comparator. |
+
+There are no redistributed simulation percentages or Budget ratings in this Beta. For a future licensed study, scope one record to one profile and one row. Supply metric, level, phase, build, baseline, encounter, duration, targets, engine, license and source. Only measured candidates are reordered within the measured positions. Healers use HPS and tanks require survival measurements. Source-stat changes and estimates from partial buff coverage remain separate from simulated gain.
+
+## Regenerate and review
+
+With Python 3 and `lupa==2.8`, run:
+
+```sh
+python scripts/update_consumables.py --verify
+python scripts/update_consumables.py --latest --report changes.md
+python scripts/update_consumables.py --check
+python -m unittest discover -s tests -p 'test_consumables.py'
+```
+
+The default fetch uses an immutable commit. For a local Git checkout use `--upstream PATH`. Generation reads Git blobs and does not execute upstream source. Inputs, normalization and validation finish before output is replaced. A failed download preserves the working dataset. The snapshot records the source revision, commit date, phase review and reproducible snapshot date. Unrelated upstream commits produce no update.
+
+Review `data/consumables_sources.json`, `data/consumables_overrides.json`, `data/consumables.json` and the generated Lua. Commit the generated core first and point `shared.lock` at that commit in a second commit. Preserve its ancestry when merging the review branch. Both hosts consume that pin. Neither host performs network access.
+
+The Tuesday workflow also accepts a manual dispatch. It submits changed data on a review branch, runs the native and WA regressions, and attaches a difference report. Organization policy currently prevents the workflow token from creating a pull request. In that case the job supplies the compare link for a maintainer. Changes never create a release tag automatically.
+
+## In-game acceptance still required for this Beta
+
+Compare the addon and WA on a level-60 CN client across talent changes. Check Arcane, Fire and Frost weapon imbues alongside an oil, both weapon hands, the Shadow Priest's rune and mana potion, an alternate food buff, and a restricted battleground aura. Check that the missing-stock indicator, actual secure bindings and localized native item information agree. Repeat with an existing manual role override and settings. No new live-client acceptance is recorded for this version.

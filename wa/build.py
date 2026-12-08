@@ -15,6 +15,21 @@ def text(name):
 
 def generate():
     nodes = json.loads((HERE / "layout.json").read_bytes())
+    from copy import deepcopy
+    template = next(n for n in nodes if n.get("_row") == 29)
+    parent = next(n for n in nodes if n["id"] == template["parent"])
+    for index, name, uid, icon in ((45, "FCC | 回蓝符文", "fccRuneV020", 134417),
+                                   (46, "FCC | 防御药水", "fccDefPV020", 134758),
+                                   (47, "FCC | 主手灌注", "fccImbMH020", 134937),
+                                   (48, "FCC | 副手灌注", "fccImbOH020", 134937)):
+        if index >= 47:
+            template = next(n for n in nodes if n.get("_row") == 32)
+            parent = next(n for n in nodes if n["id"] == template["parent"])
+        node = deepcopy(template)
+        node.update(_row=index, id=name, uid=uid, displayIcon=icon)
+        nodes.append(node)
+        children = parent["controlledChildren"]
+        children[str(len(children)+1)] = name
     chunks = ["local function install(ns)"]
     for _, source in sources():
         chunks.append("(function(...)\n" + source + "\nend)(\"FCC\", ns);")

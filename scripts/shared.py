@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("Locales/zhCN.lua", "Locales/enUS.lua", "Database.lua", "Engine.lua", "WeaponEnchants.lua", "Actions.lua")
+FILES = ("Locales/zhCN.lua", "Locales/enUS.lua", "Database.lua", "GeneratedConsumables.lua", "Engine.lua", "WeaponEnchants.lua", "Actions.lua")
 
 
 def sources():

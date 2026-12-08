@@ -14,6 +14,7 @@ Shared/Locales/zhCN.lua
 Shared/Locales/enUS.lua
 Core.lua
 Shared/Database.lua
+Shared/GeneratedConsumables.lua
 Shared/Engine.lua
 Shared/WeaponEnchants.lua
 Shared/Actions.lua

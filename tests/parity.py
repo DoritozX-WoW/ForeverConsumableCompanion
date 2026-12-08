@@ -101,6 +101,11 @@ def client(is_wa):
             for _,list in ipairs(ns.data.lists) do
                 for _,id in ipairs(list) do world.bag[id]=(mode==1 or id%5==0) and 3 or 0 end
             end
+            for _,rows in pairs(ns.recommendations.profiles) do
+                for _,rec in pairs(rows) do
+                    for _,id in ipairs(rec.order) do world.bag[id]=(mode==1 or id%5==0) and 3 or 0 end
+                end
+            end
             world.charges={[20748]={3,5},[20749]={2,4}}
             world.restrictedChargeID=mode==4 and 20748 or nil
             ns.config.showBurst=true; ns.config.showEmergency=true; ns.config.showArthas=true

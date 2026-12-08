@@ -24,6 +24,8 @@ jobs:
       - name: Check pinned sources, Lua syntax and globals
         run: |
           python scripts/shared.py
+          python scripts/update_consumables.py --check
+          python -m unittest discover -s tests -p test_consumables.py
           find Shared -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
           for file in *.lua tests/*.lua; do luac5.1 -p "$file"; done
           luacheck *.lua Shared

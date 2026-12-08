@@ -1,0 +1,67 @@
+name: Review Forever consumable data
+on:
+  schedule:
+    - cron: '17 4 * * 2'
+  workflow_dispatch:
+concurrency:
+  group: consumable-data-review
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install verification tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lua5.1 lua-check
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install lupa==2.8
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Generate and review data changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/consumable-changes.md"
+          python scripts/update_consumables.py --latest --report "$report"
+          python scripts/update_consumables.py --check
+          python -m unittest discover -s tests -p 'test_consumables.py'
+          git diff --quiet -- data Shared/GeneratedConsumables.lua && exit 0
+          branch="data/forever-$(sha256sum data/consumables.json | cut -c1-16)"
+          pr=$(gh pr list --state all --head "$branch" --json number --jq '.[0].number // empty')
+          if test -n "$pr"; then echo "Already proposed in PR $pr"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add data Shared/GeneratedConsumables.lua
+          git commit -m 'Refresh reviewed Forever consumables from WoWSims'
+          git rev-parse HEAD > shared.lock
+          git add shared.lock
+          git commit -m 'Pin both hosts to the generated data revision'
+          python scripts/shared.py
+          find Shared -name '*.lua' -exec luac5.1 -p {} \;
+          luacheck *.lua Shared
+          lua5.1 tests/addon.lua
+          lua5.1 tests/minimap.lua
+          python tests/parity.py
+          if ! git ls-remote --exit-code --heads origin "$branch"; then
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          body="$RUNNER_TEMP/consumable-pr.md"
+          python -c "from pathlib import Path; import sys; s=Path(sys.argv[1]).read_text(); Path(sys.argv[2]).write_text(s if len(s)<48000 else s[:47000]+'\nFull report in the workflow artifact.')" "$report" "$body"
+          if ! gh pr create --base main --head "$branch" --title 'Review updated Forever consumable recommendations' --body-file "$body" 2>"$RUNNER_TEMP/pr-error"; then
+            cat "$RUNNER_TEMP/pr-error" >&2
+            grep -Eiq 'not permitted to create|not allowed to create|Resource not accessible by integration' "$RUNNER_TEMP/pr-error" || exit 1
+            echo "::warning::Organization policy requires a maintainer to open the review PR"
+            echo "Open the review PR: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: consumable-changes
+          path: ${{ runner.temp }}/consumable-changes.md

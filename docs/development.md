@@ -2,7 +2,7 @@
 
 ## Shared source
 
-`Shared/Database.lua` holds the canonical catalogue. `Shared/Engine.lua` resolves profiles, inventory, stat coverage, exclusivity and gains. Weapon coatings use Forever's native API in `Shared/WeaponEnchants.lua`. Both hosts use the item buttons and tooltips in `Shared/Actions.lua`. The original migration revision is recorded in `Shared/migration-revision`.
+The reviewed WoWSims snapshot in `data/consumables.json` generates `Shared/GeneratedConsumables.lua`; `Shared/Database.lua` supplies FCC's base rules and catalogue mappings. See the [source and phase review](consumable-data.md). `Shared/Engine.lua` resolves profiles, inventory, stat coverage, exclusivity and gains. Weapon coatings use Forever's native API in `Shared/WeaponEnchants.lua`. Both hosts use the item buttons and tooltips in `Shared/Actions.lua`. The original migration revision is recorded in `Shared/migration-revision`.
 
 Commit shared changes first, then set `shared.lock` to that commit's full SHA. Both builds check the working files against the pinned Git blobs. The addon adapter reads SavedVariables and renders native frames and cooldowns. The WA adapter reads root settings and translates engine output to trigger states. Its independent group names, UIDs and layout live in `wa/layout.json`. The original WA repository and Wago configuration are maintained separately.
 
@@ -12,10 +12,11 @@ Run from the repository root with Lua 5.1, luacheck and Python with `lupa==2.8`.
 
 ```sh
 python scripts/shared.py
+python scripts/update_consumables.py --check
 lua5.1 tests/addon.lua
 lua5.1 tests/minimap.lua
 python tests/parity.py
-python -m unittest discover -s tests -p 'test_release.py'
+python -m unittest discover -s tests -p 'test_*.py'
 python wa/build.py --libs /path/to/ForeverAuras/Libs
 luacheck *.lua Shared
 /path/to/packager/release.sh -t "$PWD" -d -g forever
@@ -24,7 +25,7 @@ cp wa/dist/import.txt .release/ForeverConsumableCompanion/import.txt
 python scripts/verify_zip.py .release/*.zip --wa wa/dist/import.txt
 ```
 
-The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 44 rows.
+The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 48 rows.
 
 ## Project listing
 

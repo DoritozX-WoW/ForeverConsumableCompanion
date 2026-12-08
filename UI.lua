@@ -107,7 +107,7 @@ end
 
 local function updateIcon(view,row,L,now)
     local cfg, effect = row.cfg,row.effect
-    local coat = cfg.slot and ns.engine.coatings[cfg.slot]
+    local coat = ns.rowCoating(cfg)
     local status = cfg.mode == "buff"
     local active = effect ~= nil or (coat and coat.active)
     local unknown = coat and coat.unknown or effect and effect.timeUnknown or not effect and ns.engine.partial()

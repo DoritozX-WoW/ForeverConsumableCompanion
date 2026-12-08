@@ -1,3 +1,12 @@
+# v0.2.0-beta.1
+
+- Generates 28 talent/form profiles for all nine Forever classes from pinned WoWSims presets, item and spell data, FCC overrides and the December 8 launch-phase review. Item tooltips identify preset, role and situational choices. Published third-party simulation gains and market rankings are excluded pending evidence and permission.
+- Adds mana runes, defensive potions and specialization-specific weapon imbues. Tracks poison/imbue and oil/stone layers separately. Recognizes alternative food buffs by spell ID and preserves the unknown state for restricted auras.
+- Adds a weekly review workflow, reproducible generation and data integrity checks. Runtime changes are shared by the addon and independent WA.
+- Coverage, phase restrictions, rating definitions, simulation conditions, update commands and outstanding CN client checks are documented in both READMEs and the [source audit](docs/consumable-data.md).
+
+加入基于 WoWSims Forever 的推荐数据，覆盖 27 棵天赋树及 28 种天赋／形态组合。新增回蓝符文、防御药水和专精灌注。按物品与法术 ID 识别备选增益，保留战斗受限时的未知状态。当前阶段快照收录 210 个 ID；没有可靠授权的收益百分比和缺少依据的价格排名不会显示。本版为 Beta，尚待国服实机验收。
+
 # v0.1.1
 
 - Both the addon and WA show Blizzard's full item tooltip for the primary and alternate consumable. Out-of-stock recommendations show the quality-colored item name and a red zero-stock notice. Inventory, remaining charges, specialization, gains, acquisition hints and actual bindings stay visible as item data loads.

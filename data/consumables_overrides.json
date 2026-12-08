@@ -1,0 +1,56 @@
+{
+  "availableEvidence": [
+    {
+      "source": "https://www.wowhead.com/forever/guide/classes/warlock/destruction/enchants-consumables-pve-dps",
+      "ids": [
+        20750,
+        13444,
+        12662,
+        13454,
+        9264,
+        6373
+      ]
+    },
+    {
+      "source": "https://foreverdb.net/item/20520-dark-rune",
+      "ids": [
+        20520
+      ]
+    },
+    {
+      "source": "https://swingtimer.com/wow-forever/consumables/#do-players-use-them",
+      "note": "Presence of selected items in published pre-raid dungeon observations; no rankings, counts or gain data imported.",
+      "ids": [
+        12404,
+        12643,
+        20747,
+        20746,
+        20745,
+        20744,
+        9187,
+        9155,
+        9206,
+        13452,
+        12820,
+        12460,
+        12451,
+        8410
+      ]
+    }
+  ],
+  "blocked": [
+    274273,
+    274274,
+    274275,
+    274276
+  ],
+  "blockedReason": "Zone-specific raid advice deferred pending CN raid opening and phase review.",
+  "prefer": {
+    "11615/healer": {
+      "27": [
+        250347
+      ]
+    }
+  },
+  "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice."
+}

@@ -6,7 +6,7 @@ function(states,event,sender)
     local row=ns.engine.rows[aura_env.fccIndex]
     if not row.ready then return false end
     local cfg=row.cfg
-    local coat=cfg.slot and ns.engine.coatings[cfg.slot]
+    local coat=ns.rowCoating(cfg)
     local effect=row.effect or coat
     local expires=effect and effect.expires
     local duration=effect and effect.duration
