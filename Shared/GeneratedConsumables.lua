@@ -2,7 +2,7 @@
 local _, ns = ...
 ns.recommendations = {
     phaseReviewed="2026-12-08",
-    revision="4fb0bc11b36c4d2e5d508ab3aafb2455f18331ac",
+    revision="f6df6fec62e4ef1bcf12b15e8b34be66c533814f",
     phase = {
         [6373]="available",
         [8410]="available",
@@ -671,7 +671,7 @@ ns.recommendations = {
             [7]={order={},tiers={}},
             [9]={order={},tiers={}},
             [10]={order={},tiers={}},
-            [11]={order={250937,250936,250935,250934,250933,250932},tiers={[250937]="Situational",[250936]="Situational",[250935]="Situational",[250934]="Situational",[250933]="Situational",[250932]="Situational"}},
+            [11]={order={250937,250936,250935,250934,250933,250932},tiers={[250937]="Preset",[250936]="Situational",[250935]="Situational",[250934]="Situational",[250933]="Situational",[250932]="Situational"}},
             [12]={order={13446,3928,1710,929,858,118},tiers={[13446]="Situational",[3928]="Situational",[1710]="Situational",[929]="Situational",[858]="Situational",[118]="Situational"}},
             [17]={order={18262},tiers={}},
             [18]={order={18262},tiers={}},
