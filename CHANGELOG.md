@@ -1,3 +1,9 @@
+# v0.2.0
+
+The project owner tested v0.2.0-beta.1 in the Chinese WoW Forever client and approved it for stable release. This release ships the tested addon, WA and December 8 recommendation data for all 28 talent and form profiles.
+
+项目维护者已完成国服实机测试，确认 v0.2.0-beta.1 可发布为正式版。v0.2.0 沿用本次验收的插件、WA 及 12 月 8 日的推荐数据，覆盖 28 种天赋与形态组合。
+
 # v0.2.0-beta.1
 
 - Generates 28 talent/form profiles for all nine Forever classes from pinned WoWSims presets, item and spell data, FCC overrides and the December 8 launch-phase review. Item tooltips identify preset, role and situational choices. Published third-party simulation gains and market rankings are excluded pending evidence and permission.

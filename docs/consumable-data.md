@@ -1,6 +1,6 @@
 # Forever consumable data
 
-The v0.2.0-beta.1 snapshot was reviewed on 2026-12-08 for China's pre-raid launch phase. The local game executable reported 1.60.1.71309. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
+The v0.2.0 snapshot was reviewed on 2026-12-08 for China's pre-raid launch phase. The local game executable reported 1.60.1.71309. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
 
 ## Source audit
 
@@ -25,7 +25,7 @@ A profile combines upstream selections, compatible stat groups and FCC's level, 
 | BiS | Reserved for a complete reviewed comparison in a single phase, build and encounter. |
 | Budget | Requires dated market evidence, a region and a comparator. |
 
-There are no redistributed simulation percentages or Budget ratings in this Beta. For a future licensed study, scope one record to one profile and one row. Supply metric, level, phase, build, baseline, encounter, duration, targets, engine, license and source. Only measured candidates are reordered within the measured positions. Healers use HPS and tanks require survival measurements. Source-stat changes and estimates from partial buff coverage remain separate from simulated gain.
+There are no redistributed simulation percentages or Budget ratings in this release. For a future licensed study, scope one record to one profile and one row. Supply metric, level, phase, build, baseline, encounter, duration, targets, engine, license and source. Only measured candidates are reordered within the measured positions. Healers use HPS and tanks require survival measurements. Source-stat changes and estimates from partial buff coverage remain separate from simulated gain.
 
 ## Regenerate and review
 
@@ -44,6 +44,8 @@ Review `data/consumables_sources.json`, `data/consumables_overrides.json`, `data
 
 The Tuesday workflow also accepts a manual dispatch. It submits changed data on a review branch, runs the native and WA regressions, and attaches a difference report. Organization policy currently prevents the workflow token from creating a pull request. In that case the job supplies the compare link for a maintainer. Changes never create a release tag automatically.
 
-## In-game acceptance still required for this Beta
+## In-game acceptance
 
-Compare the addon and WA on a level-60 CN client across talent changes. Check Arcane, Fire and Frost weapon imbues alongside an oil, both weapon hands, the Shadow Priest's rune and mana potion, an alternate food buff, and a restricted battleground aura. Check that the missing-stock indicator, actual secure bindings and localized native item information agree. Repeat with an existing manual role override and settings. No new live-client acceptance is recorded for this version.
+On 2026-12-08 the project owner reported successful testing of v0.2.0-beta.1 on the Chinese Forever client and approved promotion to v0.2.0. The report covers overall acceptance. The following scenarios remain the regression checklist for future changes.
+
+Compare the addon and WA on a level-60 CN client across talent changes. Check Arcane, Fire and Frost weapon imbues alongside an oil, both weapon hands, the Shadow Priest's rune and mana potion, an alternate food buff, and a restricted battleground aura. Check that the missing-stock indicator, actual secure bindings and localized native item information agree. Repeat with an existing manual role override and settings.
