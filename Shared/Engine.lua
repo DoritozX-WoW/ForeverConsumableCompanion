@@ -169,10 +169,12 @@ local blade = {[0]=true,[1]=true,[6]=true,[7]=true,[8]=true,[15]=true}
 local blunt = {[4]=true,[5]=true,[10]=true,[13]=true}
 local classIDs = {WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOCK=9,DRUID=11}
 local function currentProfile()
+    specRows=nil
+    profileID=nil
     if not role or not class then return end
     local key = tostring(tree).."/"..role
     specRows = (options.roleMode or 1)==1 and ns.recommendations.profiles[key] or nil
-    profileID=profileIDs[tostring(tree).."/"..role] or defaults[class.."/"..role] or defaults["*/"..role]
+    profileID=profileIDs[key] or defaults[class.."/"..role] or defaults["*/"..role]
     return plans[profileID]
 end
 
@@ -511,8 +513,9 @@ local function choose(list,covered,preferredAura,reorder,occupied)
 end
 
 function core.shoppingAlternative(row)
-    if not options.showMissing or not row.rules or row.cfg.ownedOnly or row.second or row.effect then return end
+    if not options.showMissing or not row.rules or row.cfg.ownedOnly or row.effect then return end
     for _,id in ipairs(row.list) do
+        if id==row.first and row.second then return end
         if id~=row.first and id~=row.recommended and ns.recommendations.phase[id]=="available"
             and usable(id) and addsRecommendation(id,activeCoverage) and (not supplemental[id] or level>=supplemental[id].obtainLevel) and stock(id)==0 then
             local item=itemData(id)
