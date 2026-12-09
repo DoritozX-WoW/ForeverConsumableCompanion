@@ -6,6 +6,14 @@ The reviewed WoWSims snapshot in `data/consumables.json` generates `Shared/Gener
 
 Commit shared changes first, then set `shared.lock` to that commit's full SHA. Both builds check the working files against the pinned Git blobs. The addon adapter reads SavedVariables and renders native frames and cooldowns. The WA adapter reads root settings and translates engine output to trigger states. Its independent group names, UIDs and layout live in `wa/layout.json`. The original WA repository and Wago configuration are maintained separately.
 
+## Review candidate v0.2.1-beta.2
+
+The host adapters send saved options to one shared evaluator. `ns.displayClass` uses the profile, the row purpose and the candidate tier. Apply category eligibility before both inventory selection and the two coverage passes. Actual aura coverage comes from the event-driven aura scan even if the row is hidden. Keep phase and acquisition evidence in the generator inputs; the Infinite Atlas item and recipe input hashes are recorded in the overrides.
+
+ForeverAuras 1.4.22 builds a selected group's native options via `TraverseLeafsOrAura`. The builder projects the three controls onto one always-loaded existing icon (row 1). Its load callback passes `aura_env.config` to the instance, and schedules a shared refresh. Existing root config values still supply the other options. Two noninteractive legacy keys keep the host validator from discarding the old booleans. The leaf persists its migration state in `aura_env.saved`. No periodic worker or host modification is required.
+
+Run `python tests/shopping.py` for the 28-profile shopping matrix, or add `--atlas /path/to/items.json` to regenerate the named list. After extracting the reference codec archive, run `python tests/wa_upgrade.py /path/to/extracted/archive`. It runs the host's config validator and native option setter against simulated clients. For the untagged PR build, CI sets the candidate TOC and filename from the changelog. See [review and acceptance](shopping-review.md).
+
 ## Local verification
 
 Run from the repository root with Lua 5.1, luacheck and Python with `lupa==2.8`. The reference host's Libs directory contains LibSerialize and LibDeflate, with Transmission.lua one directory above.

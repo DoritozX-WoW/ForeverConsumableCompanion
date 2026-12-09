@@ -21,7 +21,7 @@ def plain(value):
     return value
 
 
-def client(is_wa):
+def client(is_wa, saved=None):
     vm = LuaRuntime(unpack_returned_tuples=True)
     g = vm.globals()
     vm.execute('client=dofile("tests/client.lua"); function send(...) client.fire(...);client.drain() end')
@@ -45,7 +45,7 @@ def client(is_wa):
             }
             for id,def in pairs(defs) do
                 if def.regionType=="icon" then
-                    aura_env={id=id,region=CreateFrame("Frame")}
+                    aura_env={id=id,region=CreateFrame("Frame"),config=def.config}
                     assert(loadstring(def.actions.init.customOnLoad))()
                     ns=aura_env.fcc
                     local state={}
@@ -54,10 +54,18 @@ def client(is_wa):
                         trigger=assert(loadstring("return "..def.triggers[2].trigger.custom))()}
                 end
             end
-            function change() ns.schedule() end
+            client.drain()
+            function change()
+                local root=defs[ns.root]
+                for k in pairs(root.config) do root.config[k]=ns.config[k] end
+                for k in pairs(ns.controlEnv.config) do ns.controlEnv.config[k]=ns.config[k] end
+                ns.schedule()
+            end
         """)
     else:
         g.ns = vm.table()
+        if saved is not None:
+            g.ForeverConsumableCompanionDB = lua_table(vm, saved)
         for path in (ROOT / "ForeverConsumableCompanion.toc").read_text(encoding="utf8").splitlines():
             if path.endswith(".lua"):
                 vm.execute((ROOT / path).read_text(encoding="utf8"), "ForeverConsumableCompanion", g.ns)
@@ -77,7 +85,7 @@ def client(is_wa):
                 local b=r.button
                 local visible
                 if states then visible=state and state.show else visible=r.visible end
-                result[index]={visible=not not visible, first=r.first, alternate=r.second, stacks=r.stacks,
+                result[index]={visible=not not visible,show=not not r.show,category=r.category, first=r.first, alternate=r.second, stacks=r.stacks,
                     buy=r.recommended, priority=r.priority, group=r.group, spell=r.effect and r.effect.spell,
                     gains=ns.engine.gains(r.first or r.recommended,r.effect),
                     alternateGains=ns.engine.gains(r.second,r.effect),
@@ -108,7 +116,7 @@ def client(is_wa):
             end
             world.charges={[20748]={3,5},[20749]={2,4}}
             world.restrictedChargeID=mode==4 and 20748 or nil
-            ns.config.showBurst=true; ns.config.showEmergency=true; ns.config.showArthas=true
+            ns.config.showCombat=true; ns.config.showArthas=true
             ns.config.showMissing=mode~=4; ns.config.language=mode%2==0 and 2 or 3
             ns.config.coatingClickMode=1+(mode%3)
             change();send("PLAYER_ENTERING_WORLD")

@@ -20,7 +20,7 @@ end
 for _,mode in ipairs({1,6}) do
     profile("HUNTER",11370,0,{[12820]=1,[13511]=1,[20747]=1},mode)
     assert(rows[6].first==13511 and rows[30].first==20747)
-    assert(rows[4].first==nil and not rows[20].recommended and not rows[22].recommended)
+    assert(rows[4].first==nil and rows[20].recommended and rows[22].recommended)
     world.bag[12460]=1
     world.auras={aura(17038,1)}
     send("PLAYER_ENTERING_WORLD")

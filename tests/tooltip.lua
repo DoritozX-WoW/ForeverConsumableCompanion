@@ -77,7 +77,7 @@ assert(tip.colors[1][1]==.4 and tip.colors[zero][1]==1 and tip.colors[zero][2]<.
 assert(findLine(L.itemDetailsPending) and findLine(L.purchaseReason))
 assert(not missing.button:GetAttribute("item1"))
 local source=L["source"..id]
-assert(findLine(source and L.obtain:format(source) or L.buy:format(missing.name)))
+assert(findLine(L.obtain:format(source or L["acquire_"..(ns.recommendations.acquisition[id] or "unconfirmed")])))
 world.tooltipUnavailable=nil
 fire("ITEM_DATA_LOAD_RESULT",id,true)
 assert(client.lines()[1]=="Native name "..id and tip.colors[1][1]==.4)

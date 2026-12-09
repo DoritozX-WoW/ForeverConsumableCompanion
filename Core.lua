@@ -1,7 +1,7 @@
 local addon, ns = ...
 local defaults = {
     roleMode=1, regionalMode=1, crossWeaponOptions=false, showMissing=true,
-    showBurst=false, showEmergency=false, coatingClickMode=1, expiryWarning=60,
+    showDefensive=true, showSpecial=true, showCombat=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
     language=1, x=0, y=0, scale=1, locked=true, showCategories=false, iconSpacing=6,
     showMinimap=true, minimapAngle=225,
@@ -61,6 +61,7 @@ local function initialize()
         expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}, minimapAngle={0,359}}
     if type(ForeverConsumableCompanionDB) ~= "table" then ForeverConsumableCompanionDB = {} end
     ns.config = ForeverConsumableCompanionDB
+    ns.migrateCombat(ns.config)
     for key, default in pairs(defaults) do
         local value, range = ns.config[key], limits[key]
         if type(value) ~= type(default) or (range and (value < range[1] or value > range[2]

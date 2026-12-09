@@ -38,6 +38,17 @@ def generate():
     for _, source in sources():
         chunks.append("(function(...)\n" + source + "\nend)(\"FCC\", ns);")
     chunks.extend(["end", text("Adapter.lua")])
+    root = next(node for node in nodes if not node.get("parent"))
+    # 1.4.22 的根组选项页遍历叶节点。在固定叶节点声明一次，避免合并出重复复选框。
+    controls = next(node for node in nodes if node.get("_row") == 1)
+    keys = ("showDefensive", "showSpecial", "showCombat")
+    controls["authorOptions"] = {str(i): deepcopy(opt) for i, opt in enumerate(
+        (opt for opt in root["authorOptions"].values() if opt.get("key") in keys), 1)}
+    # 旧根组的配置由宿主按声明的键验证。这两个非交互项只保留旧值，不创建开关。
+    for key in ("showBurst", "showEmergency"):
+        root["authorOptions"][str(len(root["authorOptions"]) + 1)] = {
+            "type": "space", "key": key, "default": False}
+    controls["config"] = {key: root["config"][key] for key in keys}
     for node in nodes:
         if not node.get("parent"):
             node["actions"]["init"].update(do_custom=True, custom="\n".join(chunks))

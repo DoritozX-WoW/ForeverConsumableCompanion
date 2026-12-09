@@ -1,3 +1,10 @@
+# v0.2.1-beta.2 (review candidate)
+
+- Empty bags now show one eligible choice per purpose or weapon hand. Core picks, optional survival, special buffs and combat supplies use the same engine and settings in both hosts. Tooltips distinguish preference, stock, specific acquisition routes and unconfirmed sources.
+- Preserves tank mitigation, specialization-specific core quest rewards, active-buff coverage, native item bindings and all 55 display identities. The previous burst/emergency choices carry forward until the player changes the combined setting. See the [migration notes and comparison](docs/shopping-review.md).
+- 空背包也可以查看团本准备清单。防御与生存、特殊增益默认开启，战斗消耗品默认关闭。已生效的隐藏增益仍参与计算，未使用的隐藏候选不会占用属性或互斥组。
+- 插件与 WA 使用同一核心、保留历史开关、布局及 UID。新增 28 种专精的实际可见行对照、暗牧库存与增益变化以及宿主选项迁移测试。此候选待实机验收。
+
 # v0.2.1-beta.1 (review candidate)
 
 - Reviewed all thirteen December 8 NGA tables against pinned Forever data. Adds four item identities, defensive and mana alternatives, separate melee/ranged AP and true per-hand coating identification. Both hosts share the reviewed engine. [Full delta and outstanding client checks](docs/nga-raid-review.md)

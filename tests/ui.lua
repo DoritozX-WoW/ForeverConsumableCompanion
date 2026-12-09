@@ -14,8 +14,8 @@ end
 local function assertLabels()
     local L=ns.locale()
     assert(stringsByText(body,L.productIntro))
-    for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showBurst",
-        "showEmergency","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+    for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
+        "showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","locked","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -25,6 +25,24 @@ local function assertLabels()
     end
     controlByText(L.resetPosition)
     controlByText(L.statsButton)
+end
+
+-- 通过实际复选框切换分类并提交到共享引擎。
+for _,key in ipairs({"showDefensive","showSpecial","showCombat"}) do
+    local label=stringsByText(body,ns.locale()["option_"..key])
+    local toggle
+    for _,child in ipairs(body.children) do
+        if child.scripts.OnClick and label.point and label.point[2]==child then toggle=child; break end
+    end
+    assert(toggle,key)
+    local before=ns.config[key]
+    toggle:SetChecked(not before)
+    toggle.scripts.OnClick(toggle)
+    client.drain()
+    assert(ns.config[key]==not before)
+    toggle:SetChecked(before)
+    toggle.scripts.OnClick(toggle)
+    client.drain()
 end
 
 -- Exercise initialization without OnShow and refresh an already visible canvas.
