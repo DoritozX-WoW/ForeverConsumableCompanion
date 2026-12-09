@@ -112,7 +112,10 @@ def build(upstream, src, overrides):
     if set(d.profileIDs.keys()) != set(src["profiles"]):
         raise ValueError("Source mapping does not cover all FCC profiles")
     allowed = {i for entry in overrides["availableEvidence"] for i in entry["ids"]}
+    acquisition = {i: method for method, ids in overrides["acquisition"].items() for i in ids}
     blocked = set(overrides["blocked"])
+    if len(acquisition) != sum(map(len, overrides["acquisition"].values())):
+        raise ValueError("Each item must have one acquisition method")
     if allowed & blocked:
         raise ValueError("Conflicting phase overrides")
     if len(by_id)<len({i for xs in d.lists.values() for i in xs.values()}):
@@ -258,7 +261,8 @@ def build(upstream, src, overrides):
                     item["durationMs"]=duration
                 if d.multiUse[i]:
                     item["charges"]="client"
-                item["phase"] = "blocked" if i in blocked else "available" if i in allowed else "ownedOnly"
+                item["phase"] = "blocked" if i in blocked else "available" if i in allowed else "unconfirmed"
+                item["acquisition"] = acquisition.get(i, "unconfirmed")
                 item["source"] = "WoWSims+FCC" if x else "FCC"
                 result["items"][str(i)] = item
         simulations(key,rows,overrides.get("simulations",{}).get(key,{}),src["phase"])
@@ -304,8 +308,12 @@ def lua(data):
     lines = ["-- 自動生成。手動編集は上書きされます。", "local _, ns = ...", "ns.recommendations = {",
              f'    phaseReviewed="{data["phaseReviewed"]}",', f'    revision="{data["revision"]}",', "    phase = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
-        if x["phase"] != "ownedOnly":
+        if x["phase"] != "unconfirmed":
             lines.append(f'        [{i}]="{x["phase"]}",')
+    lines += ["    },", "    acquisition = {"]
+    for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        if x["acquisition"] != "unconfirmed":
+            lines.append(f'        [{i}]="{x["acquisition"]}",')
     lines += ["    },", "    foodAuras={"+",".join(f"[{i}]=true" for i in data["foodAuras"])+"},","    groups = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
         if x.get("type")==11 and x.get("groupKey"):

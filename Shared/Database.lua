@@ -609,10 +609,10 @@ ns.data = {
     },
 }
 
--- 回復用ルーンは薬水と別枠。防御薬水は所持中のみ状況別候補にする。
+-- 回蓝符文与药水分别监控。
 local data = ns.data
 data.database[45] = {index=45,label="manaRune",kind="emergency",order=145}
-data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146,ownedOnly=true}
+data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146}
 data.database[47] = {index=47,label="weaponImbue",kind="coat",slot=16,order=147,imbue=true}
 data.database[48] = {index=48,label="weaponImbue",kind="coat",slot=17,order=148,imbue=true}
 data.database[36].imbue=true
@@ -625,10 +625,10 @@ for _,plan in ipairs(data.plans) do
 end
 
 -- The reviewed plans are also the manual-role fallback. Extend existing lists without changing shared defaults.
-data.database[49]={index=49,label="minorForce",kind="long",order=149,ownedOnly=true}
-data.database[50]={index=50,label="blackLabel",kind="long",order=150,ownedOnly=true,exclusive="rum"}
-data.database[51]={index=51,label="dragonChili",kind="long",order=151,ownedOnly=true}
-data.database[52]={index=52,label="shadowOil",kind="coat",slot=16,exclusive="主手",order=152,ownedOnly=true}
+data.database[49]={index=49,label="minorForce",kind="long",order=149}
+data.database[50]={index=50,label="blackLabel",kind="long",order=150,exclusive="rum"}
+data.database[51]={index=51,label="dragonChili",kind="long",order=151}
+data.database[52]={index=52,label="shadowOil",kind="coat",slot=16,exclusive="主手",order=152}
 data.statNames[49],data.statNames[50],data.statNames[53]="minorForce","stamina","rangedAP"
 data.recommendationStats[12460][53]=40
 data.auraIndex[16329].stats[53]=40
@@ -709,4 +709,28 @@ for id,plan in ipairs(data.plans) do
         extendPlan(id,17,{18262},25)
         extendPlan(id,18,{18262},26)
     end
+end
+
+-- 分类取决于推荐行及当前职责。同一水晶在精神行和护甲行可以有不同用途。
+function ns.displayClass(cfg, role, rules, item)
+    if cfg.kind=="burst" or cfg.kind=="emergency" then return "showCombat" end
+    if cfg.index==50 then return "showDefensive" end
+    if cfg.index==20 or cfg.index==21 or cfg.index==22 then
+        if role~="tank" and role~="tankcaster" then return "showDefensive" end
+    elseif cfg.index==19 then
+        local tier=rules and rules.tiers[item]
+        if tier~="Preset" and tier~="Rule" then return "showSpecial" end
+    elseif cfg.index==49 or cfg.index==51 or cfg.optional then
+        return "showSpecial"
+    end
+    return "core"
+end
+
+function ns.migrateCombat(config)
+    if config.showCombat==nil then
+        local burst,emergency=config.showBurst==true,config.showEmergency==true
+        config.showCombat=burst or emergency
+        if burst~=emergency then config.combatSubset=burst and "burst" or "emergency" end
+    end
+    config.showBurst,config.showEmergency=nil,nil
 end

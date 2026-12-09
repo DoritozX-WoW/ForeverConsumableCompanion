@@ -1,5 +1,22 @@
 local _, ns = ...
 ns.zhCN = {
+    class_core = "核心推荐",
+    class_showDefensive = "防御与生存备选",
+    class_showSpecial = "特殊增益",
+    class_showCombat = "战斗消耗品",
+    preferred = "当前首选：%s",
+    otherCandidate = "同类备选：%s（库存 %d）",
+    acquire_roguePoison = "盗贼使用制毒技能制作，拾取绑定。",
+    acquire_warlockStone = "术士使用对应的制造法术召唤，拾取绑定。",
+    acquire_trade = "可通过交易或拍卖行购买。",
+    acquire_fishing = "钓鱼战利品。",
+    acquire_demonDrop = "击败恶魔获得，拾取绑定。",
+    acquire_scholoDrop = "通灵学院掉落。",
+    acquire_unconfirmed = "当前阶段的具体获取途径尚未核实。",
+    option_showDefensive = "防御与生存消耗品",
+    option_showSpecial = "特殊增益消耗品",
+    option_showCombat = "战斗消耗品",
+
     shopAlternative = "未持有的补货选择：%s",
     tierBudget = "低成本替代（有市场依据）",
     tierBiS = "参考战斗条件下的最优选择",

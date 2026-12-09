@@ -27,9 +27,10 @@
  "generatedOn": "2026-12-09",
  "items": {
   "1017": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 5
@@ -40,19 +41,22 @@
    ]
   },
   "11563": {
+   "acquisition": "quest",
    "aura": 15231,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "FCC",
    "useSpells": []
   },
   "11564": {
+   "acquisition": "quest",
    "aura": 15233,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "FCC",
    "useSpells": []
   },
   "118": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -60,9 +64,10 @@
    ]
   },
   "12210": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 5
@@ -73,9 +78,10 @@
    ]
   },
   "12212": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 15
@@ -86,10 +92,11 @@
    ]
   },
   "12217": {
+   "acquisition": "trade",
    "aura": 15852,
    "catalogueLevel": 25,
    "durationMs": 600000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "reviewedRow": 51,
    "source": "WoWSims+FCC",
    "type": 3,
@@ -98,9 +105,10 @@
    ]
   },
   "12218": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 15
@@ -111,6 +119,7 @@
    ]
   },
   "12404": {
+   "acquisition": "trade",
    "phase": "available",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
@@ -166,12 +175,14 @@
    "weaponSubclassMask": 33219
   },
   "12450": {
+   "acquisition": "quest",
    "aura": 16322,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "FCC",
    "useSpells": []
   },
   "12451": {
+   "acquisition": "quest",
    "aura": 16323,
    "durationMs": 1800000,
    "phase": "available",
@@ -184,12 +195,14 @@
    ]
   },
   "12458": {
+   "acquisition": "quest",
    "aura": 16327,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "FCC",
    "useSpells": []
   },
   "12460": {
+   "acquisition": "quest",
    "aura": 16329,
    "durationMs": 600000,
    "phase": "available",
@@ -203,6 +216,7 @@
    ]
   },
   "12643": {
+   "acquisition": "trade",
    "phase": "available",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
@@ -258,6 +272,7 @@
    "weaponSubclassMask": 9264
   },
   "12662": {
+   "acquisition": "demonDrop",
    "phase": "available",
    "source": "WoWSims+FCC",
    "type": 12,
@@ -266,6 +281,7 @@
    ]
   },
   "12820": {
+   "acquisition": "unconfirmed",
    "aura": 17038,
    "durationMs": 1200000,
    "groupKey": "99/0",
@@ -284,11 +300,12 @@
    ]
   },
   "13442": {
+   "acquisition": "trade",
    "classAllowlist": [
     1,
     11
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 60
@@ -299,7 +316,8 @@
    ]
   },
   "13443": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -307,6 +325,7 @@
    ]
   },
   "13444": {
+   "acquisition": "trade",
    "phase": "available",
    "source": "WoWSims+FCC",
    "type": 1,
@@ -315,10 +334,11 @@
    ]
   },
   "13445": {
+   "acquisition": "trade",
    "aura": 11348,
    "durationMs": 3600000,
    "groupKey": "674/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 450
@@ -329,7 +349,8 @@
    ]
   },
   "13446": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -337,10 +358,11 @@
    ]
   },
   "13447": {
+   "acquisition": "trade",
    "aura": 17535,
    "durationMs": 3600000,
    "groupKey": "29/3",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 18,
@@ -352,6 +374,7 @@
    ]
   },
   "13452": {
+   "acquisition": "trade",
    "aura": 17538,
    "durationMs": 1800000,
    "groupKey": "290/0",
@@ -371,10 +394,11 @@
    ]
   },
   "13453": {
+   "acquisition": "trade",
    "aura": 17537,
    "durationMs": 3600000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 18,
@@ -386,6 +410,7 @@
    ]
   },
   "13454": {
+   "acquisition": "trade",
    "aura": 17539,
    "durationMs": 3600000,
    "groupKey": "13/126",
@@ -404,7 +429,8 @@
    ]
   },
   "13455": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 2000
@@ -415,9 +441,10 @@
    ]
   },
   "13510": {
+   "acquisition": "trade",
    "aura": 17626,
    "durationMs": 7200000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "29": 1200
@@ -428,9 +455,10 @@
    ]
   },
   "13511": {
+   "acquisition": "trade",
    "aura": 17627,
    "durationMs": 7200000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "30": 2000
@@ -441,9 +469,10 @@
    ]
   },
   "13512": {
+   "acquisition": "trade",
    "aura": 17628,
    "durationMs": 7200000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 150
@@ -454,9 +483,10 @@
    ]
   },
   "13513": {
+   "acquisition": "trade",
    "aura": 17629,
    "durationMs": 7200000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "32": 25,
@@ -471,10 +501,11 @@
    ]
   },
   "13603": {
+   "acquisition": "warlockStone",
    "classAllowlist": [
     9
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8061,
@@ -569,10 +600,11 @@
    ]
   },
   "13701": {
+   "acquisition": "warlockStone",
    "classAllowlist": [
     9
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 1825,
@@ -667,9 +699,10 @@
    ]
   },
   "13927": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 30,
@@ -681,9 +714,10 @@
    ]
   },
   "13928": {
+   "acquisition": "trade",
    "aura": 1249523,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "pseudoStats": {
     "14": 1,
     "15": 1,
@@ -696,9 +730,10 @@
    ]
   },
   "13929": {
+   "acquisition": "trade",
    "aura": 1249523,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "pseudoStats": {
     "14": 1,
     "15": 1,
@@ -711,9 +746,10 @@
    ]
   },
   "13931": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 22
@@ -724,9 +760,10 @@
    ]
   },
   "13932": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 40,
@@ -738,9 +775,10 @@
    ]
   },
   "13933": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 28
@@ -751,9 +789,10 @@
    ]
   },
   "13934": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 40,
@@ -765,9 +804,10 @@
    ]
   },
   "13935": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 28
@@ -778,9 +818,10 @@
    ]
   },
   "16766": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 15
@@ -791,7 +832,8 @@
    ]
   },
   "1710": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -799,10 +841,11 @@
    ]
   },
   "17708": {
+   "acquisition": "trade",
    "aura": 21920,
    "durationMs": 1800000,
    "groupKey": "13/16",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     42,
     15
@@ -817,9 +860,10 @@
    ]
   },
   "18045": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 15
@@ -830,9 +874,10 @@
    ]
   },
   "18254": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 15
@@ -843,7 +888,8 @@
    ]
   },
   "18262": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 2506,
@@ -897,10 +943,11 @@
    "weaponSubclassMask": 42483
   },
   "20004": {
+   "acquisition": "trade",
    "aura": 24361,
    "durationMs": 3600000,
    "groupKey": "161/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     22,
     20
@@ -915,10 +962,11 @@
    ]
   },
   "20007": {
+   "acquisition": "trade",
    "aura": 24363,
    "durationMs": 3600000,
    "groupKey": "85/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     25,
     12
@@ -933,9 +981,10 @@
    ]
   },
   "20074": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 10
@@ -946,9 +995,10 @@
    ]
   },
   "20452": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 20
@@ -959,6 +1009,7 @@
    ]
   },
   "20520": {
+   "acquisition": "scholoDrop",
    "phase": "available",
    "source": "WoWSims+FCC",
    "type": 12,
@@ -967,6 +1018,7 @@
    ]
   },
   "20744": {
+   "acquisition": "trade",
    "charges": "client",
    "phase": "available",
    "source": "WoWSims+FCC",
@@ -1021,6 +1073,7 @@
    ]
   },
   "20745": {
+   "acquisition": "trade",
    "charges": "client",
    "phase": "available",
    "source": "WoWSims+FCC",
@@ -1075,6 +1128,7 @@
    ]
   },
   "20746": {
+   "acquisition": "trade",
    "charges": "client",
    "phase": "available",
    "source": "WoWSims+FCC",
@@ -1129,6 +1183,7 @@
    ]
   },
   "20747": {
+   "acquisition": "trade",
    "charges": "client",
    "phase": "available",
    "source": "WoWSims+FCC",
@@ -1183,8 +1238,9 @@
    ]
   },
   "20748": {
+   "acquisition": "trade",
    "charges": "client",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 2629,
@@ -1237,8 +1293,9 @@
    ]
   },
   "20749": {
+   "acquisition": "trade",
    "charges": "client",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 2628,
@@ -1333,6 +1390,7 @@
    ]
   },
   "20750": {
+   "acquisition": "trade",
    "charges": "client",
    "phase": "available",
    "source": "WoWSims+FCC",
@@ -1387,10 +1445,11 @@
    ]
   },
   "20844": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 2630,
@@ -1449,9 +1508,10 @@
    "weaponSubclassMask": 173555
   },
   "21072": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 4
@@ -1462,12 +1522,13 @@
    ]
   },
   "21151": {
+   "acquisition": "fishing",
    "aura": 25804,
    "auraGroup": "rum",
    "catalogueLevel": 1,
    "durationMs": 900000,
    "groupKey": "Rum",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "reviewedRow": 50,
    "reviewedStat": [
     50,
@@ -1483,10 +1544,11 @@
    ]
   },
   "21546": {
+   "acquisition": "trade",
    "aura": 1310077,
    "durationMs": 1800000,
    "groupKey": "13/2",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     34,
     40
@@ -1501,10 +1563,11 @@
    ]
   },
   "2454": {
+   "acquisition": "trade",
    "aura": 2367,
    "durationMs": 3600000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     2,
     4
@@ -1519,7 +1582,8 @@
    ]
   },
   "2455": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -1527,10 +1591,11 @@
    ]
   },
   "2457": {
+   "acquisition": "trade",
    "aura": 2374,
    "durationMs": 3600000,
    "groupKey": "29/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     3,
     4
@@ -1545,10 +1610,11 @@
    ]
   },
   "2458": {
+   "acquisition": "trade",
    "aura": 2378,
    "durationMs": 3600000,
    "groupKey": "34/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     20,
     27
@@ -1563,10 +1629,11 @@
    ]
   },
   "246948": {
+   "acquisition": "trade",
    "aura": 17038,
    "durationMs": 1200000,
    "groupKey": "99/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     4,
     35
@@ -1581,10 +1648,11 @@
    ]
   },
   "247754": {
+   "acquisition": "trade",
    "aura": 1245244,
    "durationMs": 1800000,
    "groupKey": "13/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     35,
     5
@@ -1599,11 +1667,12 @@
    ]
   },
   "247755": {
+   "acquisition": "trade",
    "aura": 1245249,
    "catalogueLevel": 5,
    "durationMs": 1800000,
    "groupKey": "13/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "reviewedRow": 49,
    "reviewedStat": [
     49,
@@ -1619,9 +1688,10 @@
    ]
   },
   "249865": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 2
@@ -1632,9 +1702,10 @@
    ]
   },
   "249866": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 7
@@ -1645,9 +1716,10 @@
    ]
   },
   "249867": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 11
@@ -1658,9 +1730,10 @@
    ]
   },
   "249868": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 22
@@ -1671,9 +1744,10 @@
    ]
   },
   "249869": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 33
@@ -1684,9 +1758,10 @@
    ]
   },
   "249870": {
+   "acquisition": "trade",
    "aura": 1249927,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 44
@@ -1697,9 +1772,10 @@
    ]
   },
   "249871": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 1
@@ -1710,9 +1786,10 @@
    ]
   },
   "249872": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 3
@@ -1723,9 +1800,10 @@
    ]
   },
   "249873": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 5
@@ -1736,9 +1814,10 @@
    ]
   },
   "249874": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 10
@@ -1749,9 +1828,10 @@
    ]
   },
   "249875": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 15
@@ -1762,9 +1842,10 @@
    ]
   },
   "249876": {
+   "acquisition": "trade",
    "aura": 1249926,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 20
@@ -1775,9 +1856,10 @@
    ]
   },
   "250065": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 15
@@ -1788,9 +1870,10 @@
    ]
   },
   "250066": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 20
@@ -1801,9 +1884,10 @@
    ]
   },
   "250067": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 20
@@ -1814,9 +1898,10 @@
    ]
   },
   "250068": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 20
@@ -1827,9 +1912,10 @@
    ]
   },
   "250069": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 20
@@ -1840,9 +1926,10 @@
    ]
   },
   "250070": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 20
@@ -1853,9 +1940,10 @@
    ]
   },
   "250071": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 20
@@ -1866,9 +1954,10 @@
    ]
   },
   "250072": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 20
@@ -1879,9 +1968,10 @@
    ]
   },
   "250073": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 10
@@ -1892,9 +1982,10 @@
    ]
   },
   "250074": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 10
@@ -1905,9 +1996,10 @@
    ]
   },
   "250075": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 20
@@ -1918,9 +2010,10 @@
    ]
   },
   "250077": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 3
@@ -1931,9 +2024,10 @@
    ]
   },
   "250079": {
+   "acquisition": "trade",
    "aura": 1248421,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 1
@@ -1944,9 +2038,10 @@
    ]
   },
   "250081": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 20
@@ -1957,10 +2052,11 @@
    ]
   },
   "250328": {
+   "acquisition": "trade",
    "aura": 1250918,
    "durationMs": 1800000,
    "groupKey": "29/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 25,
@@ -1972,10 +2068,11 @@
    ]
   },
   "250329": {
+   "acquisition": "trade",
    "aura": 1250920,
    "durationMs": 1800000,
    "groupKey": "34/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "29": 400,
@@ -1987,10 +2084,11 @@
    ]
   },
   "250330": {
+   "acquisition": "trade",
    "aura": 1250922,
    "durationMs": 1800000,
    "groupKey": "135/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     24,
     10
@@ -2005,10 +2103,11 @@
    ]
   },
   "250331": {
+   "acquisition": "trade",
    "aura": 1250924,
    "durationMs": 1800000,
    "groupKey": "135/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     24,
     20
@@ -2023,10 +2122,11 @@
    ]
   },
   "250332": {
+   "acquisition": "trade",
    "aura": 1250925,
    "durationMs": 1800000,
    "groupKey": "135/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     24,
     30
@@ -2041,10 +2141,11 @@
    ]
   },
   "250333": {
+   "acquisition": "trade",
    "aura": 1250926,
    "durationMs": 1800000,
    "groupKey": "135/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     24,
     40
@@ -2059,10 +2160,11 @@
    ]
   },
   "250334": {
+   "acquisition": "trade",
    "aura": 1250928,
    "durationMs": 1800000,
    "groupKey": "34/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     20,
     200
@@ -2077,10 +2179,11 @@
    ]
   },
   "250335": {
+   "acquisition": "trade",
    "aura": 1250931,
    "durationMs": 1800000,
    "groupKey": "34/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     20,
     400
@@ -2095,10 +2198,11 @@
    ]
   },
   "250336": {
+   "acquisition": "trade",
    "aura": 1250932,
    "durationMs": 1800000,
    "groupKey": "161/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "31": 10,
@@ -2110,6 +2214,7 @@
    ]
   },
   "250337": {
+   "acquisition": "trade",
    "aura": 1250940,
    "durationMs": 1800000,
    "groupKey": "290/0",
@@ -2129,6 +2234,7 @@
    ]
   },
   "250338": {
+   "acquisition": "trade",
    "aura": 1250941,
    "durationMs": 1800000,
    "groupKey": "290/0",
@@ -2148,10 +2254,11 @@
    ]
   },
   "250339": {
+   "acquisition": "trade",
    "aura": 1250942,
    "durationMs": 1800000,
    "groupKey": "85/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     25,
     3
@@ -2166,10 +2273,11 @@
    ]
   },
   "250340": {
+   "acquisition": "trade",
    "aura": 1250944,
    "durationMs": 1800000,
    "groupKey": "85/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     25,
     6
@@ -2184,10 +2292,11 @@
    ]
   },
   "250341": {
+   "acquisition": "trade",
    "aura": 1250948,
    "durationMs": 1800000,
    "groupKey": "85/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     25,
     20
@@ -2202,10 +2311,11 @@
    ]
   },
   "250342": {
+   "acquisition": "trade",
    "aura": 1250971,
    "durationMs": 1800000,
    "groupKey": "13/126",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     35,
     15
@@ -2220,10 +2330,11 @@
    ]
   },
   "250343": {
+   "acquisition": "trade",
    "aura": 1250972,
    "durationMs": 1800000,
    "groupKey": "13/8",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     40,
     40
@@ -2238,10 +2349,11 @@
    ]
   },
   "250344": {
+   "acquisition": "trade",
    "aura": 1250974,
    "durationMs": 1800000,
    "groupKey": "29/4",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     27,
     3
@@ -2256,10 +2368,11 @@
    ]
   },
   "250345": {
+   "acquisition": "trade",
    "aura": 1250976,
    "durationMs": 1800000,
    "groupKey": "29/4",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     27,
     6
@@ -2274,10 +2387,11 @@
    ]
   },
   "250346": {
+   "acquisition": "trade",
    "aura": 1250978,
    "durationMs": 1800000,
    "groupKey": "29/4",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     27,
     10
@@ -2292,10 +2406,11 @@
    ]
   },
   "250347": {
+   "acquisition": "trade",
    "aura": 1250979,
    "durationMs": 1800000,
    "groupKey": "29/4",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     27,
     18
@@ -2310,6 +2425,7 @@
    ]
   },
   "250348": {
+   "acquisition": "trade",
    "aura": 1250981,
    "durationMs": 1800000,
    "groupKey": "290/0",
@@ -2329,10 +2445,11 @@
    ]
   },
   "250349": {
+   "acquisition": "trade",
    "aura": 1250984,
    "durationMs": 1800000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     2,
     10
@@ -2347,10 +2464,11 @@
    ]
   },
   "250350": {
+   "acquisition": "trade",
    "aura": 1250985,
    "durationMs": 1800000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 18,
@@ -2362,6 +2480,7 @@
    ]
   },
   "250351": {
+   "acquisition": "trade",
    "aura": 1250986,
    "durationMs": 1800000,
    "groupKey": "290/0",
@@ -2381,10 +2500,11 @@
    ]
   },
   "250353": {
+   "acquisition": "trade",
    "aura": 1250988,
    "durationMs": 1800000,
    "groupKey": "29/3",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     26,
     6
@@ -2399,10 +2519,11 @@
    ]
   },
   "250354": {
+   "acquisition": "trade",
    "aura": 1250989,
    "durationMs": 1800000,
    "groupKey": "29/3",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     26,
     10
@@ -2417,7 +2538,8 @@
    ]
   },
   "250932": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 7
@@ -2428,7 +2550,8 @@
    ]
   },
   "250933": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 11
@@ -2439,7 +2562,8 @@
    ]
   },
   "250934": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 16
@@ -2450,7 +2574,8 @@
    ]
   },
   "250935": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 23
@@ -2461,7 +2586,8 @@
    ]
   },
   "250936": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 33
@@ -2472,7 +2598,8 @@
    ]
   },
   "250937": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 47
@@ -2483,7 +2610,8 @@
    ]
   },
   "250938": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 12,
@@ -2495,7 +2623,8 @@
    ]
   },
   "250939": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 18,
@@ -2507,7 +2636,8 @@
    ]
   },
   "250940": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 28,
@@ -2519,7 +2649,8 @@
    ]
   },
   "250941": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 40,
@@ -2531,7 +2662,8 @@
    ]
   },
   "250942": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 56,
@@ -2543,7 +2675,8 @@
    ]
   },
   "250943": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 80,
@@ -2555,7 +2688,8 @@
    ]
   },
   "250944": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 13
@@ -2566,7 +2700,8 @@
    ]
   },
   "250945": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 20
@@ -2577,7 +2712,8 @@
    ]
   },
   "250946": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 31
@@ -2588,7 +2724,8 @@
    ]
   },
   "250947": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 44
@@ -2599,7 +2736,8 @@
    ]
   },
   "250948": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 62
@@ -2610,7 +2748,8 @@
    ]
   },
   "250949": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "4": 88
@@ -2621,9 +2760,10 @@
    ]
   },
   "2680": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 1
@@ -2634,9 +2774,10 @@
    ]
   },
   "2685": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 5
@@ -2647,6 +2788,7 @@
    ]
   },
   "274273": {
+   "acquisition": "unconfirmed",
    "aura": 1293740,
    "durationMs": 7200000,
    "phase": "blocked",
@@ -2671,6 +2813,7 @@
    ]
   },
   "274274": {
+   "acquisition": "unconfirmed",
    "aura": 1293741,
    "durationMs": 7200000,
    "phase": "blocked",
@@ -2695,6 +2838,7 @@
    ]
   },
   "274275": {
+   "acquisition": "unconfirmed",
    "aura": 1293742,
    "durationMs": 7200000,
    "phase": "blocked",
@@ -2719,6 +2863,7 @@
    ]
   },
   "274276": {
+   "acquisition": "unconfirmed",
    "aura": 1293743,
    "durationMs": 7200000,
    "phase": "blocked",
@@ -2743,9 +2888,10 @@
    ]
   },
   "274971": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 14
@@ -2756,10 +2902,11 @@
    ]
   },
   "277500": {
+   "acquisition": "unconfirmed",
    "classAllowlist": [
     8
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8716,
@@ -2813,10 +2960,11 @@
    "weaponSubclassMask": 1024
   },
   "277501": {
+   "acquisition": "unconfirmed",
    "classAllowlist": [
     8
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8717,
@@ -2870,10 +3018,11 @@
    "weaponSubclassMask": 1024
   },
   "277502": {
+   "acquisition": "unconfirmed",
    "classAllowlist": [
     8
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8718,
@@ -2927,9 +3076,10 @@
    "weaponSubclassMask": 1024
   },
   "286152": {
+   "acquisition": "trade",
    "aura": 1319310,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 150
@@ -2940,7 +3090,8 @@
    ]
   },
   "2862": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 40,
@@ -2995,7 +3146,8 @@
    "weaponSubclassMask": 33219
   },
   "2863": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 13,
@@ -3050,7 +3202,8 @@
    "weaponSubclassMask": 33219
   },
   "2871": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 14,
@@ -3105,10 +3258,11 @@
    "weaponSubclassMask": 33219
   },
   "2892": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 7,
@@ -3167,10 +3321,11 @@
    "weaponSubclassMask": 173555
   },
   "2893": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8,
@@ -3229,9 +3384,10 @@
    "weaponSubclassMask": 173555
   },
   "3220": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 3
@@ -3242,7 +3398,8 @@
    ]
   },
   "3239": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 19,
@@ -3297,7 +3454,8 @@
    "weaponSubclassMask": 9264
   },
   "3240": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 20,
@@ -3352,7 +3510,8 @@
    "weaponSubclassMask": 9264
   },
   "3241": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 21,
@@ -3407,10 +3566,11 @@
    "weaponSubclassMask": 9264
   },
   "3382": {
+   "acquisition": "trade",
    "aura": 3219,
    "durationMs": 3600000,
    "groupKey": "161/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     22,
     2
@@ -3425,10 +3585,11 @@
    ]
   },
   "3383": {
+   "acquisition": "trade",
    "aura": 3166,
    "durationMs": 1800000,
    "groupKey": "29/3",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     26,
     3
@@ -3443,7 +3604,8 @@
    ]
   },
   "3385": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3451,10 +3613,11 @@
    ]
   },
   "3388": {
+   "acquisition": "trade",
    "aura": 3222,
    "durationMs": 3600000,
    "groupKey": "161/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     22,
     6
@@ -3469,10 +3632,11 @@
    ]
   },
   "3389": {
+   "acquisition": "trade",
    "aura": 3220,
    "durationMs": 3600000,
    "groupKey": "674/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 150
@@ -3483,10 +3647,11 @@
    ]
   },
   "3390": {
+   "acquisition": "trade",
    "aura": 3160,
    "durationMs": 3600000,
    "groupKey": "29/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     3,
     8
@@ -3501,10 +3666,11 @@
    ]
   },
   "3391": {
+   "acquisition": "trade",
    "aura": 3164,
    "durationMs": 3600000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     2,
     8
@@ -3519,9 +3685,10 @@
    ]
   },
   "3662": {
+   "acquisition": "trade",
    "aura": 1248420,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 3
@@ -3532,9 +3699,10 @@
    ]
   },
   "3663": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 3
@@ -3545,9 +3713,10 @@
    ]
   },
   "3666": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 5
@@ -3558,8 +3727,9 @@
    ]
   },
   "3824": {
+   "acquisition": "trade",
    "catalogueLevel": 24,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 25,
@@ -3618,10 +3788,11 @@
    "weaponSubclassMask": 173555
   },
   "3825": {
+   "acquisition": "trade",
    "aura": 3593,
    "durationMs": 3600000,
    "groupKey": "34/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     20,
     120
@@ -3636,10 +3807,11 @@
    ]
   },
   "3826": {
+   "acquisition": "trade",
    "aura": 3223,
    "durationMs": 3600000,
    "groupKey": "161/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     22,
     12
@@ -3654,7 +3826,8 @@
    ]
   },
   "3827": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3662,7 +3835,8 @@
    ]
   },
   "3928": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3670,9 +3844,10 @@
    ]
   },
   "4592": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 10,
@@ -3684,7 +3859,8 @@
    ]
   },
   "4623": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 1000
@@ -3695,9 +3871,10 @@
    ]
   },
   "5095": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 1
@@ -3708,11 +3885,12 @@
    ]
   },
   "5631": {
+   "acquisition": "trade",
    "classAllowlist": [
     1,
     11
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3720,11 +3898,12 @@
    ]
   },
   "5633": {
+   "acquisition": "trade",
    "classAllowlist": [
     1,
     11
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3732,10 +3911,11 @@
    ]
   },
   "5997": {
+   "acquisition": "trade",
    "aura": 673,
    "durationMs": 3600000,
    "groupKey": "674/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 50
@@ -3746,9 +3926,10 @@
    ]
   },
   "6038": {
+   "acquisition": "trade",
    "aura": 1248406,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 10
@@ -3759,7 +3940,8 @@
    ]
   },
   "6149": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -3767,6 +3949,7 @@
    ]
   },
   "6373": {
+   "acquisition": "trade",
    "aura": 7844,
    "durationMs": 1800000,
    "groupKey": "13/4",
@@ -3785,10 +3968,11 @@
    ]
   },
   "6662": {
+   "acquisition": "trade",
    "aura": 8212,
    "durationMs": 120000,
    "groupKey": "29/0",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 8
@@ -3799,9 +3983,10 @@
    ]
   },
   "6887": {
+   "acquisition": "trade",
    "aura": 1249520,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 22
@@ -3812,9 +3997,10 @@
    ]
   },
   "6890": {
+   "acquisition": "trade",
    "aura": 1248422,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "0": 1
@@ -3825,10 +4011,11 @@
    ]
   },
   "6947": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 323,
@@ -3887,10 +4074,11 @@
    "weaponSubclassMask": 173555
   },
   "6949": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 324,
@@ -3949,10 +4137,11 @@
    "weaponSubclassMask": 173555
   },
   "6950": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 325,
@@ -4011,11 +4200,12 @@
    "weaponSubclassMask": 173555
   },
   "7676": {
+   "acquisition": "trade",
    "classAllowlist": [
     4,
     11
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 12,
    "useSpells": [
@@ -4023,9 +4213,10 @@
    ]
   },
   "787": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 6,
@@ -4037,7 +4228,8 @@
    ]
   },
   "7964": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 483,
@@ -4092,7 +4284,8 @@
    "weaponSubclassMask": 33219
   },
   "7965": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 484,
@@ -4147,9 +4340,10 @@
    "weaponSubclassMask": 9264
   },
   "8364": {
+   "acquisition": "trade",
    "aura": 1249519,
    "durationMs": 900000,
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "14": 20,
@@ -4161,6 +4355,7 @@
    ]
   },
   "8410": {
+   "acquisition": "quest",
    "aura": 10667,
    "durationMs": 3600000,
    "groupKey": "Zanza",
@@ -4175,10 +4370,11 @@
    ]
   },
   "8411": {
+   "acquisition": "quest",
    "aura": 10668,
    "durationMs": 3600000,
    "groupKey": "Zanza",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 25
@@ -4189,10 +4385,11 @@
    ]
   },
   "8412": {
+   "acquisition": "quest",
    "aura": 10669,
    "durationMs": 3600000,
    "groupKey": "Zanza",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "1": 25
@@ -4203,10 +4400,11 @@
    ]
   },
   "8423": {
+   "acquisition": "quest",
    "aura": 10692,
    "durationMs": 3600000,
    "groupKey": "Zanza",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "3": 25
@@ -4217,10 +4415,11 @@
    ]
   },
   "8424": {
+   "acquisition": "quest",
    "aura": 10693,
    "durationMs": 3600000,
    "groupKey": "Zanza",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "13": 25
@@ -4231,7 +4430,8 @@
    ]
   },
   "858": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [
@@ -4239,10 +4439,11 @@
    ]
   },
   "8926": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 623,
@@ -4301,10 +4502,11 @@
    "weaponSubclassMask": 173555
   },
   "8927": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 624,
@@ -4363,10 +4565,11 @@
    "weaponSubclassMask": 173555
   },
   "8928": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 625,
@@ -4425,10 +4628,11 @@
    "weaponSubclassMask": 173555
   },
   "8949": {
+   "acquisition": "trade",
    "aura": 11328,
    "durationMs": 3600000,
    "groupKey": "29/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     3,
     15
@@ -4443,10 +4647,11 @@
    ]
   },
   "8951": {
+   "acquisition": "trade",
    "aura": 11349,
    "durationMs": 3600000,
    "groupKey": "674/1",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "38": 250
@@ -4457,10 +4662,11 @@
    ]
   },
   "8984": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 626,
@@ -4519,10 +4725,11 @@
    "weaponSubclassMask": 173555
   },
   "8985": {
+   "acquisition": "roguePoison",
    "classAllowlist": [
     4
    ],
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 627,
@@ -4581,10 +4788,11 @@
    "weaponSubclassMask": 173555
   },
   "9088": {
+   "acquisition": "trade",
    "aura": 11371,
    "durationMs": 1800000,
    "groupKey": "22/32",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "stats": {
     "36": 10
@@ -4595,6 +4803,7 @@
    ]
   },
   "9155": {
+   "acquisition": "trade",
    "aura": 11390,
    "durationMs": 1800000,
    "groupKey": "13/126",
@@ -4613,10 +4822,11 @@
    ]
   },
   "9179": {
+   "acquisition": "trade",
    "aura": 11396,
    "durationMs": 3600000,
    "groupKey": "29/3",
-   "phase": "ownedOnly",
+   "phase": "unconfirmed",
    "ruleStat": [
     26,
     25
@@ -4631,6 +4841,7 @@
    ]
   },
   "9187": {
+   "acquisition": "trade",
    "aura": 11334,
    "durationMs": 3600000,
    "groupKey": "29/1",
@@ -4649,6 +4860,7 @@
    ]
   },
   "9206": {
+   "acquisition": "trade",
    "aura": 11405,
    "durationMs": 3600000,
    "groupKey": "29/0",
@@ -4667,6 +4879,7 @@
    ]
   },
   "9264": {
+   "acquisition": "trade",
    "aura": 11474,
    "durationMs": 1800000,
    "groupKey": "13/32",
@@ -4685,7 +4898,8 @@
    ]
   },
   "929": {
-   "phase": "ownedOnly",
+   "acquisition": "trade",
+   "phase": "unconfirmed",
    "source": "WoWSims+FCC",
    "type": 1,
    "useSpells": [

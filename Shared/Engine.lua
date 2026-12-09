@@ -194,8 +194,7 @@ local function eligible(cfg)
     if cfg.mode == "buff" then return true end
     if cfg.regional and (options.regionalMode==3 or (options.regionalMode~=2 and not regional)) then return false end
     if cfg.optional and not options.showArthas then return false end
-    if cfg.kind=="burst" and not options.showBurst then return false end
-    if cfg.kind=="emergency" and not options.showEmergency then return false end
+
     return true
 end
 
@@ -464,12 +463,20 @@ local function remainingScore(id,covered)
     return score
 end
 
-local function choose(list,covered,preferredAura,reorder,occupied,slot)
+local function enabled(row,id)
+    local category=ns.displayClass(row.cfg,role,row.rules,id)
+    if category=="showCombat" and (options.combatSubset=="burst" or options.combatSubset=="emergency")
+        and options.combatSubset~=row.cfg.kind then return false end
+    return category=="core" or options[category]==true
+end
+
+local function choose(row,covered,preferredAura,reorder,occupied)
+    local list,slot=row.list,row.cfg.slot
     local first, second, unknown, matching
     local best,backup=-1,-1
     for _,id in ipairs(list) do
         local renew=preferredAura and itemAura[id]==preferredAura and preferredAura
-        if not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
+        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
             local count = stock(id)
             if count == false then
                 unknown = true
@@ -505,7 +512,7 @@ local function choose(list,covered,preferredAura,reorder,occupied,slot)
     for _,id in ipairs(list) do
         local source=supplemental[id]
         -- Quest requirements apply only to acquisition hints.
-        if not (occupied and occupied[ns.recommendations.groups[id]]) and ns.recommendations.phase[id]=="available" and (not source or level>=source.obtainLevel)
+        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not source or level>=source.obtainLevel)
             and (not covered or addsRecommendation(id,covered)) and usable(id,slot) then
             local item=itemData(id)
             if not item then return nil,nil,shopping end
@@ -519,14 +526,17 @@ local function choose(list,covered,preferredAura,reorder,occupied,slot)
     return nil,nil,shopping
 end
 
-function core.shoppingAlternative(row)
-    if not options.showMissing or not row.rules or row.ownedOnly or row.effect or row.activeCoat then return end
+-- 仅在悬停时收集其余同类候选；实际使用仍由左右键绑定决定。
+function core.eachAlternative(row,visit)
+    if not row.list then return end
     for _,id in ipairs(row.list) do
-        if id==row.first and row.second then return end
-        if id~=row.first and id~=row.recommended and ns.recommendations.phase[id]=="available"
-            and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) and (not supplemental[id] or level>=supplemental[id].obtainLevel) and stock(id)==0 then
-            local item=itemData(id)
-            if item and item.required<=level then return item.name end
+        if id~=row.first and id~=row.second and id~=row.recommended and enabled(row,id)
+            and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) then
+            local count=stock(id)
+            if count and (count>0 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
+                local item=itemData(id)
+                if item and item.required<=level then visit(id,item.name,count) end
+            end
         end
     end
 end
@@ -578,12 +588,16 @@ local function evaluate(row)
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
     local allowed=eligible(cfg)
     row.activeCoat,row.coatItem=nil,nil
-    row.ownedOnly=cfg.ownedOnly or ((cfg.index==20 or cfg.index==21 or cfg.index==22) and role~="tank" and role~="tankcaster")
+    -- 暗牧的红椒只在有意携带或已触发该近战增益时提示。
+    if cfg.index==51 and role=="caster" then
+        local count=stock(12217)
+        allowed=allowed and (effects[51]~=nil or (count and count>0))
+    end
     local support=D.chiliSupport[profileID]
     if support and support[cfg.index] then
         local chili=stock(12217)
         allowed=allowed and (effects[51]~=nil or (chili and chili>0))
-        row.ownedOnly=true
+        allowed=allowed and options.showSpecial
     end
     row.available=allowed
     if cfg.mode~="buff" then
@@ -591,20 +605,26 @@ local function evaluate(row)
         local effect=effects[cfg.index] or (cfg.kind=="food" and foodEffect)
         if cfg.index==4 and role=="ranged" and effect and not auraIndex[effect.spell].stats[53] then effect=nil end
         if groupEffect and (effect~=groupEffect) then effect=nil end
-        if effect and (entry or cfg.kind=="flask")
-            and (allowed or (not cfg.optional and cfg.kind~="burst")) then
+        local effectItem
+        if effect and row.list then
+            for _,id in ipairs(row.list) do
+                if itemAura[id]==effect.spell then effectItem=id; break end
+            end
+        end
+        row.effectItem=effectItem
+        if effect and allowed and enabled(row,effectItem) and (entry or cfg.kind=="flask") then
             row.effect=effect
             row.reason=effect.external and L.zanza
                 or (cfg.kind=="food" and L.fed or L.active)
         end
         -- Resolve the active buff separately from items available for use.
         if allowed and (entry or row.rules) and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
-            row.offer,row.alt,row.purchase=choose(row.list,nil,row.effect and row.effect.spell,nil,nil,cfg.slot)
+            row.offer,row.alt,row.purchase=choose(row,nil,row.effect and row.effect.spell,nil,nil)
             if cfg.slot and not cfg.imbue then
                 local coat,item=ns.matchingCoating(row)
                 if item then row.activeCoat,row.coatItem=coat,item end
             end
-            if row.ownedOnly or row.activeCoat then row.purchase=nil end
+            if row.activeCoat then row.purchase=nil end
         end
         row.available=row.activeCoat~=nil or row.effect~=nil or row.offer~=nil or row.purchase~=nil
     end
@@ -644,9 +664,8 @@ local function resolve()
             if occupied[ns.recommendations.groups[row.offer]] or occupied[ns.recommendations.groups[row.alt]]
                 or (reorder and (row.offer or row.purchase)) or (row.offer and not addsRecommendation(row.offer,covered,itemAura[row.offer]==renew and renew))
                 or (row.alt and not addsRecommendation(row.alt,covered,itemAura[row.alt]==renew and renew)) then
-                row.selected,row.alternative,row.shopping=choose(row.list,covered,renew,reorder,occupied)
+                row.selected,row.alternative,row.shopping=choose(row,covered,renew,reorder,occupied)
             end
-            if row.ownedOnly then row.shopping=nil end
             local group=ns.recommendations.groups[row.selected]
             if group then occupied[group]=true end
             if row.selected and not row.effect then coverItem(row.selected,covered) end
@@ -656,7 +675,7 @@ local function resolve()
         local row=core.rows[index]
         if row and row.shopping and not row.effect then
             if occupied[ns.recommendations.groups[row.shopping]] or not addsRecommendation(row.shopping,covered) then
-                local _,_,fallback=choose(row.list,covered,nil,index==20 or (index==critStat and needsCritRanking()),occupied)
+                local _,_,fallback=choose(row,covered,nil,index==20 or (index==critStat and needsCritRanking()),occupied)
                 row.shopping=fallback
             end
             local group=ns.recommendations.groups[row.shopping]
@@ -687,6 +706,7 @@ local function resolve()
             if not row.effect then show=show and (first~=nil or purchase~=nil) end
         end
         first,second,purchase=show and first or nil,show and second or nil,show and purchase or nil
+        row.category=ns.displayClass(row.cfg,role,row.rules,row.effectItem or first or purchase)
         row.show,row.first,row.second,row.recommended=show,first,second,purchase
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
             or row.cfg.kind=="special" or row.cfg.tracksEffect
@@ -863,6 +883,7 @@ function core.update(adapter)
     for _, row in pairs(core.rows) do
         local rule = row.cfg
         local needs = not row.ready or all or ((d.level or (d.bag and (not d.bagItems or usesReceivedItem(row.list,d.bagItems)))) and rule.mode ~= "buff")
+            or (d.bag and rule.index==51)
             or (d.bag and D.chiliSupport[profileID] and D.chiliSupport[profileID][rule.index])
             or (d.form and rule.kind=="burst") or (d.effects and (rule.kind=="food" or rule.kind=="long" or rule.kind=="special" or rule.kind=="flask" or (rule.kind=="burst" and rule.tracksEffect)))
             or (rule.regional and d.zone)
