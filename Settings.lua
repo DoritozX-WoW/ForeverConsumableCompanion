@@ -1,7 +1,7 @@
 local _, ns = ...
 local fields = {
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
-    {"showBurst"}, {"showEmergency"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
+    {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
     {"showMinimap"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
@@ -63,6 +63,7 @@ function ns.createSettings()
     local function change(key,value)
         if key=="locked" then ns.setLocked(value); return end
         ns.config[key]=value
+        if key=="showCombat" then ns.config.combatSubset=nil end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="iconSpacing" then ns.render()
         else ns.configure() end

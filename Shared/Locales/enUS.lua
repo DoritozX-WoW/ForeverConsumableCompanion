@@ -1,5 +1,22 @@
 local _, ns = ...
 ns.enUS = {
+    class_core = "Core recommendation",
+    class_showDefensive = "Defensive & survival option",
+    class_showSpecial = "Special buff",
+    class_showCombat = "Combat Consumables",
+    preferred = "Current preference: %s",
+    otherCandidate = "Alternative: %s (in bags: %d)",
+    acquire_roguePoison = "Craft with rogue Poisons. Binds on pickup.",
+    acquire_warlockStone = "Conjure with the corresponding warlock spell. Binds on pickup.",
+    acquire_trade = "Trade with another player or check the auction house.",
+    acquire_fishing = "Obtained from fishing loot.",
+    acquire_demonDrop = "Drops from demons. Binds on pickup.",
+    acquire_scholoDrop = "Drops in Scholomance.",
+    acquire_unconfirmed = "The acquisition route in this phase is unconfirmed.",
+    option_showDefensive = "Defensive & Survival Consumables",
+    option_showSpecial = "Special Buff Consumables",
+    option_showCombat = "Combat Consumables",
+
     shopAlternative = "Out-of-stock shopping option: %s",
     tierBudget = "Budget alternative (market evidence)",
     tierBiS = "BiS for the reference encounter",
@@ -200,4 +217,9 @@ ns.enUS = {
     ["zone_hyjalBattle"] = "The Battle for Mount Hyjal",
     ["zone_mountHyjal"] = "Mount Hyjal",
     ["zone_summit"] = "Hyjal Summit",
+    ["minorForce"] = "Minor Force",
+    ["blackLabel"] = "Black Label Rum",
+    ["dragonChili"] = "Dragonbreath Chili",
+    ["shadowOil"] = "Shadow Oil",
+    ["rangedAP"] = "Ranged attack power",
 }

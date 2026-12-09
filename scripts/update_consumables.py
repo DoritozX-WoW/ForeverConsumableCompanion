@@ -95,8 +95,9 @@ def build(upstream, src, overrides):
         raise ValueError("Invalid upstream item catalogue")
     symbols = {k: int(v) for k,v in re.findall(r"export const (\w+) = \{ id: (\d+) \};", blob("ui/features/settings/model/consumables_auto_gen.ts"))}
     tokens = json.loads(blob("sim/siml/names.json"))["items"]
+    spell_data = blob("sim/core/spelldata/spells_auto_gen.go")
     spells = {}
-    for m in re.finditer(r"^\s*\{ID: (\d+), Name: ([^\n]+)",blob("sim/core/spelldata/spells_auto_gen.go"),re.M):
+    for m in re.finditer(r"^\s*\{ID: (\d+), Name: ([^\n]+)",spell_data,re.M):
         header=m[2]
         duration=re.search(r"DurationMs: (\d+)",header)
         refs=re.search(r"RefIDs: \[\]int32\{([^}]*)\}",header)
@@ -111,7 +112,10 @@ def build(upstream, src, overrides):
     if set(d.profileIDs.keys()) != set(src["profiles"]):
         raise ValueError("Source mapping does not cover all FCC profiles")
     allowed = {i for entry in overrides["availableEvidence"] for i in entry["ids"]}
+    acquisition = {i: method for method, ids in overrides["acquisition"].items() for i in ids}
     blocked = set(overrides["blocked"])
+    if len(acquisition) != sum(map(len, overrides["acquisition"].values())):
+        raise ValueError("Each item must have one acquisition method")
     if allowed & blocked:
         raise ValueError("Conflicting phase overrides")
     if len(by_id)<len({i for xs in d.lists.values() for i in xs.values()}):
@@ -136,6 +140,23 @@ def build(upstream, src, overrides):
         if known and set(known)!={stat_rows[j]}:
             continue
         simple[i]=(stat_rows[j],v,spell)
+    reviewed = {int(i): spec for i, spec in overrides["reviewedEffects"].items()}
+    for i, spec in reviewed.items():
+        item = by_id[i]
+        spell = spec.get("aura") or spec["useSpell"]
+        if [e.get("buffId") for e in item["itemEffects"]] != [spell]:
+            raise ValueError(f"Reviewed item spell changed: {i}")
+        block = re.search(r"^\s*\{ID: "+str(spell)+r", Name:.*?^\s*\}\},", spell_data, re.M | re.S)
+        if not block:
+            raise ValueError(f"Missing spell effects for {i}")
+        if "aura" in spec:
+            if ("Aura: dbcenums."+spec["effect"]) not in block[0] or spells[spell][0] != spec["seconds"]*1000:
+                raise ValueError(f"Reviewed aura changed: {i}")
+            if "stat" in spec and item["stats"][spec["upstreamStat"]] != spec["stat"][1]:
+                raise ValueError(f"Reviewed stat changed: {i}")
+        elif ("E_ENCHANT_ITEM_TEMPORARY" not in block[0] or item["temporaryEnchant"]["effectId"] != spec["enchant"]
+              or item["weaponSubclassMask"] != spec["weaponMask"]):
+            raise ValueError(f"Reviewed weapon enchant changed: {i}")
     result = {"items": {}, "profiles": {}, "foodAuras": sorted(food_auras)}
     for key, source in sorted(src["profiles"].items()):
         path, _, symbol = source.partition("#")
@@ -156,11 +177,12 @@ def build(upstream, src, overrides):
         for slot,field in ((47,"mhWeaponImbueId"),(48,"ohWeaponImbueId")):
             picks=fields.get(field,[])
             if picks and any(by_id[i].get("type")==13 and not d.classLimits[i] for i in picks):
-                entries[slot]=0
+                entries.setdefault(slot,0)
         for row, entry in entries.items():
             if row in (47,48):
                 field = "mhWeaponImbueId" if row==47 else "ohWeaponImbueId"
-                ids = [i for i in fields[field] if by_id[i].get("type")==13 and not d.classLimits[i]]
+                ids = list(d.lists[int(entry)//128].values()) if entry else []
+                ids = list(dict.fromkeys([i for i in fields.get(field,[]) if by_id[i].get("type")==13 and not d.classLimits[i]] + ids))
             else:
                 ids = list(d.lists[int(entry)//128].values())
             cfg = d.database[row]
@@ -187,16 +209,27 @@ def build(upstream, src, overrides):
                 comparable=sorted((i for i in ids if i in simple and simple[i][0]==row),key=lambda i:-simple[i][1])
                 iterator=iter(comparable)
                 ids=[next(iterator) if i in simple and simple[i][0]==row else i for i in ids]
+            guide_row = d.reviewRows[d.profileIDs[key]][row]
             ranks = {str(i): ("Rule" if i in manual else "Preset" if i in relevant else
-                              "Situational" if cfg.kind in ("burst","emergency","special") else "Alternative")
+                              "Situational" if (guide_row and guide_row[i]) or cfg.kind in ("burst","emergency","special") else "Alternative")
                      for i in ids if i not in blocked}
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
+            if row == d.critStat:
+                role = key.split("/")[1]
+                groups, = (rule["groups"] for rule in overrides["critElixirPreferences"] if role in rule["roles"])
+                priority = {item: rank for rank, group in enumerate(groups) for item in group}
+                if set(priority) - set(ids):
+                    raise ValueError(f"Unknown crit elixir for {key}")
+                # 同じ優先度なら上流の専攻別プリセット順を保つ。
+                order.sort(key=lambda item: priority.get(item, len(groups)))
+                if order[0] not in relevant:
+                    ranks[str(order[0])] = "Rule"
             rows[str(row)] = {"order": [i for i in order if str(i) in ranks], "tiers": ranks}
             for i in ids:
                 if str(i) in result["items"]:
                     continue
                 x = by_id.get(i,{})
-                item = {k:x[k] for k in ("type","groupKey","classAllowlist","requiredProfession","temporaryEnchant","zoneStats") if k in x}
+                item = {k:x[k] for k in ("type","groupKey","weaponSubclassMask","classAllowlist","requiredProfession","temporaryEnchant","zoneStats") if k in x}
                 for field in ("stats","pseudoStats"):
                     if any(x.get(field, [])):
                         item[field] = {str(j):v for j,v in enumerate(x[field]) if v}
@@ -211,12 +244,26 @@ def build(upstream, src, overrides):
                     row_index,amount,spell=simple[i]
                     item["ruleStat"]=[row_index,amount]
                     item["aura"]=spell
+                if i in reviewed:
+                    spec = reviewed[i]
+                    item["catalogueLevel"] = x["lvl"]
+                    if "aura" in spec:
+                        item["aura"] = spec["aura"]
+                        item["reviewedRow"] = spec["row"]
+                        if "stat" in spec:
+                            item["reviewedStat"] = spec["stat"]
+                        if "group" in spec:
+                            item["auraGroup"] = spec["group"]
+                    else:
+                        item["weaponSubclassMask"] = x["weaponSubclassMask"]
                 duration = spells.get(item.get("aura"),(None,))[0]
                 if duration:
                     item["durationMs"]=duration
                 if d.multiUse[i]:
                     item["charges"]="client"
-                item["phase"] = "blocked" if i in blocked else "available" if i in allowed else "ownedOnly"
+                item["phase"] = "blocked" if i in blocked else "available" if i in allowed else "unconfirmed"
+                item["acquisition"] = acquisition.get(i, "unconfirmed")
+                item["auctionVerified"] = item["acquisition"]=="trade" or i in overrides["auctionEvidenceExtra"]
                 item["source"] = "WoWSims+FCC" if x else "FCC"
                 result["items"][str(i)] = item
         simulations(key,rows,overrides.get("simulations",{}).get(key,{}),src["phase"])
@@ -262,8 +309,16 @@ def lua(data):
     lines = ["-- 自動生成。手動編集は上書きされます。", "local _, ns = ...", "ns.recommendations = {",
              f'    phaseReviewed="{data["phaseReviewed"]}",', f'    revision="{data["revision"]}",', "    phase = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
-        if x["phase"] != "ownedOnly":
+        if x["phase"] != "unconfirmed":
             lines.append(f'        [{i}]="{x["phase"]}",')
+    lines += ["    },", "    auctionAlso = {"]
+    for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        if x["auctionVerified"] and x["acquisition"] != "trade":
+            lines.append(f'        [{i}]=true,')
+    lines += ["    },", "    acquisition = {"]
+    for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        if x["acquisition"] != "unconfirmed":
+            lines.append(f'        [{i}]="{x["acquisition"]}",')
     lines += ["    },", "    foodAuras={"+",".join(f"[{i}]=true" for i in data["foodAuras"])+"},","    groups = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
         if x.get("type")==11 and x.get("groupKey"):
@@ -294,6 +349,28 @@ def lua(data):
             lines += [f"d.itemAura[{key}]={spell}",f"d.recommendationStats[{key}]={{[{row}]={value}}}",
                       f"d.auraIndex[{spell}]=d.auraIndex[{spell}] or {{nodes={{{row}}},stats={{}}}}",
                       f"d.auraIndex[{spell}].stats[{row}]={value}"]
+        if x.get("classAllowlist"):
+            allowed=",".join(map(str,x["classAllowlist"]))
+            lines.append(f"d.classLimits[{key}]=d.classLimits[{key}] or {{{allowed}}}")
+        if "reviewedRow" in x:
+            row, spell = x["reviewedRow"], x["aura"]
+            stat, amount = x.get("reviewedStat", (None, None))
+            stats = f"{{[{stat}]={amount}}}" if stat else "{}"
+            group = ",group="+json.dumps(x["auraGroup"]) if "auraGroup" in x else ""
+            lines += [f"d.itemAura[{key}]={spell}",f"d.auraIndex[{spell}]={{nodes={{{row}}},stats={stats}{group}}}"]
+            if stat:
+                lines.append(f"d.recommendationStats[{key}]={stats}")
+    lines.append("ns.recommendations.weaponMasks={")
+    for key,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        if x.get("weaponSubclassMask"):
+            lines.append(f'    [{key}]={x["weaponSubclassMask"]},')
+    lines.append("}")
+    lines.append("ns.recommendations.enchants={")
+    for key,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        effect=x.get("temporaryEnchant",{}).get("effectId")
+        if effect:
+            lines.append(f"    [{key}]={effect},")
+    lines.append("}")
     return "\n".join(lines+[""])
 
 

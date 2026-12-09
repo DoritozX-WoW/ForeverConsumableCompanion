@@ -123,6 +123,8 @@ local function tooltip(button)
         if row.missing then line(L.zeroStock,1,.15,.15,true) end
     end
     line(L[cfg.label],1,.82,0)
+    line(L["class_"..row.category],.65,.85,1)
+    if row.missing then line(L.preferred:format(row.name),.8,.85,1,true) end
     local reason = row.reason or (row.missing and L.purchaseReason) or (row.first and L.stockReason)
     if reason then line(reason,.8,.85,1,true) end
     local function evidence(id)
@@ -143,7 +145,7 @@ local function tooltip(button)
             e.expires and ("%.1f"):format(e.expires-GetTime()) or L.unknown),.8,.85,1,true)
     end
     if cfg.slot then
-        local coat = ns.rowCoating(cfg)
+        local coat = ns.matchingCoating(row)
         local hand = cfg.slot == 16 and L.main or L.off
         line(hand, .6, .8, 1)
         if coat and coat.active then
@@ -199,8 +201,16 @@ local function tooltip(button)
         if id then gainHint(line,id,row.effect) end
     end
     if row.missing then gainHint(line,row.recommended) end
-    local alternative=core.shoppingAlternative(row)
-    if alternative then line(L.shopAlternative:format(alternative),1,.55,.35,true) end
+    local function acquisition(id)
+        local method=ns.recommendations.acquisition[id]
+        local hint=L["source"..id] or L["acquire_"..(method or "unconfirmed")]
+        if ns.recommendations.auctionAlso[id] then return hint.." "..L.acquire_trade end
+        return hint
+    end
+    core.eachAlternative(row,function(id,name,count)
+        line(L.otherCandidate:format(name,count),.75,.8,.85,true)
+        if count==0 then line(acquisition(id),.85,.75,.45,true) end
+    end)
     local function show()
         if sameLines(shownLines,entries) then return end
         shownLines = entries
@@ -209,12 +219,8 @@ local function tooltip(button)
     if cfg.mode=="buff" then show(); return end
     local source=supplemental[row.first or row.recommended]
     if row.missing then
-        if source then
-            line(L.out:format(row.name),1,.25,.2,true)
-            line(L.obtain:format(L["source"..(row.first or row.recommended)]),.9,.8,.4,true)
-        else
-            line(L.buy:format(row.name),1,.25,.2,true)
-        end
+        line(L.out:format(row.name),1,.25,.2,true)
+        line(L.obtain:format(acquisition(row.recommended)),.9,.8,.4,true)
     elseif not row.first and not row.second and not row.reason then
         line(L.noAction,1,.5,.2,true)
     end

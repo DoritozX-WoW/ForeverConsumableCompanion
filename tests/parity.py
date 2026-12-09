@@ -21,7 +21,7 @@ def plain(value):
     return value
 
 
-def client(is_wa):
+def client(is_wa, saved=None):
     vm = LuaRuntime(unpack_returned_tuples=True)
     g = vm.globals()
     vm.execute('client=dofile("tests/client.lua"); function send(...) client.fire(...);client.drain() end')
@@ -45,7 +45,7 @@ def client(is_wa):
             }
             for id,def in pairs(defs) do
                 if def.regionType=="icon" then
-                    aura_env={id=id,region=CreateFrame("Frame")}
+                    aura_env={id=id,region=CreateFrame("Frame"),config=def.config}
                     assert(loadstring(def.actions.init.customOnLoad))()
                     ns=aura_env.fcc
                     local state={}
@@ -54,10 +54,18 @@ def client(is_wa):
                         trigger=assert(loadstring("return "..def.triggers[2].trigger.custom))()}
                 end
             end
-            function change() ns.schedule() end
+            client.drain()
+            function change()
+                local root=defs[ns.root]
+                for k in pairs(root.config) do root.config[k]=ns.config[k] end
+                for k in pairs(ns.controlEnv.config) do ns.controlEnv.config[k]=ns.config[k] end
+                ns.schedule()
+            end
         """)
     else:
         g.ns = vm.table()
+        if saved is not None:
+            g.ForeverConsumableCompanionDB = lua_table(vm, saved)
         for path in (ROOT / "ForeverConsumableCompanion.toc").read_text(encoding="utf8").splitlines():
             if path.endswith(".lua"):
                 vm.execute((ROOT / path).read_text(encoding="utf8"), "ForeverConsumableCompanion", g.ns)
@@ -77,7 +85,7 @@ def client(is_wa):
                 local b=r.button
                 local visible
                 if states then visible=state and state.show else visible=r.visible end
-                result[index]={visible=not not visible, first=r.first, alternate=r.second, stacks=r.stacks,
+                result[index]={visible=not not visible,show=not not r.show,category=r.category, first=r.first, alternate=r.second, stacks=r.stacks,
                     buy=r.recommended, priority=r.priority, group=r.group, spell=r.effect and r.effect.spell,
                     gains=ns.engine.gains(r.first or r.recommended,r.effect),
                     alternateGains=ns.engine.gains(r.second,r.effect),
@@ -108,7 +116,7 @@ def client(is_wa):
             end
             world.charges={[20748]={3,5},[20749]={2,4}}
             world.restrictedChargeID=mode==4 and 20748 or nil
-            ns.config.showBurst=true; ns.config.showEmergency=true; ns.config.showArthas=true
+            ns.config.showCombat=true; ns.config.showArthas=true
             ns.config.showMissing=mode~=4; ns.config.language=mode%2==0 and 2 or 3
             ns.config.coatingClickMode=1+(mode%3)
             change();send("PLAYER_ENTERING_WORLD")
@@ -137,6 +145,58 @@ def main():
                             if row.get(name): seen.add(name)
                     comparisons += len(a)
                     scenarios += 1
+                addon.scenario(cls, tree, power, 1)
+                role = addon.ns.engine.preset()[2]
+                if role == "caster":
+                    expected = 250337
+                elif role == "healer":
+                    expected = 250337 if cls == "SHAMAN" else 250338
+                else:
+                    expected = 13452
+                for host in (addon, wa):
+                    host.scenario(cls, tree, power, 1)
+                    host.wipe(host.world.bag)
+                    host.send("BAG_UPDATE_DELAYED")
+                    row = host.ns.engine.rows[1]
+                    assert row.missing and row.recommended == expected and row.first is None, (cls, tree, power)
+                    for item in (250337, 250338, 250348, 250351, 13452):
+                        host.world.bag[item] = 1
+                    host.send("BAG_UPDATE_DELAYED")
+                    assert row.first == expected and not row.missing, (cls, tree, power)
+                    host.world.bag[13452] = None
+                    host.send("BAG_UPDATE_DELAYED")
+                    if role in ("melee", "tank", "tankcaster"):
+                        assert row.first == 250351, (cls, tree, power)
+
+    for host in (addon, wa):
+        host.scenario("PRIEST", 11622, 0, 1)
+        host.wipe(host.world.bag)
+        host.world.bag[13452] = 1
+        host.send("BAG_UPDATE_DELAYED")
+        row = host.ns.engine.rows[1]
+        assert row.first == 13452 and not row.missing
+        host.world.bag[250337] = 1
+        host.world.bag[250338] = 1
+        host.send("BAG_UPDATE_DELAYED")
+        assert row.first == 250337
+        host.loadstring("""
+            world.auras={{spellId=10157,name="Intellect",auraInstanceID=1,duration=1800,expirationTime=41000}}
+            send("UNIT_AURA","player",{isFullUpdate=true})
+        """)()
+        assert row.first == 250338
+        host.loadstring("""
+            world.auras={{spellId=ns.data.itemAura[13452],name="Mongoose",auraInstanceID=2,duration=1800,expirationTime=41000}}
+            send("UNIT_AURA","player",{isFullUpdate=true})
+        """)()
+        assert row.effect.spell == host.ns.data.itemAura[13452] and row.first == 13452 and not row.missing
+        host.wipe(host.world.auras)
+        host.wipe(host.world.bag)
+        for item in (250337, 250338, 250348, 250351):
+            host.world.required[item] = 55
+        host.world.required[13452] = 46
+        host.world.level = 50
+        host.send("PLAYER_ENTERING_WORLD")
+        assert row.recommended == 13452
     assert seen=={"gains","first","buy","group","spell","right"}
     for host in (addon, wa):
         rows = plain(host.scenario("PRIEST",11608,0,1))
@@ -156,6 +216,8 @@ def main():
         host.change()
         host.client.drain()
         host.loadfile("tests/tooltip.lua")(host.ns, host.client, host.ns.engine.rows[index])
+    for host in (addon, wa):
+        host.loadfile("tests/raid_consumables.lua")(host.ns, host.client)
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 

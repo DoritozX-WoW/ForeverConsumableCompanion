@@ -28,6 +28,43 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual([p[k+"/caster"]["47"]["order"][0] for k in ("11582","11594","11601")],
                          [277502,277500,277501])
 
+    def test_raid_coverage(self):
+        data = gen.base()
+        snap = gen.read(gen.SNAPSHOT)
+        for key, rows in snap["profiles"].items():
+            tree, role = key.split("/")
+            checks = {20:250329,21:13445,22:3826,50:21151}
+            if role in ("melee","tank","tankcaster"):
+                checks[49] = 247755
+            if role.startswith("tank"):
+                checks[4] = 12460
+            if role == "healer":
+                checks[19] = 8424
+            if role == "ranged" or key == "11347/melee":
+                checks[6] = 13511
+            if role == "ranged":
+                checks.update({30:20747,31:20747})
+                self.assertEqual(rows["4"]["order"], [12460])
+            if key == "11347/melee":
+                checks[25] = 250341
+            if key == "11363/melee":
+                checks.update({17:18262,18:18262})
+            if tree in ("11559","11541"):
+                checks[52] = 3824
+            plan_id = data.profileIDs[key]
+            for row, item in checks.items():
+                self.assertIn(item, rows[str(row)]["order"], (key,row))
+                if data.database[row].kind == "long":
+                    self.assertIn(row, data.planOrder[plan_id].values())
+            for row in (49,50,51,52):
+                if str(row) in rows:
+                    self.assertNotIn("best", rows[str(row)])
+        for item, spell, seconds in ((247755,1245249,1800),(21151,25804,900),(12217,15852,600)):
+            rec=snap["items"][str(item)]
+            self.assertEqual((rec["aura"],rec["durationMs"]), (spell,seconds*1000))
+        self.assertNotIn("aura",snap["items"]["3824"])
+        self.assertEqual(snap["items"]["3824"]["temporaryEnchant"]["effectId"],25)
+
     def test_download_failure_retains_all_outputs(self):
         paths = [gen.SOURCE,gen.SNAPSHOT,gen.OUTPUT]
         old = [p.read_bytes() for p in paths]

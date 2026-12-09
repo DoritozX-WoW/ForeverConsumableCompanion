@@ -609,10 +609,10 @@ ns.data = {
     },
 }
 
--- 回復用ルーンは薬水と別枠。防御薬水は所持中のみ状況別候補にする。
+-- 回蓝符文与药水分别监控。
 local data = ns.data
 data.database[45] = {index=45,label="manaRune",kind="emergency",order=145}
-data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146,ownedOnly=true}
+data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146}
 data.database[47] = {index=47,label="weaponImbue",kind="coat",slot=16,order=147,imbue=true}
 data.database[48] = {index=48,label="weaponImbue",kind="coat",slot=17,order=148,imbue=true}
 data.database[36].imbue=true
@@ -622,4 +622,117 @@ data.lists[84] = {13455,4623}
 for _,plan in ipairs(data.plans) do
     if plan[29] then plan[45] = 83*128+100 end
     if plan[21] then plan[46] = 84*128+101 end
+end
+
+-- The reviewed plans are also the manual-role fallback. Extend existing lists without changing shared defaults.
+data.database[49]={index=49,label="minorForce",kind="long",order=149}
+data.database[50]={index=50,label="blackLabel",kind="long",order=150,exclusive="rum"}
+data.database[51]={index=51,label="dragonChili",kind="long",order=151}
+data.database[52]={index=52,label="shadowOil",kind="coat",slot=16,exclusive="主手",order=152}
+data.statNames[49],data.statNames[50],data.statNames[53]="minorForce","stamina","rangedAP"
+data.recommendationStats[12460][53]=40
+data.auraIndex[16329].stats[53]=40
+data.auraIndex[22790]={nodes={},stats={},group="rum"}
+data.reviewRows={}
+data.chiliSupport={}
+local listIDs={}
+for i,list in ipairs(data.lists) do listIDs[table.concat(list,",")]=i end
+local function extendPlan(id,row,ids,priority)
+    local plan=data.plans[id]
+    local old=plan[row]
+    local list,seen={},{}
+    if old then
+        for _,item in ipairs(data.lists[math.floor(old/128)]) do
+            list[#list+1],seen[item]=item,true
+        end
+    end
+    local added={}
+    for _,item in ipairs(ids) do
+        if not seen[item] then
+            list[#list+1]=item
+            seen[item],added[item]=true,true
+        end
+    end
+    local signature=table.concat(list,",")
+    local listID=listIDs[signature]
+    if not listID then
+        listID=#data.lists+1
+        data.lists[listID],listIDs[signature]=list,listID
+    end
+    plan[row]=128*listID+(old and old%128 or priority)
+    if not old and data.database[row].kind=="long" then
+        local order=data.planOrder[id]
+        local position=#order+1
+        while position>1 and plan[order[position-1]]%128>priority do position=position-1 end
+        table.insert(order,position,row)
+    end
+    data.reviewRows[id][row]=added
+end
+for id,plan in ipairs(data.plans) do
+    data.reviewRows[id]={}
+    local tank=id==2 or id==4 or id==22
+    local physical=tank or id==1 or id==5 or id==7 or id==8 or id==12 or id==21
+    if not plan[20] then extendPlan(id,20,data.lists[17],105) end
+    if not plan[21] then extendPlan(id,21,data.lists[18],107) end
+    if not plan[22] then extendPlan(id,22,data.lists[19],106) end
+    extendPlan(id,50,{21151},112)
+    if physical then extendPlan(id,49,{247755},110) end
+    if (physical and id~=2 and id~=22) or id==10 then extendPlan(id,51,{12217},113) end
+    if (physical and not tank) or id==10 then
+        data.chiliSupport[id]={}
+        for _,row in ipairs({35,41}) do
+            if not plan[row] then
+                extendPlan(id,row,row==35 and {13454} or {6373},114)
+                data.chiliSupport[id][row]=true
+            end
+        end
+    end
+    if id==5 then extendPlan(id,5,{13935,13933},9) end
+    if tank then extendPlan(id,4,{12460,246948,12820},10) end
+    if id==4 or id==5 then extendPlan(id,52,{3824},28) end
+    if id==6 or id==21 then plan[6]=31*128+plan[6]%128 end
+    if id==12 then extendPlan(id,6,{13511,13510},10) end
+    if id==1 or id==7 or id==8 then extendPlan(id,6,{13512},10) end
+    if id==21 then extendPlan(id,25,data.lists[27],15) end
+    if id==3 or id==9 or id==13 or id==23 then extendPlan(id,19,{8423,8424},22) end
+    if id==6 then
+        extendPlan(id,30,data.lists[34],13)
+        extendPlan(id,31,data.lists[34],14)
+    end
+    if id>=14 and id<=16 then
+        local first=({277502,277500,277501})[id-13]
+        extendPlan(id,47,{first,277502,277500,277501},20)
+    elseif id>=17 and id<=19 then
+        extendPlan(id,47,{id==19 and 13701 or 13603,13603,13701},20)
+    end
+    if id==12 then
+        extendPlan(id,17,{18262},25)
+        extendPlan(id,18,{18262},26)
+    end
+end
+
+-- 分类取决于推荐行及当前职责。同一水晶在精神行和护甲行可以有不同用途。
+function ns.displayClass(cfg, role, rules, item, profileID)
+    local chili=data.chiliSupport[profileID]
+    if chili and chili[cfg.index] then return "showSpecial" end
+    if cfg.kind=="burst" or cfg.kind=="emergency" then return "showCombat" end
+    if cfg.index==50 then return "showDefensive" end
+    if cfg.index==20 or cfg.index==21 or cfg.index==22 then
+        if role~="tank" and role~="tankcaster" then return "showDefensive" end
+    elseif cfg.index==19 then
+        local tier=rules and rules.tiers[item]
+        if tier~="Preset" and tier~="Rule" then return "showSpecial" end
+    elseif cfg.index==49 or cfg.index==51 or cfg.optional then
+        return "showSpecial"
+    end
+    return "core"
+end
+
+function ns.migrateCombat(config)
+    if config.showCombat==nil then
+        local burst,emergency=config.showBurst==true,config.showEmergency==true
+        config.showCombat=burst or emergency
+        if burst~=emergency then config.combatSubset=burst and "burst" or "emergency" end
+    end
+    config.showBurst,config.showEmergency=nil,nil
 end

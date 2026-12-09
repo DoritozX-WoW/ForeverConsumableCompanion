@@ -5,7 +5,7 @@ local function mount(env, index, root, factory)
     local ns = frame.instance
     if not ns or ns.factory ~= factory then
         if ns then ns.stop() end
-        ns = {factory=factory, regions={}, ids={}, root=root.id, config=root.config}
+        ns = {factory=factory, regions={}, ids={}, root=root.id, config={}}
         frame.instance=ns
         function ns.locale()
             local language=ns.config.language
@@ -37,7 +37,33 @@ local function mount(env, index, root, factory)
                 if frame.instance~=ns or not next(ns.regions) then return end
                 local data=WeakAuras.GetData(ns.root)
                 if not data then ns.stop(); return end
-                ns.config=data.config or {}
+                -- 根组保留历史设置；面板写入设置叶节点的 aura_env.config。
+                local config=data.config or {}
+                for key,value in pairs(config) do ns.config[key]=value end
+                if ns.controlEnv then
+                    for key,value in pairs(ns.controlEnv.config or {}) do ns.config[key]=value end
+                    local env=ns.controlEnv
+                    local saved=env.saved
+                    local master=ns.config.showCombat
+                    if not (saved and saved.fccCombat) and
+                        (config.showBurst or config.showEmergency) then
+                        saved=saved or {}
+                        env.saved=saved
+                        local old={showBurst=config.showBurst,showEmergency=config.showEmergency}
+                        ns.migrateCombat(old)
+                        saved.fccCombat={button=master, inherited=true, subset=old.combatSubset}
+                    end
+                    local legacy=saved and saved.fccCombat
+                    if legacy and legacy.button~=master then
+                        legacy.inherited=false
+                        legacy.button=master
+                    end
+                    ns.config.combatSubset=nil
+                    if legacy and legacy.inherited then
+                        ns.config.showCombat=true
+                        ns.config.combatSubset=legacy.subset
+                    end
+                end
                 for key,value in pairs(ns.config) do
                     if observed[key]~=value then ns.engine.dirty.config=true; observed[key]=value end
                 end
@@ -51,6 +77,7 @@ local function mount(env, index, root, factory)
             end)
         end
         local function detach(i)
+            if i==1 then ns.controlEnv=nil end
             local region=ns.regions[i]
             ns.regions[i],ns.ids[i]=nil,nil
             local row=ns.engine.rows[i]
@@ -97,6 +124,7 @@ local function mount(env, index, root, factory)
             end
         end
     end
+    if index==1 then ns.controlEnv=env end
     ns.regions[index],ns.ids[index]=env.region,env.id
     env.fcc,env.fccIndex=ns,index
     ns.engine.dirty.config=true

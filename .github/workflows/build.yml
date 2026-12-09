@@ -25,6 +25,7 @@ jobs:
         run: |
           python scripts/shared.py
           python scripts/update_consumables.py --check
+          python scripts/update_consumables.py --verify
           python -m unittest discover -s tests -p test_consumables.py
           find Shared -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
           for file in *.lua tests/*.lua; do luac5.1 -p "$file"; done
@@ -34,6 +35,7 @@ jobs:
           lua5.1 tests/addon.lua
           lua5.1 tests/minimap.lua
           python tests/parity.py
+          python tests/shopping.py
           python -m unittest discover -s tests -p test_release.py
       - name: Build and decode the WA import with the reference host
         env:
@@ -45,11 +47,21 @@ jobs:
           unzip -q ForeverAuras-1.4.22.zip -d codec
           cd "$GITHUB_WORKSPACE"
           python wa/build.py --libs "$RUNNER_TEMP/codec/ForeverAuras/Libs"
+          python tests/wa_upgrade.py "$RUNNER_TEMP/codec"
       - name: Package WoW Forever addon
         run: |
           curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/01e8631a69c69d7654c788d152630d5fed9e3812/release.sh -o "$RUNNER_TEMP/release.sh"
           # Standalone mode also packages a branch tip that already has a tag.
           env -u GITHUB_ACTIONS bash "$RUNNER_TEMP/release.sh" -t "$GITHUB_WORKSPACE" -d -g forever
+          # Candidate PRs carry their review version without creating a Git tag.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            version=$(sed -n '1s/^# \(v[0-9][^ ]*\) (review candidate).*/\1/p' CHANGELOG.md)
+            if [[ -n "$version" ]]; then
+              toc=ForeverConsumableCompanion/ForeverConsumableCompanion.toc
+              sed -i "s/^## Version:.*/## Version: $version/" ".release/$toc"
+              (cd .release && zip -d *.zip "$toc" && zip -X *.zip "$toc" && mv -- *.zip "ForeverConsumableCompanion-$version-forever.zip")
+            fi
+          fi
           # The packager excludes generated, untracked files from the source tree.
           cp wa/dist/import.txt .release/ForeverConsumableCompanion/import.txt
           (cd .release && zip -X *.zip ForeverConsumableCompanion/import.txt)

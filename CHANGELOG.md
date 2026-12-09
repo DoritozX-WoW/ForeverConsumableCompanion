@@ -1,3 +1,34 @@
+# v0.2.1
+
+## English
+
+- **Choose how many types of consumables appear.** In `/fcc` or the FCC group's Custom Options in ForeverAuras, turn Defensive & Survival, Special Buff, and Combat Consumables on or off. Defensive and Special start enabled. Combat starts disabled. Core recommendations stay available.
+- Empty bags now show eligible consumables for your spec. Hover a recommendation to see alternatives, stock, stat gains, and where to obtain the item.
+- Covers 28 talent and form profiles. The project owner accepted the beta.2 candidate in the Chinese Forever client.
+
+## 简体中文
+
+- **按需增减显示的消耗品种类。** 在 `/fcc` 或 ForeverAuras 的 FCC 根组「自定义选项」中，勾选或取消「防御与生存消耗品」「特殊增益消耗品」「战斗消耗品」。前两类默认开启，战斗类默认关闭，核心推荐始终参与显示。
+- 空背包也能查看适合当前专精的备战清单。悬停可查看同类备选、库存、属性收益和获取途径。
+- 覆盖 28 种专精与形态，beta.2 已在国服无限客户端验收。
+
+# v0.2.1-beta.2
+
+- Empty bags now show one eligible choice per purpose or weapon hand. Core picks, optional survival, special buffs and combat supplies use the same engine and settings in both hosts. Tooltips distinguish preference, stock, specific acquisition routes and unconfirmed sources.
+- Preserves tank mitigation, specialization-specific core quest rewards, active-buff coverage, native item bindings and all 55 display identities. The previous burst/emergency choices carry forward until the player changes the combined setting. See the [migration notes and comparison](docs/shopping-review.md).
+- 空背包也可以查看团本准备清单。防御与生存、特殊增益默认开启，战斗消耗品默认关闭。已生效的隐藏增益仍参与计算，未使用的隐藏候选不会占用属性或互斥组。
+- 插件与 WA 使用同一核心、保留历史开关、布局及 UID。新增 28 种专精的实际可见行对照、暗牧库存与增益变化以及宿主选项迁移测试。此候选待实机验收。
+
+# v0.2.1-beta.1 (review candidate)
+
+- Reviewed all thirteen December 8 NGA tables against pinned Forever data. Adds four item identities, defensive and mana alternatives, separate melee/ranged AP and true per-hand coating identification. Both hosts share the reviewed engine. [Full delta and outstanding client checks](docs/nga-raid-review.md)
+- 为 28 种专精／形态补全团本战备，增加四种物品、猎人与猫德续航、复合防御增益去重及武器附魔识别。候选版待国服实机验收。
+
+# v0.2.1-rc.1 (local test candidate)
+
+- Caster DPS now prefers Elixir of the Night Owl when its Intellect is useful. All five crit elixirs are eligible for missing-stock suggestions at the appropriate level. Healers retain specialization-specific Intellect or Spirit choices. Melee and tanks prefer a Strength alternative when Mongoose is unavailable. The addon and WA share this selection.
+- 法系输出在智力有收益时默认首选夜枭。五种暴击药剂均可按等级提示补货；治疗保留各专精的智力或精神偏好，近战和坦克缺少猫鼬时优先考虑力量药剂。仍按实际库存与已有增益调整。
+
 # v0.2.0
 
 The project owner tested v0.2.0-beta.1 in the Chinese WoW Forever client and approved it for stable release. This release ships the tested addon, WA and December 8 recommendation data for all 28 talent and form profiles.
