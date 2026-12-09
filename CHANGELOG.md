@@ -1,3 +1,8 @@
+# v0.2.1-rc.1 (local test candidate)
+
+- Caster DPS now prefers Elixir of the Night Owl when its Intellect is useful. All five crit elixirs are eligible for missing-stock suggestions at the appropriate level. Healers retain specialization-specific Intellect or Spirit choices. Melee and tanks prefer a Strength alternative when Mongoose is unavailable. The addon and WA share this selection.
+- 法系输出在智力有收益时默认首选夜枭。五种暴击药剂均可按等级提示补货；治疗保留各专精的智力或精神偏好，近战和坦克缺少猫鼬时优先考虑力量药剂。仍按实际库存与已有增益调整。
+
 # v0.2.0
 
 The project owner tested v0.2.0-beta.1 in the Chinese WoW Forever client and approved it for stable release. This release ships the tested addon, WA and December 8 recommendation data for all 28 talent and form profiles.

@@ -191,6 +191,16 @@ def build(upstream, src, overrides):
                               "Situational" if cfg.kind in ("burst","emergency","special") else "Alternative")
                      for i in ids if i not in blocked}
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
+            if row == d.critStat:
+                role = key.split("/")[1]
+                groups, = (rule["groups"] for rule in overrides["critElixirPreferences"] if role in rule["roles"])
+                priority = {item: rank for rank, group in enumerate(groups) for item in group}
+                if set(priority) - set(ids):
+                    raise ValueError(f"Unknown crit elixir for {key}")
+                # 同じ優先度なら上流の専攻別プリセット順を保つ。
+                order.sort(key=lambda item: priority.get(item, len(groups)))
+                if order[0] not in relevant:
+                    ranks[str(order[0])] = "Rule"
             rows[str(row)] = {"order": [i for i in order if str(i) in ranks], "tiers": ranks}
             for i in ids:
                 if str(i) in result["items"]:

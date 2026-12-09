@@ -1,6 +1,11 @@
 {
   "availableEvidence": [
     {
+      "source": "https://bbs.nga.cn/read.php?tid=48033028",
+      "note": "December 8 CN raid preparation tables list the five mutually exclusive crit elixirs. Attribute coverage and stock can change the choice. No price or simulated gain imported.",
+      "ids": [250337, 250338, 250348, 250351]
+    },
+    {
       "source": "https://www.wowhead.com/forever/guide/classes/warlock/destruction/enchants-consumables-pve-dps",
       "ids": [
         20750,
@@ -37,6 +42,12 @@
         8410
       ]
     }
+  ],
+  "critElixirPreferences": [
+    {"roles": ["caster"], "groups": [[250337], [250338, 250348]]},
+    {"roles": ["healer"], "groups": [[250337, 250338, 250348]]},
+    {"roles": ["melee", "tank", "tankcaster"], "groups": [[13452], [250351]]},
+    {"roles": ["ranged"], "groups": [[13452]]}
   ],
   "blocked": [
     274273,

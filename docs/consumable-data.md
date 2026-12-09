@@ -1,6 +1,6 @@
 # Forever consumable data
 
-The v0.2.0 snapshot was reviewed on 2026-12-08 for China's pre-raid launch phase. The local game executable reported 1.60.1.71309. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
+The current snapshot was reviewed on 2026-12-09 for China's pre-raid launch phase. The local game executable reported 1.60.1.71309. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
 
 ## Source audit
 
@@ -11,7 +11,9 @@ The v0.2.0 snapshot was reviewed on 2026-12-08 for China's pre-raid launch phase
 | [Swing Timer results](https://swingtimer.com/wow-forever/consumables/) and [JSON](https://swingtimer.com/data/answers/consumables.json) | Reachable. Computed December 3, WoWSims 403367c, item build 71139, level 60, one level-63 target over 120 seconds, four blocks of 1,250 fights. Healer models differ and tank results report threat. | Research reference only. The site's developer page describes reading three rankings files. A redistribution grant for the consumable answers dataset could not be established. The updater does not download the results. The overrides cite a few observed pre-raid item identities; no ranking, measurement, price or log table is included. [Developer documentation](https://swingtimer.com/developers/) · [Terms](https://swingtimer.com/tou/) |
 | FCC and phase review | Existing tested class and form handling, verified spell IDs, class restrictions and regional rules. Evidence links are grouped by item ID in the overrides file. | Regional shopping advice is intentionally conservative. Phase evidence includes observations from other Forever realms; CN availability of each trade item has not been independently confirmed. Four regional flasks await a CN raid review. |
 
-The snapshot has 210 distinct IDs, including four quarantined items. 21 have evidence for acquisition hints and 185 require possession. Two hundred and six have WoWSims catalogue records. Four retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 138 identified aura links and 134 spell durations. Actual remaining time and remaining charges always come from the client.
+The December 8 Chinese raid preparation tables document five mutually exclusive crit elixirs. With no covering buffs, caster DPS prefers Night Owl (250337, Intellect). Healers retain their specialization's Intellect or Spirit preference. Melee and tanks prefer Mongoose (13452, Agility), followed by Grizzly (250351, Strength). Hunters prefer Mongoose. The five share the crit effect. Stock, level and effective stat coverage still apply. These are role rules, with no price ranking or measured throughput claim. [NGA reference](https://bbs.nga.cn/read.php?tid=48033028)
+
+The snapshot has 210 distinct IDs, including four quarantined items. 25 have evidence for acquisition hints and 181 require possession. Two hundred and six have WoWSims catalogue records. Four retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 138 identified aura links and 134 spell durations. Actual remaining time and remaining charges always come from the client.
 
 ## How the recommendation is chosen
 

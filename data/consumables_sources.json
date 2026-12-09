@@ -35,7 +35,7 @@
     "11340/healer": "ui/specs/druid/restoration/presets.ts"
   },
   "phase": "CN launch (pre-raid)",
-  "phaseReviewed": "2026-12-08",
+  "phaseReviewed": "2026-12-09",
   "swingTimer": {
     "url": "https://swingtimer.com/data/answers/consumables.json",
     "computed": "2026-12-03",

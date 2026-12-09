@@ -137,6 +137,58 @@ def main():
                             if row.get(name): seen.add(name)
                     comparisons += len(a)
                     scenarios += 1
+                addon.scenario(cls, tree, power, 1)
+                role = addon.ns.engine.preset()[2]
+                if role == "caster":
+                    expected = 250337
+                elif role == "healer":
+                    expected = 250337 if cls == "SHAMAN" else 250338
+                else:
+                    expected = 13452
+                for host in (addon, wa):
+                    host.scenario(cls, tree, power, 1)
+                    host.wipe(host.world.bag)
+                    host.send("BAG_UPDATE_DELAYED")
+                    row = host.ns.engine.rows[1]
+                    assert row.missing and row.recommended == expected and row.first is None, (cls, tree, power)
+                    for item in (250337, 250338, 250348, 250351, 13452):
+                        host.world.bag[item] = 1
+                    host.send("BAG_UPDATE_DELAYED")
+                    assert row.first == expected and not row.missing, (cls, tree, power)
+                    host.world.bag[13452] = None
+                    host.send("BAG_UPDATE_DELAYED")
+                    if role in ("melee", "tank", "tankcaster"):
+                        assert row.first == 250351, (cls, tree, power)
+
+    for host in (addon, wa):
+        host.scenario("PRIEST", 11622, 0, 1)
+        host.wipe(host.world.bag)
+        host.world.bag[13452] = 1
+        host.send("BAG_UPDATE_DELAYED")
+        row = host.ns.engine.rows[1]
+        assert row.first == 13452 and not row.missing
+        host.world.bag[250337] = 1
+        host.world.bag[250338] = 1
+        host.send("BAG_UPDATE_DELAYED")
+        assert row.first == 250337
+        host.loadstring("""
+            world.auras={{spellId=10157,name="Intellect",auraInstanceID=1,duration=1800,expirationTime=41000}}
+            send("UNIT_AURA","player",{isFullUpdate=true})
+        """)()
+        assert row.first == 250338
+        host.loadstring("""
+            world.auras={{spellId=ns.data.itemAura[13452],name="Mongoose",auraInstanceID=2,duration=1800,expirationTime=41000}}
+            send("UNIT_AURA","player",{isFullUpdate=true})
+        """)()
+        assert row.effect.spell == host.ns.data.itemAura[13452] and row.first == 13452 and not row.missing
+        host.wipe(host.world.auras)
+        host.wipe(host.world.bag)
+        for item in (250337, 250338, 250348, 250351):
+            host.world.required[item] = 55
+        host.world.required[13452] = 46
+        host.world.level = 50
+        host.send("PLAYER_ENTERING_WORLD")
+        assert row.recommended == 13452
     assert seen=={"gains","first","buy","group","spell","right"}
     for host in (addon, wa):
         rows = plain(host.scenario("PRIEST",11608,0,1))
