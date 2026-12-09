@@ -263,6 +263,7 @@ def build(upstream, src, overrides):
                     item["charges"]="client"
                 item["phase"] = "blocked" if i in blocked else "available" if i in allowed else "unconfirmed"
                 item["acquisition"] = acquisition.get(i, "unconfirmed")
+                item["auctionVerified"] = item["acquisition"]=="trade" or i in overrides["auctionEvidenceExtra"]
                 item["source"] = "WoWSims+FCC" if x else "FCC"
                 result["items"][str(i)] = item
         simulations(key,rows,overrides.get("simulations",{}).get(key,{}),src["phase"])
@@ -310,6 +311,10 @@ def lua(data):
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
         if x["phase"] != "unconfirmed":
             lines.append(f'        [{i}]="{x["phase"]}",')
+    lines += ["    },", "    auctionAlso = {"]
+    for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
+        if x["auctionVerified"] and x["acquisition"] != "trade":
+            lines.append(f'        [{i}]=true,')
     lines += ["    },", "    acquisition = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
         if x["acquisition"] != "unconfirmed":

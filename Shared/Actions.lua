@@ -203,7 +203,9 @@ local function tooltip(button)
     if row.missing then gainHint(line,row.recommended) end
     local function acquisition(id)
         local method=ns.recommendations.acquisition[id]
-        return L["source"..id] or L["acquire_"..(method or "unconfirmed")]
+        local hint=L["source"..id] or L["acquire_"..(method or "unconfirmed")]
+        if ns.recommendations.auctionAlso[id] then return hint.." "..L.acquire_trade end
+        return hint
     end
     core.eachAlternative(row,function(id,name,count)
         line(L.otherCandidate:format(name,count),.75,.8,.85,true)

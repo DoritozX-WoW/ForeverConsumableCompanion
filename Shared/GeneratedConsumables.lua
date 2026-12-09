@@ -34,6 +34,10 @@ ns.recommendations = {
         [274275]="blocked",
         [274276]="blocked",
     },
+    auctionAlso = {
+        [20520]=true,
+        [21151]=true,
+    },
     acquisition = {
         [118]="trade",
         [787]="trade",

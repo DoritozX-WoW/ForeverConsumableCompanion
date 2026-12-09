@@ -398,5 +398,9 @@
     "itemsSha256": "19bf7e1f184a95246cd7ef8d9fc835741e83b58ae54e838a0dc52e80c8e0532e",
     "recipesSha256": "dc18cfdffd7402ac9ced2e35a4c7f453807232b940df2dc7eb5a5ee8986dcb22",
     "review": "Infinite Atlas items.json (binding) and recipes.json (product ID), FCC quest evidence and December 8 raid review. Trade indicates tradability, not a live market listing."
-  }
+  },
+  "auctionEvidenceExtra": [
+    20520,
+    21151
+  ]
 }
