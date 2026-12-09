@@ -222,4 +222,5 @@ ns.zhCN = {
     ["dragonChili"] = "龙息红椒",
     ["shadowOil"] = "暗影之油",
     ["rangedAP"] = "远程攻击强度",
+    panelDeferred="FCC：面板变更将于脱离战斗后生效。",
 }

@@ -230,7 +230,7 @@
   "desc": "Forever Consumable Companion – Spec-Aware | 魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。 / Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."
  },
  {
-  "grow": "HORIZONTAL",
+  "grow": "CUSTOM",
   "controlledChildren": {
    "1": "FCC | 智力",
    "2": "FCC | 精神",
@@ -323,7 +323,7 @@
   "internalVersion": 79,
   "rotation": 0,
   "subRegions": {},
-  "yOffset": 23,
+  "yOffset": 0,
   "arcLength": 360,
   "load": {},
   "rowSpace": 1,
@@ -344,7 +344,7 @@
    "巨魔之血": false,
    "猫鼬": false
   },
-  "animate": true,
+  "animate": false,
   "borderInset": 1,
   "scale": 1,
   "centerType": "LR",
@@ -373,10 +373,11 @@
   "selfPoint": "CENTER",
   "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
   "version": 5,
-  "semver": "0.2.1"
+  "semver": "0.2.1",
+  "growOn": "fccX fccY"
  },
  {
-  "grow": "HORIZONTAL",
+  "grow": "CUSTOM",
   "controlledChildren": {
    "1": "FCC | 法力之油 / 主手",
    "2": "FCC | 巫师之油 / 主手",
@@ -398,7 +399,7 @@
   "space": 2,
   "groupIcon": 132281,
   "anchorPoint": "CENTER",
-  "yOffset": -23,
+  "yOffset": 0,
   "gridType": "RD",
   "borderColor": {
    "1": 0,
@@ -501,7 +502,8 @@
    "forceEvents": true
   },
   "authorOptions": {},
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会"
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "growOn": "fccX fccY"
  },
  {
   "iconSource": -1,
@@ -7488,7 +7490,7 @@
   "_row": 17
  },
  {
-  "iconSource": -1,
+  "iconSource": 1,
   "xOffset": 0,
   "adjustedMax": "",
   "adjustedMin": "",
@@ -7519,7 +7521,7 @@
     "untrigger": {}
    },
    "disjunctive": "all",
-   "activeTriggerMode": 1
+   "activeTriggerMode": 2
   },
   "internalVersion": 79,
   "progressSource": {
@@ -8960,7 +8962,7 @@
   "_row": 18
  },
  {
-  "iconSource": -1,
+  "iconSource": 1,
   "xOffset": 0,
   "adjustedMax": "",
   "adjustedMin": "",
@@ -8991,7 +8993,7 @@
     "untrigger": {}
    },
    "disjunctive": "all",
-   "activeTriggerMode": 1
+   "activeTriggerMode": 2
   },
   "internalVersion": 79,
   "progressSource": {

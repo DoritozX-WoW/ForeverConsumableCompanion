@@ -71,3 +71,5 @@ C_Item={
     GetItemInfoInstant=function(link)item();local slot=tonumber(link:match("%d+"))
         return 1,nil,nil,nil,nil,world.shield and slot==17 and 4 or 2,world.slots[slot] end
 }
+
+function IsShiftKeyDown() return world.shift==true end

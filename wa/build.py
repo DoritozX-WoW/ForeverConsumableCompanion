@@ -39,17 +39,31 @@ def generate():
         chunks.append("(function(...)\n" + source + "\nend)(\"FCC\", ns);")
     chunks.extend(["end", text("Adapter.lua")])
     root = next(node for node in nodes if not node.get("parent"))
-    # 1.4.22 的根组选项页遍历叶节点。在固定叶节点声明一次，避免合并出重复复选框。
+    # The 1.4.22 root editor walks the leaves. Declare each control on one stable leaf.
     controls = next(node for node in nodes if node.get("_row") == 1)
     keys = ("showDefensive", "showSpecial", "showCombat")
     controls["authorOptions"] = {str(i): deepcopy(opt) for i, opt in enumerate(
         (opt for opt in root["authorOptions"].values() if opt.get("key") in keys), 1)}
-    # 旧根组的配置由宿主按声明的键验证。这两个非交互项只保留旧值，不创建开关。
+    # Keep the two legacy keys valid without adding interactive controls.
     for key in ("showBurst", "showEmergency"):
         root["authorOptions"][str(len(root["authorOptions"]) + 1)] = {
             "type": "space", "key": key, "default": False}
     controls["config"] = {key: root["config"][key] for key in keys}
+    panel_options = [
+        dict(key="showPanel", type="toggle", default=True, name="显示消耗品面板 / Show consumable panel"),
+        dict(key="layoutMode", type="select", default=1, name="网格排列方式 / Grid layout",
+             values={"1":"固定列数 / Fixed columns", "2":"固定行数 / Fixed rows"}),
+        dict(key="maxColumns", type="range", default=8, min=1, max=30, step=1, name="每组列数 / Columns per group"),
+        dict(key="maxRows", type="range", default=2, min=1, max=30, step=1, name="每组行数 / Rows per group"),
+        dict(key="separateWeapons", type="toggle", default=True, name="武器涂层在下方独立排列 / Separate weapon grid below"),
+        dict(key="iconSpacing", type="range", default=6, min=0, max=24, step=1, name="图标间距 / Icon spacing"),
+    ]
+    for option in panel_options:
+        controls["authorOptions"][str(len(controls["authorOptions"])+1)] = option
+        controls["config"][option["key"]] = option["default"]
     for node in nodes:
+        if node["regionType"] == "dynamicgroup":
+            node["customGrow"] = text("Grow.lua")
         if not node.get("parent"):
             node["actions"]["init"].update(do_custom=True, custom="\n".join(chunks))
         if "_row" in node:

@@ -1,4 +1,4 @@
--- 自動生成。手動編集は上書きされます。
+-- Generated file. Manual edits will be overwritten.
 local _, ns = ...
 ns.recommendations = {
     phaseReviewed="2026-12-09",

@@ -120,7 +120,7 @@ def build(upstream, src, overrides):
         raise ValueError("Conflicting phase overrides")
     if len(by_id)<len({i for xs in d.lists.values() for i in xs.values()}):
         raise ValueError("Upstream database is incomplete")
-    # 型と単一属性を照合してから、既知の行に追加する。複合効果は推定しない。
+    # Match type and single stat before adding to a known row. Do not infer compound effects.
     stat_rows = {0:2,1:3,3:26,4:24,5:35,7:41,8:42,9:34,10:40,11:38,13:27,14:4,27:21,29:20,31:25,39:22}
     simple = {}
     for i,x in by_id.items():
@@ -193,11 +193,11 @@ def build(upstream, src, overrides):
             manual = overrides["prefer"].get(key, {}).get(str(row), [])
             if set(manual)-set(ids):
                 raise ValueError(f"Unknown override for {key}/{row}")
-            # 上流に装備済みの食事を追加する場合も、既知の食事バフ判定を使う。
+            # Use the known food aura mapping for food from an upstream preset.
             if cfg.kind == "food":
                 ids = list(dict.fromkeys([i for i in fields.get("foodId", []) if by_id[i]["type"] == 3] + ids))
             if cfg.kind == "long":
-                # 同一グループの上流プリセットだけを追加。使用制限が未対応なら採用しない。
+                # Add upstream candidates in the same group only when their restrictions are supported.
                 groups = {by_id.get(i,{}).get("groupKey") for i in ids} - {None}
                 extra = [i for i in sorted(relevant) if i not in ids and by_id[i].get("type")==11
                          and by_id[i].get("groupKey") in groups and d.itemAura[i] and d.recommendationStats[i]
@@ -220,7 +220,7 @@ def build(upstream, src, overrides):
                 priority = {item: rank for rank, group in enumerate(groups) for item in group}
                 if set(priority) - set(ids):
                     raise ValueError(f"Unknown crit elixir for {key}")
-                # 同じ優先度なら上流の専攻別プリセット順を保つ。
+                # Preserve upstream specialization order for ties.
                 order.sort(key=lambda item: priority.get(item, len(groups)))
                 if order[0] not in relevant:
                     ranks[str(order[0])] = "Rule"
@@ -306,7 +306,7 @@ def simulations(key, rows, records, phase):
 
 
 def lua(data):
-    lines = ["-- 自動生成。手動編集は上書きされます。", "local _, ns = ...", "ns.recommendations = {",
+    lines = ["-- Generated file. Manual edits will be overwritten.", "local _, ns = ...", "ns.recommendations = {",
              f'    phaseReviewed="{data["phaseReviewed"]}",', f'    revision="{data["revision"]}",', "    phase = {"]
     for i,x in sorted(data["items"].items(),key=lambda t:int(t[0])):
         if x["phase"] != "unconfirmed":

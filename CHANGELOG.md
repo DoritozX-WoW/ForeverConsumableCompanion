@@ -1,3 +1,9 @@
+# v0.2.2-beta.1 (review candidate)
+
+- Show or hide the addon panel in settings, by Shift-left-clicking the minimap button, or with `/fcc toggle|show|hide`. The independent WA offers a persistent panel switch in root Custom Options.
+- Both hosts center each row using the same grid calculation. Choose column or row limits from 1 to 30, spacing, and a separate or combined weapon section. Protected layout changes wait for combat to end.
+- 新增面板显隐、固定行数／列数和武器独立排列；隐藏后仍更新库存与增益。候选版等待国服实机验收。
+
 # v0.2.1
 
 ## English

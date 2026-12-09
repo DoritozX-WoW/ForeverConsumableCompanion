@@ -527,7 +527,7 @@ local function choose(row,covered,preferredAura,reorder,occupied)
     return nil,nil,shopping
 end
 
--- 仅在悬停时收集其余同类候选；实际使用仍由左右键绑定决定。
+-- Collect other candidates on hover; the action bindings determine what each click uses.
 function core.eachAlternative(row,visit)
     if not row.list then return end
     for _,id in ipairs(row.list) do
@@ -590,7 +590,7 @@ local function evaluate(row)
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
     local allowed=eligible(cfg)
     row.activeCoat,row.coatItem=nil,nil
-    -- 暗牧的红椒只在有意携带或已触发该近战增益时提示。
+    -- Only offer chili to shadow priests when carried or already active.
     if cfg.index==51 and role=="caster" then
         local count=stock(12217)
         allowed=allowed and (effects[51]~=nil or (count and count>0))

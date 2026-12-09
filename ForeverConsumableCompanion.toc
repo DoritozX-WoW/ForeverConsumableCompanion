@@ -18,6 +18,7 @@ Shared/GeneratedConsumables.lua
 Shared/Engine.lua
 Shared/WeaponEnchants.lua
 Shared/Actions.lua
+Shared/Panel.lua
 UI.lua
 Settings.lua
 Minimap.lua

@@ -14,7 +14,7 @@ function(states,event,sender)
     local unknown=effect and (effect.timeUnknown or effect.unknown)
         or not effect and ns.engine.partial() and (cfg.kind=="long" or cfg.kind=="food" or cfg.kind=="special"
             or cfg.kind=="flask" or cfg.tracksEffect)
-    local show=row.show and (cfg.mode~="buff" or (coat and (coat.active or coat.unknown)))
+    local show=row.panelVisible
     local state=states[""]
     if not state and not show then return false end
     state=state or {}
@@ -24,6 +24,8 @@ function(states,event,sender)
         if state[k]~=v then state[k]=v; changed=true end
     end
     set("show",show and true or false)
+    set("fccX",row.panelX)
+    set("fccY",row.panelY)
     set("name",row.name)
     set("icon",cfg.mode=="buff" and coat and coat.icon or row.icon)
     set("category",ns.locale()[cfg.label])

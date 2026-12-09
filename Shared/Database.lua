@@ -609,7 +609,7 @@ ns.data = {
     },
 }
 
--- 回蓝符文与药水分别监控。
+-- Track mana runes separately from potions.
 local data = ns.data
 data.database[45] = {index=45,label="manaRune",kind="emergency",order=145}
 data.database[46] = {index=46,label="defensePotion",kind="emergency",order=146}
@@ -711,7 +711,7 @@ for id,plan in ipairs(data.plans) do
     end
 end
 
--- 分类取决于推荐行及当前职责。同一水晶在精神行和护甲行可以有不同用途。
+-- Classify by row and role; a crystal can serve different spirit and armor recommendations.
 function ns.displayClass(cfg, role, rules, item, profileID)
     local chili=data.chiliSupport[profileID]
     if chili and chili[cfg.index] then return "showSpecial" end

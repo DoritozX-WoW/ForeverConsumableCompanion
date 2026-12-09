@@ -31,7 +31,7 @@ function ns.readCoating(slot, previous)
             layers[kind]=coating(entry,slot,previous and previous.layers and previous.layers[kind])
         end
     end
-    -- 状態専用アイコンには従来の優先層を表示する。
+    -- Keep the preferred enchant layer on status-only icons.
     local primary=layers[types.Imbue] or layers[types.Temporary] or {}
     return {layers=layers,active=primary.active,id=primary.id,icon=primary.icon,
         start=primary.start,duration=primary.duration,expires=primary.expires,unknown=primary.unknown}

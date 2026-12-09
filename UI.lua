@@ -1,7 +1,7 @@
 local _, ns = ...
 local iconSize, labelHeight, labelGap = 40, 16, 2
-local anchor, handle, grip, anchorHeight
-local views, order = {}, {}
+local anchor, handle, grip, grid, anchorWidth, anchorHeight
+local views = {}
 local timer, deadline, positionPending
 local lockPending, moving, stopPending
 local function label(parent, font, point, x, y)
@@ -46,9 +46,18 @@ local function createIcon(row)
     return {frame=frame, icon=icon, cd=cd, badge=badge, count=count, category=category, glow=glow}
 end
 
+local function layoutBlocked()
+    if not InCombatLockdown() then return false end
+    if anchor:IsProtected() or handle:IsProtected() then return true end
+    for _,row in ipairs(grid.order) do
+        if views[row.cfg.index].frame:IsProtected() or (row.button and row.button:IsProtected()) then return true end
+    end
+    return false
+end
+
 local function stopMoving()
     if not moving then return end
-    if InCombatLockdown() and anchor:IsProtected() then stopPending=true; return end
+    if layoutBlocked() then stopPending=true; return end
     anchor:StopMovingOrSizing()
     moving,stopPending=false,false
     local x,y = anchor:GetCenter()
@@ -59,7 +68,7 @@ end
 
 function ns.applyLock()
     if ns.config.locked then stopMoving() end
-    if InCombatLockdown() and (anchor:IsProtected() or handle:IsProtected()) then
+    if layoutBlocked() then
         lockPending=true
         return
     end
@@ -68,7 +77,7 @@ function ns.applyLock()
 end
 
 function ns.position()
-    if InCombatLockdown() and anchor:IsProtected() then positionPending=true; return end
+    if layoutBlocked() then positionPending=true; return end
     positionPending=false
     local cfg = ns.config
     anchor:SetScale(cfg.scale)
@@ -90,7 +99,7 @@ function ns.createUI()
     handle:RegisterForDrag("LeftButton")
     grip = label(handle,"GameFontNormal","CENTER",0,0)
     handle:SetScript("OnDragStart",function()
-        if ns.config.locked or (InCombatLockdown() and anchor:IsProtected()) then return end
+        if ns.config.locked or layoutBlocked() then return end
         anchor:StartMoving()
         moving=true
     end)
@@ -100,9 +109,8 @@ function ns.createUI()
     end)
     for i,row in ipairs(ns.engine.rows) do
         views[i] = createIcon(row)
-        order[i] = row
     end
-    table.sort(order,function(a,b) return (a.cfg.order or 100+a.cfg.index) < (b.cfg.order or 100+b.cfg.index) end)
+    grid=ns.newPanelLayout(ns.engine.rows)
 end
 
 local function updateIcon(view,row,L,now)
@@ -142,7 +150,7 @@ local function updateIcon(view,row,L,now)
         view.category:SetText(L[cfg.label])
         view.language=L
     end
-    view.category:SetShown(ns.config.showCategories)
+    view.category:SetShown(grid.caption~=nil and grid.caption>0)
     view.glow:SetShown(glow==true)
     view.badge:SetShown(unknown==true)
     return nextTime
@@ -160,36 +168,22 @@ function ns.render()
     if stopPending and not inCombat then stopMoving() end
     if lockPending and not inCombat then ns.applyLock() end
     if positionPending and not inCombat then ns.position() end
-    local lengths={0,0}
-    for _,row in ipairs(order) do
-        local coat=row.cfg.slot and ns.engine.coatings[row.cfg.slot]
-        row.visible=row.show and (row.cfg.mode~="buff" or (coat and (coat.active or coat.unknown)))
-        if row.visible then
-            local line=row.cfg.slot and 2 or 1
-            lengths[line]=lengths[line]+1
-        end
+    local blocked=layoutBlocked()
+    local caption=ns.config.showCategories and labelHeight+labelGap or 0
+    grid:update(ns.config,caption,nil,blocked)
+    ns.panelShown=grid.shown
+    if not blocked and not grid.shown and anchor:IsShown() then stopMoving(); anchor:Hide() end
+    if not blocked and (anchorWidth~=grid.width or anchorHeight~=grid.height) then
+        anchor:SetSize(math.max(1,grid.width),math.max(1,grid.height))
+        anchorWidth,anchorHeight=grid.width,grid.height
     end
-    local gap=ns.config.iconSpacing
-    local labelSpace=ns.config.showCategories and (labelGap+labelHeight) or 0
-    local rowHeight=iconSize+labelSpace
-    local twoRows=lengths[1]>0 and lengths[2]>0
-    local height=twoRows and (2*rowHeight+gap) or rowHeight
-    if anchorHeight~=height and not (inCombat and anchor:IsProtected()) then
-        anchor:SetHeight(height)
-        anchorHeight=height
-    end
-    local used={0,0}
-    for _,row in ipairs(order) do
+    for _,row in ipairs(grid.order) do
         local v=views[row.cfg.index]
-        local canLayout=not inCombat or not v.frame:IsProtected()
+        local canLayout=not blocked
+        row.visible=row.panelVisible
         ns.bind(row,v.frame)
         if row.visible then
-            local line=row.cfg.slot and 2 or 1
-            local x=(used[line]-(lengths[line]-1)/2)*(iconSize+gap)
-            -- Offset the icon center from the center of the row including its caption.
-            local y=labelSpace/2
-            if twoRows then y=y+(line==1 and 1 or -1)*(rowHeight+gap)/2 end
-            used[line]=used[line]+1
+            local x,y=row.panelX,row.panelY
             if canLayout and (v.x~=x or v.y~=y) then
                 v.frame:ClearAllPoints()
                 v.frame:SetPoint("CENTER",anchor,"CENTER",x,y)
@@ -201,6 +195,7 @@ function ns.render()
         local shown=row.visible and true or false
         if canLayout and shown~=v.frame:IsShown() then v.frame:SetShown(shown) end
     end
+    if grid.shown and not anchor:IsShown() and not blocked then anchor:Show() end
     ns.refreshTooltip()
     if nextTime~=deadline then
         if timer then timer:Cancel() end
