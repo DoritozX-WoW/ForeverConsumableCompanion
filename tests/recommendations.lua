@@ -6,6 +6,7 @@ end
 world.combat,world.auraLocked,world.shadow=false,false,false
 world.bag,world.charges,world.auras={},{},{}
 world.class,world.tree="MAGE",11594
+world.slots[16]=10
 ns.config.roleMode=1
 ns.config.showMissing=true
 ns.config.showBurst=true

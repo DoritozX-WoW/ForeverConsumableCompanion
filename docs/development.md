@@ -25,7 +25,7 @@ cp wa/dist/import.txt .release/ForeverConsumableCompanion/import.txt
 python scripts/verify_zip.py .release/*.zip --wa wa/dist/import.txt
 ```
 
-The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 48 rows.
+The WA build validates a decode round trip for all nodes and writes `wa/dist/import.txt`. CI pins the reference 1.4.22 codec archive by SHA-256. The host comparison runs 28 class, talent and form combinations with four inventory, buff, zone and restriction scenarios. It checks recommended and alternate items, shopping suggestions, priority, gains, exclusivity, visibility and bindings across all 52 rows.
 
 ## Project listing
 

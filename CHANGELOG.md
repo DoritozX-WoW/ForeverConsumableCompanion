@@ -1,3 +1,8 @@
+# v0.2.1-beta.1 (review candidate)
+
+- Reviewed all thirteen December 8 NGA tables against pinned Forever data. Adds four item identities, defensive and mana alternatives, separate melee/ranged AP and true per-hand coating identification. Both hosts share the reviewed engine. [Full delta and outstanding client checks](docs/nga-raid-review.md)
+- 为 28 种专精／形态补全团本战备，增加四种物品、猎人与猫德续航、复合防御增益去重及武器附魔识别。候选版待国服实机验收。
+
 # v0.2.1-rc.1 (local test candidate)
 
 - Caster DPS now prefers Elixir of the Night Owl when its Intellect is useful. All five crit elixirs are eligible for missing-stock suggestions at the appropriate level. Healers retain specialization-specific Intellect or Spirit choices. Melee and tanks prefer a Strength alternative when Mongoose is unavailable. The addon and WA share this selection.

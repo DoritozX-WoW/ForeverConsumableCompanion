@@ -3,7 +3,12 @@
     {
       "source": "https://bbs.nga.cn/read.php?tid=48033028",
       "note": "December 8 CN raid preparation tables list the five mutually exclusive crit elixirs. Attribute coverage and stock can change the choice. No price or simulated gain imported.",
-      "ids": [250337, 250338, 250348, 250351]
+      "ids": [
+        250337,
+        250338,
+        250348,
+        250351
+      ]
     },
     {
       "source": "https://www.wowhead.com/forever/guide/classes/warlock/destruction/enchants-consumables-pve-dps",
@@ -44,10 +49,57 @@
     }
   ],
   "critElixirPreferences": [
-    {"roles": ["caster"], "groups": [[250337], [250338, 250348]]},
-    {"roles": ["healer"], "groups": [[250337, 250338, 250348]]},
-    {"roles": ["melee", "tank", "tankcaster"], "groups": [[13452], [250351]]},
-    {"roles": ["ranged"], "groups": [[13452]]}
+    {
+      "roles": [
+        "caster"
+      ],
+      "groups": [
+        [
+          250337
+        ],
+        [
+          250338,
+          250348
+        ]
+      ]
+    },
+    {
+      "roles": [
+        "healer"
+      ],
+      "groups": [
+        [
+          250337,
+          250338,
+          250348
+        ]
+      ]
+    },
+    {
+      "roles": [
+        "melee",
+        "tank",
+        "tankcaster"
+      ],
+      "groups": [
+        [
+          13452
+        ],
+        [
+          250351
+        ]
+      ]
+    },
+    {
+      "roles": [
+        "ranged"
+      ],
+      "groups": [
+        [
+          13452
+        ]
+      ]
+    }
   ],
   "blocked": [
     274273,
@@ -61,7 +113,63 @@
       "27": [
         250347
       ]
+    },
+    "11370/ranged": {
+      "6": [
+        13511
+      ]
+    },
+    "11371/ranged": {
+      "6": [
+        13511
+      ]
+    },
+    "11372/ranged": {
+      "6": [
+        13511
+      ]
+    },
+    "11347/melee": {
+      "6": [
+        13511
+      ]
     }
   },
-  "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice."
+  "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice.",
+  "reviewedEffects": {
+    "247755": {
+      "row": 49,
+      "aura": 1245249,
+      "seconds": 1800,
+      "stat": [
+        49,
+        1
+      ],
+      "upstreamStat": 37,
+      "effect": "A_MOD_DAMAGE_DONE"
+    },
+    "21151": {
+      "row": 50,
+      "aura": 25804,
+      "seconds": 900,
+      "stat": [
+        50,
+        15
+      ],
+      "upstreamStat": 2,
+      "effect": "A_MOD_STAT",
+      "group": "rum"
+    },
+    "12217": {
+      "row": 51,
+      "aura": 15852,
+      "seconds": 600,
+      "effect": "A_PROC_TRIGGER_SPELL"
+    },
+    "3824": {
+      "useSpell": 3594,
+      "enchant": 25,
+      "weaponMask": 173555
+    }
+  }
 }

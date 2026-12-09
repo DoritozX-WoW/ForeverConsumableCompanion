@@ -143,7 +143,7 @@ local function tooltip(button)
             e.expires and ("%.1f"):format(e.expires-GetTime()) or L.unknown),.8,.85,1,true)
     end
     if cfg.slot then
-        local coat = ns.rowCoating(cfg)
+        local coat = ns.matchingCoating(row)
         local hand = cfg.slot == 16 and L.main or L.off
         line(hand, .6, .8, 1)
         if coat and coat.active then

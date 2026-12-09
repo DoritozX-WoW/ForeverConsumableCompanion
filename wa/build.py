@@ -21,10 +21,14 @@ def generate():
     for index, name, uid, icon in ((45, "FCC | 回蓝符文", "fccRuneV020", 134417),
                                    (46, "FCC | 防御药水", "fccDefPV020", 134758),
                                    (47, "FCC | 主手灌注", "fccImbMH020", 134937),
-                                   (48, "FCC | 副手灌注", "fccImbOH020", 134937)):
-        if index >= 47:
-            template = next(n for n in nodes if n.get("_row") == 32)
-            parent = next(n for n in nodes if n["id"] == template["parent"])
+                                   (48, "FCC | 副手灌注", "fccImbOH020", 134937),
+                                   (49, "FCC | 初级威力", "fccForce021", 134400),
+                                   (50, "FCC | 黑标美味朗姆酒", "fccRum021", 134400),
+                                   (51, "FCC | 龙息红椒", "fccChili021", 134400),
+                                   (52, "FCC | 暗影之油", "fccShadowOil021", 134400)):
+        source_row = 32 if index in (47,48,52) else 1 if index in (49,50,51) else 29
+        template = next(n for n in nodes if n.get("_row") == source_row)
+        parent = next(n for n in nodes if n["id"] == template["parent"])
         node = deepcopy(template)
         node.update(_row=index, id=name, uid=uid, displayIcon=icon)
         nodes.append(node)
@@ -39,6 +43,11 @@ def generate():
             node["actions"]["init"].update(do_custom=True, custom="\n".join(chunks))
         if "_row" in node:
             index = node.pop("_row")
+            if index not in (43,44):
+                for condition in node.get("conditions", {}).values():
+                    check = condition["check"]
+                    if check.get("variable") == "enchanted" and check.get("trigger") == 1:
+                        check.update(trigger=2, variable="activeEffect")
             node["actions"]["init"].update(do_custom_load=True, do_custom_unload=True,
                 customOnLoad=text("Load.lua").replace("__ROW__", str(index)),
                 customOnUnload="if aura_env.fcc then aura_env.fcc.detach(aura_env.fccIndex); aura_env.fcc=nil end")

@@ -43,3 +43,14 @@ function ns.rowCoating(cfg)
     local types=Enum.ItemEnchantType
     return hand.layers[cfg.imbue and types.Imbue or types.Temporary]
 end
+
+-- Match the actual temporary enchant; a different oil on the same hand is not this buff.
+function ns.matchingCoating(row)
+    local coat=ns.rowCoating(row.cfg)
+    if not coat or row.cfg.mode=="buff" or row.cfg.imbue then return coat end
+    if not coat.active then return coat.unknown and coat or nil end
+    if not coat.id then return {unknown=true} end
+    for _,item in ipairs(row.list or {}) do
+        if ns.recommendations.enchants[item]==coat.id then return coat,item end
+    end
+end

@@ -200,4 +200,9 @@ ns.enUS = {
     ["zone_hyjalBattle"] = "The Battle for Mount Hyjal",
     ["zone_mountHyjal"] = "Mount Hyjal",
     ["zone_summit"] = "Hyjal Summit",
+    ["minorForce"] = "Minor Force",
+    ["blackLabel"] = "Black Label Rum",
+    ["dragonChili"] = "Dragonbreath Chili",
+    ["shadowOil"] = "Shadow Oil",
+    ["rangedAP"] = "Ranged attack power",
 }

@@ -200,4 +200,9 @@ ns.zhCN = {
     ["zone_hyjalBattle"] = "海加尔山之战",
     ["zone_mountHyjal"] = "海加尔山",
     ["zone_summit"] = "海加尔峰",
+    ["minorForce"] = "初级威力",
+    ["blackLabel"] = "黑标美味朗姆酒",
+    ["dragonChili"] = "龙息红椒",
+    ["shadowOil"] = "暗影之油",
+    ["rangedAP"] = "远程攻击强度",
 }

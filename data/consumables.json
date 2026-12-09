@@ -1,5 +1,5 @@
 {
- "dataDate": "2026-12-07",
+ "dataDate": "2026-12-08",
  "foodAuras": [
   19705,
   19710,
@@ -85,6 +85,18 @@
     1248395
    ]
   },
+  "12217": {
+   "aura": 15852,
+   "catalogueLevel": 25,
+   "durationMs": 600000,
+   "phase": "ownedOnly",
+   "reviewedRow": 51,
+   "source": "WoWSims+FCC",
+   "type": 3,
+   "useSpells": [
+    15852
+   ]
+  },
   "12218": {
    "aura": 1248406,
    "durationMs": 900000,
@@ -150,7 +162,8 @@
    "type": 6,
    "useSpells": [
     16138
-   ]
+   ],
+   "weaponSubclassMask": 33219
   },
   "12450": {
    "aura": 16322,
@@ -241,7 +254,8 @@
    "type": 6,
    "useSpells": [
     16622
-   ]
+   ],
+   "weaponSubclassMask": 9264
   },
   "12662": {
    "phase": "available",
@@ -879,7 +893,8 @@
    "type": 6,
    "useSpells": [
     22756
-   ]
+   ],
+   "weaponSubclassMask": 42483
   },
   "20004": {
    "aura": 24361,
@@ -1430,7 +1445,8 @@
    "type": 13,
    "useSpells": [
     25351
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "21072": {
    "aura": 1249520,
@@ -1443,6 +1459,27 @@
    "type": 3,
    "useSpells": [
     1249504
+   ]
+  },
+  "21151": {
+   "aura": 25804,
+   "auraGroup": "rum",
+   "catalogueLevel": 1,
+   "durationMs": 900000,
+   "groupKey": "Rum",
+   "phase": "ownedOnly",
+   "reviewedRow": 50,
+   "reviewedStat": [
+    50,
+    15
+   ],
+   "source": "WoWSims+FCC",
+   "stats": {
+    "2": 15
+   },
+   "type": 3,
+   "useSpells": [
+    25804
    ]
   },
   "21546": {
@@ -1559,6 +1596,26 @@
    "type": 11,
    "useSpells": [
     1245244
+   ]
+  },
+  "247755": {
+   "aura": 1245249,
+   "catalogueLevel": 5,
+   "durationMs": 1800000,
+   "groupKey": "13/1",
+   "phase": "ownedOnly",
+   "reviewedRow": 49,
+   "reviewedStat": [
+    49,
+    1
+   ],
+   "source": "WoWSims+FCC",
+   "stats": {
+    "37": 1
+   },
+   "type": 11,
+   "useSpells": [
+    1245249
    ]
   },
   "249865": {
@@ -2752,7 +2809,8 @@
    "type": 13,
    "useSpells": [
     1302311
-   ]
+   ],
+   "weaponSubclassMask": 1024
   },
   "277501": {
    "classAllowlist": [
@@ -2808,7 +2866,8 @@
    "type": 13,
    "useSpells": [
     1302312
-   ]
+   ],
+   "weaponSubclassMask": 1024
   },
   "277502": {
    "classAllowlist": [
@@ -2864,7 +2923,8 @@
    "type": 13,
    "useSpells": [
     1302310
-   ]
+   ],
+   "weaponSubclassMask": 1024
   },
   "286152": {
    "aura": 1319310,
@@ -2931,7 +2991,8 @@
    "type": 6,
    "useSpells": [
     2828
-   ]
+   ],
+   "weaponSubclassMask": 33219
   },
   "2863": {
    "phase": "ownedOnly",
@@ -2985,7 +3046,8 @@
    "type": 6,
    "useSpells": [
     2829
-   ]
+   ],
+   "weaponSubclassMask": 33219
   },
   "2871": {
    "phase": "ownedOnly",
@@ -3039,7 +3101,8 @@
    "type": 6,
    "useSpells": [
     2830
-   ]
+   ],
+   "weaponSubclassMask": 33219
   },
   "2892": {
    "classAllowlist": [
@@ -3100,7 +3163,8 @@
    "type": 13,
    "useSpells": [
     2823
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "2893": {
    "classAllowlist": [
@@ -3161,7 +3225,8 @@
    "type": 13,
    "useSpells": [
     2824
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "3220": {
    "aura": 1248422,
@@ -3228,7 +3293,8 @@
    "type": 6,
    "useSpells": [
     3112
-   ]
+   ],
+   "weaponSubclassMask": 9264
   },
   "3240": {
    "phase": "ownedOnly",
@@ -3282,7 +3348,8 @@
    "type": 6,
    "useSpells": [
     3113
-   ]
+   ],
+   "weaponSubclassMask": 9264
   },
   "3241": {
    "phase": "ownedOnly",
@@ -3336,7 +3403,8 @@
    "type": 6,
    "useSpells": [
     3114
-   ]
+   ],
+   "weaponSubclassMask": 9264
   },
   "3382": {
    "aura": 3219,
@@ -3488,6 +3556,66 @@
    "useSpells": [
     1248386
    ]
+  },
+  "3824": {
+   "catalogueLevel": 24,
+   "phase": "ownedOnly",
+   "source": "WoWSims+FCC",
+   "temporaryEnchant": {
+    "effectId": 25,
+    "enchantEffects": [
+     {
+      "buffId": 350026
+     }
+    ],
+    "stats": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "type": 6,
+   "useSpells": [
+    3594
+   ],
+   "weaponSubclassMask": 173555
   },
   "3825": {
    "aura": 3593,
@@ -3755,7 +3883,8 @@
    "type": 13,
    "useSpells": [
     8679
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "6949": {
    "classAllowlist": [
@@ -3816,7 +3945,8 @@
    "type": 13,
    "useSpells": [
     8686
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "6950": {
    "classAllowlist": [
@@ -3877,7 +4007,8 @@
    "type": 13,
    "useSpells": [
     8688
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "7676": {
    "classAllowlist": [
@@ -3957,7 +4088,8 @@
    "type": 6,
    "useSpells": [
     9900
-   ]
+   ],
+   "weaponSubclassMask": 33219
   },
   "7965": {
    "phase": "ownedOnly",
@@ -4011,7 +4143,8 @@
    "type": 6,
    "useSpells": [
     9903
-   ]
+   ],
+   "weaponSubclassMask": 9264
   },
   "8364": {
    "aura": 1249519,
@@ -4164,7 +4297,8 @@
    "type": 13,
    "useSpells": [
     11338
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "8927": {
    "classAllowlist": [
@@ -4225,7 +4359,8 @@
    "type": 13,
    "useSpells": [
     11339
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "8928": {
    "classAllowlist": [
@@ -4286,7 +4421,8 @@
    "type": 13,
    "useSpells": [
     11340
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "8949": {
    "aura": 11328,
@@ -4379,7 +4515,8 @@
    "type": 13,
    "useSpells": [
     11355
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "8985": {
    "classAllowlist": [
@@ -4440,7 +4577,8 @@
    "type": 13,
    "useSpells": [
     11356
-   ]
+   ],
+   "weaponSubclassMask": 173555
   },
   "9088": {
    "aura": 11371,
@@ -4638,6 +4776,54 @@
      "8423": "Preset"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -4808,6 +4994,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13512
@@ -4904,6 +5098,54 @@
     ],
     "tiers": {
      "8423": "Preset"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -5068,6 +5310,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13512
@@ -5166,6 +5416,54 @@
     "tiers": {
      "8423": "Situational",
      "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "24": {
@@ -5360,6 +5658,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13511
@@ -5548,6 +5854,70 @@
      "9206": "Alternative"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
+   "25": {
+    "order": [
+     250341,
+     20007,
+     250336,
+     250340,
+     250339
+    ],
+    "tiers": {
+     "20007": "Situational",
+     "250336": "Situational",
+     "250339": "Situational",
+     "250340": "Situational",
+     "250341": "Preset"
+    }
+   },
    "29": {
     "order": [
      13444,
@@ -5582,6 +5952,20 @@
      "9187": "Alternative"
     }
    },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Preset",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
+    }
+   },
    "4": {
     "order": [
      12460,
@@ -5594,6 +5978,14 @@
      "246948": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Preset"
+    }
+   },
    "45": {
     "order": [
      12662,
@@ -5602,6 +5994,14 @@
     "tiers": {
      "12662": "Preset",
      "20520": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Preset"
     }
    },
    "5": {
@@ -5658,12 +6058,30 @@
      "8364": "Alternative"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Preset"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
    "6": {
     "order": [
+     13511,
      13510
     ],
     "tiers": {
-     "13510": "Alternative"
+     "13510": "Alternative",
+     "13511": "Rule"
     }
    },
    "7": {
@@ -5938,6 +6356,18 @@
      "9187": "Alternative"
     }
    },
+   "4": {
+    "order": [
+     12460,
+     246948,
+     12820
+    ],
+    "tiers": {
+     "12460": "Preset",
+     "12820": "Situational",
+     "246948": "Situational"
+    }
+   },
    "45": {
     "order": [
      12662,
@@ -5956,6 +6386,14 @@
     "tiers": {
      "13455": "Preset",
      "4623": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Preset"
     }
    },
    "5": {
@@ -6006,6 +6444,14 @@
      "6038": "Alternative",
      "787": "Alternative",
      "8364": "Alternative"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Preset"
     }
    },
    "6": {
@@ -6098,10 +6544,60 @@
    },
    "19": {
     "order": [
-     8423
+     8423,
+     8424
     ],
     "tiers": {
-     "8423": "Situational"
+     "8423": "Situational",
+     "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "24": {
@@ -6294,6 +6790,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13511
@@ -6442,6 +6946,22 @@
      "7965": "Alternative"
     }
    },
+   "17": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
+    }
+   },
+   "18": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
+    }
+   },
    "19": {
     "order": [
      8410,
@@ -6474,6 +6994,54 @@
      "3391": "Alternative",
      "6662": "Alternative",
      "9206": "Alternative"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -6614,6 +7182,14 @@
      "20520": "Situational"
     }
    },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
+    }
+   },
    "5": {
     "order": [
      250067,
@@ -6670,11 +7246,31 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13512
+     21151
     ],
     "tiers": {
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13512,
+     13511,
+     13510
+    ],
+    "tiers": {
+     "13510": "Situational",
+     "13511": "Situational",
      "13512": "Preset"
     }
    },
@@ -6836,6 +7432,54 @@
      "8423": "Situational"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -6908,6 +7552,30 @@
      "9206": "Preset"
     }
    },
+   "30": {
+    "order": [
+     20745,
+     20748,
+     20747
+    ],
+    "tiers": {
+     "20745": "Preset",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
+   "31": {
+    "order": [
+     20748,
+     20747,
+     20745
+    ],
+    "tiers": {
+     "20745": "Situational",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
    "4": {
     "order": [
      12460
@@ -6964,12 +7632,22 @@
      "8364": "Alternative"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
+     13511,
      13510
     ],
     "tiers": {
-     "13510": "Alternative"
+     "13510": "Alternative",
+     "13511": "Rule"
     }
    },
    "7": {
@@ -7130,6 +7808,54 @@
      "8423": "Situational"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -7202,6 +7928,30 @@
      "9206": "Preset"
     }
    },
+   "30": {
+    "order": [
+     20745,
+     20748,
+     20747
+    ],
+    "tiers": {
+     "20745": "Preset",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
+   "31": {
+    "order": [
+     20748,
+     20747,
+     20745
+    ],
+    "tiers": {
+     "20745": "Situational",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
    "4": {
     "order": [
      12460
@@ -7258,12 +8008,22 @@
      "8364": "Alternative"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
+     13511,
      13510
     ],
     "tiers": {
-     "13510": "Alternative"
+     "13510": "Alternative",
+     "13511": "Rule"
     }
    },
    "7": {
@@ -7424,6 +8184,54 @@
      "8423": "Situational"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -7496,6 +8304,30 @@
      "9206": "Preset"
     }
    },
+   "30": {
+    "order": [
+     20745,
+     20748,
+     20747
+    ],
+    "tiers": {
+     "20745": "Preset",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
+   "31": {
+    "order": [
+     20748,
+     20747,
+     20745
+    ],
+    "tiers": {
+     "20745": "Situational",
+     "20747": "Situational",
+     "20748": "Situational"
+    }
+   },
    "4": {
     "order": [
      12460
@@ -7552,12 +8384,22 @@
      "8364": "Alternative"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
+     13511,
      13510
     ],
     "tiers": {
-     "13510": "Alternative"
+     "13510": "Alternative",
+     "13511": "Rule"
     }
    },
    "7": {
@@ -7644,10 +8486,60 @@
    },
    "19": {
     "order": [
-     8423
+     8423,
+     8424
     ],
     "tiers": {
-     "8423": "Situational"
+     "8423": "Situational",
+     "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "24": {
@@ -7838,6 +8730,14 @@
     "tiers": {
      "12662": "Situational",
      "20520": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -8212,6 +9112,18 @@
      "9155": "Alternative"
     }
    },
+   "4": {
+    "order": [
+     12460,
+     246948,
+     12820
+    ],
+    "tiers": {
+     "12460": "Preset",
+     "12820": "Situational",
+     "246948": "Situational"
+    }
+   },
    "45": {
     "order": [
      12662,
@@ -8230,6 +9142,14 @@
     "tiers": {
      "13455": "Preset",
      "4623": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
     }
    },
    "5": {
@@ -8310,6 +9230,30 @@
      "6890": "Alternative",
      "787": "Alternative",
      "8364": "Alternative"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Situational"
+    }
+   },
+   "52": {
+    "order": [
+     3824
+    ],
+    "tiers": {
+     "3824": "Situational"
     }
    },
    "6": {
@@ -8498,6 +9442,54 @@
      "9206": "Alternative"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -8628,6 +9620,14 @@
      "246948": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
    "45": {
     "order": [
      12662,
@@ -8636,6 +9636,14 @@
     "tiers": {
      "12662": "Preset",
      "20520": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
     }
    },
    "5": {
@@ -8704,6 +9712,30 @@
      "6890": "Alternative",
      "787": "Alternative",
      "8364": "Alternative"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "52": {
+    "order": [
+     3824
+    ],
+    "tiers": {
+     "3824": "Preset"
     }
    },
    "6": {
@@ -8896,6 +9928,54 @@
      "9206": "Preset"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "3": {
     "order": [
      9206,
@@ -8914,6 +9994,20 @@
      "8949": "Alternative",
      "9187": "Alternative",
      "9206": "Preset"
+    }
+   },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Situational",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
     }
    },
    "36": {
@@ -8984,6 +10078,22 @@
      "246948": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
+    }
+   },
    "5": {
     "order": [
      250072,
@@ -9038,12 +10148,30 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13510
+     21151
     ],
     "tiers": {
-     "13510": "Alternative"
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13510,
+     13512
+    ],
+    "tiers": {
+     "13510": "Alternative",
+     "13512": "Situational"
     }
    },
    "7": {
@@ -9230,6 +10358,54 @@
      "9206": "Preset"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "3": {
     "order": [
      9206,
@@ -9248,6 +10424,20 @@
      "8949": "Alternative",
      "9187": "Alternative",
      "9206": "Preset"
+    }
+   },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Situational",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
     }
    },
    "36": {
@@ -9318,6 +10508,22 @@
      "246948": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
+    }
+   },
    "5": {
     "order": [
      250072,
@@ -9372,12 +10578,30 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13510
+     21151
     ],
     "tiers": {
-     "13510": "Alternative"
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13510,
+     13512
+    ],
+    "tiers": {
+     "13510": "Alternative",
+     "13512": "Situational"
     }
    },
    "7": {
@@ -9564,6 +10788,54 @@
      "9206": "Preset"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "3": {
     "order": [
      9206,
@@ -9582,6 +10854,20 @@
      "8949": "Alternative",
      "9187": "Alternative",
      "9206": "Preset"
+    }
+   },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Situational",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
     }
    },
    "36": {
@@ -9652,6 +10938,22 @@
      "246948": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
+    }
+   },
    "5": {
     "order": [
      250072,
@@ -9706,12 +11008,30 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13510
+     21151
     ],
     "tiers": {
-     "13510": "Alternative"
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13510,
+     13512
+    ],
+    "tiers": {
+     "13510": "Alternative",
+     "13512": "Situational"
     }
    },
    "7": {
@@ -9806,6 +11126,54 @@
     ],
     "tiers": {
      "8423": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -9980,10 +11348,22 @@
    },
    "47": {
     "order": [
-     277502
+     277502,
+     277500,
+     277501
     ],
     "tiers": {
+     "277500": "Situational",
+     "277501": "Situational",
      "277502": "Preset"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -10082,6 +11462,54 @@
     ],
     "tiers": {
      "8423": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -10264,10 +11692,22 @@
    },
    "47": {
     "order": [
-     277500
+     277500,
+     277502,
+     277501
     ],
     "tiers": {
-     "277500": "Preset"
+     "277500": "Preset",
+     "277501": "Situational",
+     "277502": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -10366,6 +11806,54 @@
     ],
     "tiers": {
      "8423": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Preset",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -10548,10 +12036,22 @@
    },
    "47": {
     "order": [
-     277501
+     277501,
+     277502,
+     277500
     ],
     "tiers": {
-     "277501": "Preset"
+     "277500": "Situational",
+     "277501": "Preset",
+     "277502": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -10652,6 +12152,54 @@
     "tiers": {
      "8423": "Situational",
      "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "24": {
@@ -10846,6 +12394,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13511,
@@ -10942,6 +12498,54 @@
     "tiers": {
      "8423": "Situational",
      "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "24": {
@@ -11136,6 +12740,14 @@
      "20520": "Situational"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13511,
@@ -11232,6 +12844,54 @@
     "tiers": {
      "8423": "Preset",
      "8424": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -11402,6 +13062,14 @@
      "6887": "Alternative"
     }
    },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
    "45": {
     "order": [
      12662,
@@ -11410,6 +13078,22 @@
     "tiers": {
      "12662": "Preset",
      "20520": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Situational"
     }
    },
    "6": {
@@ -11510,6 +13194,54 @@
      "8423": "Situational"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -11674,10 +13406,20 @@
    },
    "47": {
     "order": [
-     13603
+     13603,
+     13701
     ],
     "tiers": {
-     "13603": "Preset"
+     "13603": "Preset",
+     "13701": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -11778,6 +13520,54 @@
      "8423": "Situational"
     }
    },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "25": {
     "order": [
      250341,
@@ -11950,10 +13740,20 @@
    },
    "47": {
     "order": [
-     13603
+     13603,
+     13701
     ],
     "tiers": {
-     "13603": "Preset"
+     "13603": "Preset",
+     "13701": "Situational"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -12009,7 +13809,7 @@
      "250934": "Situational",
      "250935": "Situational",
      "250936": "Situational",
-     "250937": "Situational"
+     "250937": "Preset"
     }
    },
    "12": {
@@ -12052,6 +13852,54 @@
     ],
     "tiers": {
      "8423": "Situational"
+    }
+   },
+   "20": {
+    "order": [
+     250335,
+     250329,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Preset",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
     }
    },
    "25": {
@@ -12226,10 +14074,20 @@
    },
    "47": {
     "order": [
-     13701
+     13701,
+     13603
     ],
     "tiers": {
+     "13603": "Situational",
      "13701": "Preset"
+    }
+   },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
     }
    },
    "6": {
@@ -12426,6 +14284,54 @@
      "9206": "Alternative"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "3": {
     "order": [
      250328,
@@ -12442,6 +14348,20 @@
      "9187": "Alternative"
     }
    },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Situational",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
+    }
+   },
    "4": {
     "order": [
      12460,
@@ -12452,6 +14372,22 @@
      "12460": "Preset",
      "12820": "Alternative",
      "246948": "Alternative"
+    }
+   },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
     }
    },
    "5": {
@@ -12508,12 +14444,30 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13510
+     21151
     ],
     "tiers": {
-     "13510": "Alternative"
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13510,
+     13512
+    ],
+    "tiers": {
+     "13510": "Alternative",
+     "13512": "Situational"
     }
    },
    "7": {
@@ -12706,6 +14660,54 @@
      "9206": "Alternative"
     }
    },
+   "20": {
+    "order": [
+     250329,
+     250335,
+     250334,
+     3825,
+     2458
+    ],
+    "tiers": {
+     "2458": "Situational",
+     "250329": "Situational",
+     "250334": "Situational",
+     "250335": "Situational",
+     "3825": "Situational"
+    }
+   },
+   "21": {
+    "order": [
+     13445,
+     8951,
+     11564,
+     3389,
+     5997
+    ],
+    "tiers": {
+     "11564": "Situational",
+     "13445": "Situational",
+     "3389": "Situational",
+     "5997": "Situational",
+     "8951": "Situational"
+    }
+   },
+   "22": {
+    "order": [
+     20004,
+     3826,
+     250336,
+     3388,
+     3382
+    ],
+    "tiers": {
+     "20004": "Situational",
+     "250336": "Situational",
+     "3382": "Situational",
+     "3388": "Situational",
+     "3826": "Situational"
+    }
+   },
    "3": {
     "order": [
      250328,
@@ -12722,6 +14724,20 @@
      "9187": "Alternative"
     }
    },
+   "35": {
+    "order": [
+     13454,
+     9155,
+     250342,
+     247754
+    ],
+    "tiers": {
+     "13454": "Situational",
+     "247754": "Alternative",
+     "250342": "Alternative",
+     "9155": "Alternative"
+    }
+   },
    "4": {
     "order": [
      12460,
@@ -12732,6 +14748,22 @@
      "12460": "Preset",
      "12820": "Alternative",
      "246948": "Alternative"
+    }
+   },
+   "41": {
+    "order": [
+     6373
+    ],
+    "tiers": {
+     "6373": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
     }
    },
    "5": {
@@ -12788,12 +14820,30 @@
      "8364": "Alternative"
     }
    },
-   "6": {
+   "50": {
     "order": [
-     13510
+     21151
     ],
     "tiers": {
-     "13510": "Alternative"
+     "21151": "Situational"
+    }
+   },
+   "51": {
+    "order": [
+     12217
+    ],
+    "tiers": {
+     "12217": "Preset"
+    }
+   },
+   "6": {
+    "order": [
+     13510,
+     13512
+    ],
+    "tiers": {
+     "13510": "Alternative",
+     "13512": "Situational"
     }
    },
    "7": {
@@ -13062,6 +15112,18 @@
      "9187": "Alternative"
     }
    },
+   "4": {
+    "order": [
+     12460,
+     246948,
+     12820
+    ],
+    "tiers": {
+     "12460": "Preset",
+     "12820": "Situational",
+     "246948": "Situational"
+    }
+   },
    "46": {
     "order": [
      13455,
@@ -13070,6 +15132,14 @@
     "tiers": {
      "13455": "Situational",
      "4623": "Situational"
+    }
+   },
+   "49": {
+    "order": [
+     247755
+    ],
+    "tiers": {
+     "247755": "Situational"
     }
    },
    "5": {
@@ -13138,6 +15208,14 @@
      "8364": "Alternative"
     }
    },
+   "50": {
+    "order": [
+     21151
+    ],
+    "tiers": {
+     "21151": "Situational"
+    }
+   },
    "6": {
     "order": [
      13510,
@@ -13154,5 +15232,5 @@
    }
   }
  },
- "revision": "4fb0bc11b36c4d2e5d508ab3aafb2455f18331ac"
+ "revision": "9d41fb062cec6ed1998a20ab24d83f02e7c7772e"
 }
