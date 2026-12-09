@@ -43,6 +43,6 @@ For charged consumables such as weapon oils, the icon shows total remaining uses
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.2.2-beta.1** is the panel-layout review candidate; **v0.2.1** remains the public release. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.2.2** is the stable panel and grid layout release. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会. The two-row design was adapted from 王政骁’s clickable consumables tracker.
