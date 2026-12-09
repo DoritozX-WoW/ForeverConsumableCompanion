@@ -3,11 +3,19 @@ local fields = {
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
-    {"showMinimap"},
+    {"showMinimap"}, {"showPanel"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
 local extra = {
+    option_showPanel={"显示消耗品面板","Show consumable panel"},
+    option_layoutMode={"网格排列方式","Grid layout"},
+    layoutMode1={"固定列数","Fixed columns"},
+    layoutMode2={"固定行数","Fixed rows"},
+    option_maxColumns={"每组列数（固定列数模式）","Columns per group (fixed columns)"},
+    option_maxRows={"每组行数（固定行数模式）","Rows per group (fixed rows)"},
+    option_separateWeapons={"武器涂层在下方独立排列","Place weapon coatings in a separate grid below"},
+    minimapPanel={"Shift + 左键：显示或隐藏面板","Shift-left-click to show or hide the panel"},
     option_showMinimap={"显示小地图药剂图标","Show minimap potion button"},
     iconsLocked={"FCC：图标组已锁定","FCC: Icon group locked"},
     iconsUnlocked={"FCC：图标组已解锁","FCC: Icon group unlocked"},
@@ -43,6 +51,13 @@ function ns.setLocked(locked)
     ns.refreshMinimapTooltip()
 end
 
+function ns.setPanelShown(shown)
+    ns.config.showPanel=shown
+    ns.engine.dirty.effects,ns.engine.dirty.enchant=true,true
+    ns.queue()
+    ns.refreshSettings()
+end
+
 function ns.createSettings()
     local panel = CreateFrame("Frame")
     panel:Hide()
@@ -62,10 +77,12 @@ function ns.createSettings()
     end
     local function change(key,value)
         if key=="locked" then ns.setLocked(value); return end
+        if key=="showPanel" then ns.setPanelShown(value); return end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
         if key=="showMinimap" then ns.refreshMinimap()
-        elseif key=="showCategories" or key=="iconSpacing" then ns.render()
+        elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
+            or key=="maxRows" or key=="separateWeapons" then ns.render()
         else ns.configure() end
         if key=="language" then ns.refreshMinimapTooltip() end
         refresh()
@@ -156,5 +173,10 @@ function ns.createSettings()
         if pending then ns.openSettings() end
     end
     SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
-    SlashCmdList.FOREVERCONSUMABLECOMPANION=ns.openSettings
+    SlashCmdList.FOREVERCONSUMABLECOMPANION=function(message)
+        local cmd=(message or ""):match("^%s*(.-)%s*$"):lower()
+        if cmd=="toggle" then ns.setPanelShown(not ns.config.showPanel)
+        elseif cmd=="hide" or cmd=="show" then ns.setPanelShown(cmd=="show")
+        else ns.openSettings() end
+    end
 end

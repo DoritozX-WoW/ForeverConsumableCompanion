@@ -29,7 +29,7 @@ end
 function switches(d,s,c,m)
     local cfg=ns.config
     if states then
-        -- 根组的 Custom Options 将三个值写入设置叶节点并重新加载该节点。
+        -- The root options editor writes to the control leaf and reloads it.
         local env=ns.controlEnv
         local leaf=defs[env.id]
         local root=defs[ns.root]

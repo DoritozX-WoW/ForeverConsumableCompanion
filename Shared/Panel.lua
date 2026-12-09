@@ -1,0 +1,78 @@
+-- Presentation only. The host supplies the mounted rows and applies the resulting positions.
+local _,ns=...
+local size=40
+local function limit(value,default,lo,hi)
+    if type(value)~="number" or value~=value then return default end
+    return math.max(lo,math.min(hi,math.floor(value)))
+end
+
+function ns.newPanelLayout(rows)
+    local grid={order={},shown=true,width=0,height=0}
+    for i,row in ipairs(rows) do grid.order[i]=row end
+    table.sort(grid.order,function(a,b)
+        local x,y=a.cfg.order or 100+a.cfg.index,b.cfg.order or 100+b.cfg.index
+        if x==y then return a.cfg.index<b.cfg.index end
+        return x<y
+    end)
+    local sections={{},{}}
+    function grid:update(config,caption,mounted,blocked)
+        local show=config.showPanel~=false
+        local columns=limit(config.maxColumns,8,1,30)
+        local rowsMax=limit(config.maxRows,2,1,30)
+        local gap=limit(config.iconSpacing,6,0,24)
+        local fixedRows=config.layoutMode==2
+        local heightPerRow=size+caption
+        local lines,width=0,0
+        wipe(sections[1]); wipe(sections[2])
+        for _,r in ipairs(self.order) do
+            local coat=r.cfg.slot and ns.engine.coatings[r.cfg.slot]
+            r.nextVisible=show and r.show and (not mounted or mounted[r.cfg.index]~=nil)
+                and (r.cfg.mode~="buff" or (coat and (coat.active or coat.unknown))) or false
+            if r.nextVisible then
+                local section=sections[config.separateWeapons~=false and r.cfg.slot and 2 or 1]
+                section[#section+1]=r
+            end
+        end
+        for _,section in ipairs(sections) do
+            local n=#section
+            local count=fixedRows and math.min(rowsMax,n) or math.ceil(n/columns)
+            local index=1
+            for line=1,count do
+                local length
+                if fixedRows then
+                    length=math.floor(n/count)+(line<=n%count and 1 or 0)
+                else
+                    length=math.min(columns,n-index+1)
+                end
+                width=math.max(width,length*size+(length-1)*gap)
+                for col=1,length do
+                    local r=section[index]
+                    r.nextX=(col-(length+1)/2)*(size+gap)
+                    r.nextY=-lines*(heightPerRow+gap)
+                    index=index+1
+                end
+                lines=lines+1
+            end
+        end
+        local height=lines*heightPerRow+math.max(0,lines-1)*gap
+        local offset=(height-size)/2
+        local changed=self.shown~=show or self.width~=width or self.height~=height or self.caption~=caption
+        for _,r in ipairs(self.order) do
+            if r.nextVisible then r.nextY=r.nextY+offset end
+            if (not not r.panelVisible)~=r.nextVisible or
+                (r.nextVisible and (r.panelX~=r.nextX or r.panelY~=r.nextY)) then changed=true end
+        end
+        if changed and blocked then
+            if not self.pending then print(ns.locale().panelDeferred) end
+            self.pending=true
+            return
+        end
+        self.pending=false
+        self.width,self.height,self.caption,self.shown=width,height,caption,show
+        for _,r in ipairs(self.order) do
+            r.panelVisible=r.nextVisible
+            if r.nextVisible then r.panelX,r.panelY=r.nextX,r.nextY end
+        end
+    end
+    return grid
+end

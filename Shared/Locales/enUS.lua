@@ -222,4 +222,5 @@ ns.enUS = {
     ["dragonChili"] = "Dragonbreath Chili",
     ["shadowOil"] = "Shadow Oil",
     ["rangedAP"] = "Ranged attack power",
+    panelDeferred="FCC: Panel changes will apply after combat.",
 }

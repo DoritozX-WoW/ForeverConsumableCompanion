@@ -15,7 +15,7 @@ local function assertLabels()
     local L=ns.locale()
     assert(stringsByText(body,L.productIntro))
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "showPanel","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","locked","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -27,7 +27,7 @@ local function assertLabels()
     controlByText(L.statsButton)
 end
 
--- 通过实际复选框切换分类并提交到共享引擎。
+-- Toggle categories through the actual checkboxes and notify the shared engine.
 for _,key in ipairs({"showDefensive","showSpecial","showCombat"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
@@ -99,6 +99,9 @@ local function checkLayout(gap, labels, scale)
 end
 
 assert(ns.config.showCategories==false and ns.config.iconSpacing==6)
+assert(ns.config.maxColumns==8 and ns.config.maxRows==2 and ns.config.layoutMode==1 and ns.config.separateWeapons)
+ns.config.maxColumns=30
+ns.render()
 checkLayout(6,false,1.25)
 local toggle=stringsByText(body,ns.locale().option_showCategories).point[2]
 toggle:SetChecked(true)
@@ -122,9 +125,24 @@ local oldPoint=frame.point
 slider:SetValue(0)
 client.drain()
 assert(frame.point==oldPoint and tracked.button.attributes.item1==left and tracked.button.attributes.item2==right)
+SlashCmdList.FOREVERCONSUMABLECOMPANION("hide")
+client.drain()
+assert(ns.panelShown and frame:IsShown() and not ns.config.showPanel)
 world.combat,frame.protected=false,false
 client.fire("PLAYER_REGEN_ENABLED")
 client.drain()
+assert(not ns.panelShown and not frame.parent:IsShown() and not tracked.button:IsShown() and tracked.button.panelHidden and not tracked.button.mouseEnabled)
+world.bag={}
+world.charges={}
+client.fire("BAG_UPDATE_DELAYED")
+client.drain()
+assert(not tracked.first and not tracked.visible and not client.alarm())
+for _,list in ipairs(ns.data.lists) do for _,id in ipairs(list) do world.bag[id]=3 end end
+world.charges=nil
+client.fire("BAG_UPDATE_DELAYED")
+SlashCmdList.FOREVERCONSUMABLECOMPANION("show")
+client.drain()
+assert(ns.panelShown and frame.parent:IsShown() and not tracked.button.panelHidden and tracked.button.mouseEnabled)
 checkLayout(0,true,2)
 toggle:SetChecked(false)
 toggle.scripts.OnClick(toggle)

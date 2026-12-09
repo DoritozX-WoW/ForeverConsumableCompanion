@@ -1,3 +1,23 @@
+# v0.2.2
+
+## English
+
+- Show or hide the addon panel in settings, with Shift + left-click on the minimap button, or with `/fcc toggle`, `/fcc show` and `/fcc hide`. For the standalone WA, open the FCC root group's Custom Options and toggle the panel. Inventory and buff tracking continue while hidden.
+- Set a row or column limit from 1 to 30, adjust icon spacing, and display weapon coatings on their own or in the same grid as other consumables. Each row stays centered. Protected layout changes take effect after combat.
+- To adjust how many consumable types appear, toggle Defensive & Survival, Special Buff, or Combat Consumables. Core recommendations stay available.
+
+## 简体中文
+
+- 在插件设置中切换面板显隐，也可以按住 Shift 左键点击小地图图标，或输入 `/fcc toggle`、`/fcc show`、`/fcc hide`。WA 用户可在 FCC 根组的「自定义选项」中勾选或取消显示面板。隐藏期间仍会更新库存与增益。
+- 可将行数或列数上限设为 1～30，调整图标间距，并选择让武器涂层单独排列或与药剂合并排列。每行图标自动居中，受战斗保护的布局调整在脱战后生效。
+- 想调整显示的消耗品种类，可分别勾选「防御与生存消耗品」「特殊增益消耗品」「战斗消耗品」。核心推荐始终保留。
+
+# v0.2.2-beta.1 (review candidate)
+
+- Show or hide the addon panel in settings, by Shift-left-clicking the minimap button, or with `/fcc toggle|show|hide`. The independent WA offers a persistent panel switch in root Custom Options.
+- Both hosts center each row using the same grid calculation. Choose column or row limits from 1 to 30, spacing, and a separate or combined weapon section. Protected layout changes wait for combat to end.
+- 新增面板显隐、固定行数／列数和武器独立排列；隐藏后仍更新库存与增益。候选版等待国服实机验收。
+
 # v0.2.1
 
 ## English

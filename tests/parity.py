@@ -31,6 +31,10 @@ def client(is_wa, saved=None):
             local factories={}
             local triggers={}
             states={}
+            function replaceTriggerEnv(old,new)
+                for _,t in ipairs(triggers) do if t.env==old then t.env=new; return end end
+                error("Missing trigger environment")
+            end
             WeakAuras={
                 GetData=function(id)return defs[id] end, IsAuraLoaded=function(id)return defs[id] and defs[id].regionType=="icon" end,
                 LoadFunction=function(s)

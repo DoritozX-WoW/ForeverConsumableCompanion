@@ -15,17 +15,28 @@ local function mount(env, index, root, factory)
         function ns.diagnostic(message)
             if ns.config.taintDiagnostics then print(ns.locale().diag:format(message)) end
         end
+        local grid
         ns.adapter={
             settings=function() return ns.config end,
             locale=ns.locale,
             diagnostic=ns.diagnostic,
             present=function()
+                local blocked=false
+                if InCombatLockdown() then
+                    for i,region in pairs(ns.regions) do
+                        local button=ns.engine.rows[i].button
+                        if region:IsProtected() or (button and button:IsProtected()) then blocked=true; break end
+                    end
+                end
+                grid:update(ns.config,0,ns.regions,blocked)
+                ns.panelShown=grid.shown
                 for i,region in pairs(ns.regions) do ns.bind(ns.engine.rows[i],region) end
                 ns.refreshTooltip()
                 WeakAuras.ScanEvents("FCC_SHARED_UPDATED",ns)
             end,
         }
         install(ns)
+        grid=ns.newPanelLayout(ns.engine.rows)
         local diagnostics={ADDON_ACTION_BLOCKED=true,ADDON_ACTION_FORBIDDEN=true,REPLACE_ENCHANT=true}
         local queued
         local observed={}
@@ -37,7 +48,7 @@ local function mount(env, index, root, factory)
                 if frame.instance~=ns or not next(ns.regions) then return end
                 local data=WeakAuras.GetData(ns.root)
                 if not data then ns.stop(); return end
-                -- 根组保留历史设置；面板写入设置叶节点的 aura_env.config。
+                -- Keep legacy root settings; the options editor writes to the control leaf.
                 local config=data.config or {}
                 for key,value in pairs(config) do ns.config[key]=value end
                 if ns.controlEnv then
@@ -63,6 +74,9 @@ local function mount(env, index, root, factory)
                         ns.config.showCombat=true
                         ns.config.combatSubset=legacy.subset
                     end
+                end
+                if ns.config.showPanel~=false and ns.panelShown==false then
+                    ns.engine.dirty.effects,ns.engine.dirty.enchant=true,true
                 end
                 for key,value in pairs(ns.config) do
                     if observed[key]~=value then ns.engine.dirty.config=true; observed[key]=value end

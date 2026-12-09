@@ -19,7 +19,12 @@ def main(codec):
     validate=text[start:end]+"\nreturn validateUserConfig"
     setter=source(editor,"local function setUser(data, option)","local function setStr")+"\nreturn setUser"
     types=source(lib/"Types.lua","Private.author_option_classes = {","\n}")
+    dynamic = (lib/"RegionTypes"/"DynamicGroup.lua").read_text(encoding="utf8")
+    native = dynamic.split("  CUSTOM = function(data)\n    local growStr",1)[1].split("\n  end\n}",1)[0]
+    native = "return function(data)\n    local growStr"+native+"\nend"
     data=generate()
+    root = next(n for n in data.values() if not n.get("parent"))
+    assert root["version"] > 5 and all((n["version"], n["semver"]) == (root["version"], root["semver"]) for n in data.values())
     shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values())
     signature=hashlib.sha256(json.dumps(shape,ensure_ascii=False).encode()).hexdigest()
     assert signature=="8ea698e85fae2e49ef277d1ca2df1ffc4a2607663320c84d46efc6ecfb37fcd9", "Existing beta.1 display IDs, UIDs or parents changed"
@@ -32,6 +37,22 @@ def main(codec):
         w.loadstring("Private={};"+types+"\n}")()
         w.validate=w.loadstring(validate)()
         w.hostSetter=w.loadstring(setter)()
+        w.loadstring("""
+            WeakAuras.split=function(s)
+                local keys={}
+                for key in s:gmatch("%S+") do keys[#keys+1]=key end
+                return keys
+            end
+            L={}; Private.ActivateAuraEnvironment=function() end
+            Private.GetErrorHandlerId=function() return error end
+            -- WoW passes arguments through xpcall; stock Lua 5.1 needs a closure.
+            local original=xpcall
+            xpcall=function(fn,handler,...)
+                local args={...}
+                return original(function() return fn(unpack(args)) end,handler)
+            end
+        """)()
+        w.nativeGrow=w.loadstring(native)()
         w.burst,w.emergency=burst,emergency
         w.loadstring("""
             local env=ns.controlEnv
@@ -46,8 +67,10 @@ def main(codec):
                 local old=ns.controlEnv
                 local saved=old.saved
                 local region=old.region
+                aura_env=old
                 assert(loadstring(leaf.actions.init.customOnUnload))()
                 aura_env={id=leaf.id,region=region,config=leaf.config,saved=saved}
+                replaceTriggerEnv(old,aura_env)
                 assert(loadstring(leaf.actions.init.customOnLoad))()
                 client.drain()
             end
@@ -72,6 +95,56 @@ def main(codec):
             button("showDefensive",false)
             reloadLeaf()
             assert(not ns.engine.rows[20].show)
+            button("showPanel",false)
+            reloadLeaf()
+            assert(not ns.panelShown and not leaf.config.showPanel)
+            for i,r in ipairs(ns.engine.rows) do
+                assert(not states[i][""] or not states[i][""].show, "Hidden WA row "..i)
+                if r.button then assert(not r.button:IsShown()) end
+            end
+            button("layoutMode",2)
+            button("maxRows",3)
+            button("separateWeapons",false)
+            button("iconSpacing",11)
+            button("showPanel",true)
+            assert(ns.panelShown)
+            local points,count={},0
+            for _,d in pairs(defs) do
+                if d.regionType=="dynamicgroup" then
+                    assert(d.grow=="CUSTOM" and d.yOffset==0 and d.selfPoint=="CENTER")
+                    local grow,events=nativeGrow(d)
+                    assert(events.fccX and events.fccY)
+                    local active,positions={},{}
+                    for i,id in pairs(ns.ids) do
+                        local state=states[i][""]
+                        if defs[id].parent==d.id and state and state.show then
+                            active[#active+1]={region={state=state}}
+                        end
+                    end
+                    grow(positions,active)
+                    for i,child in ipairs(active) do
+                        local state=child.region.state
+                        assert(positions[i][1]==state.fccX and positions[i][2]==state.fccY)
+                        local key=state.fccX..","..state.fccY
+                        assert(not points[key]); points[key]=true; count=count+1
+                    end
+                end
+            end
+            assert(count>3)
+            world.combat=true
+            local i=next(ns.regions)
+            ns.regions[i].protected=true
+            -- Simulate a config delivery from the host while a region is protected.
+            leaf.config.showPanel=false
+            ns.controlEnv.config=leaf.config
+            ns.schedule();client.drain()
+            assert(ns.panelShown)
+            world.combat=false
+            send("PLAYER_REGEN_ENABLED")
+            assert(not ns.panelShown)
+            ns.regions[i].protected=false
+            button("showPanel",true)
+            assert(ns.panelShown)
         """)()
         subset=("burst" if burst else "emergency") if burst!=emergency else None
         assert addon.ns.config.combatSubset==subset

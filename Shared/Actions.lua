@@ -105,7 +105,7 @@ local function tooltip(button)
     local L, options = ns.locale(), ns.config
     local class, tree, role = core.preset()
     local row = button.ownerRow
-    if not row or not row.show then return end
+    if ns.panelShown==false or not row or not row.show then return end
     local cfg = row.cfg
     if hoveredButton ~= button or not GameTooltip:IsOwned(button) then
         hoveredButton, shownLines = button, nil
@@ -266,7 +266,7 @@ end
 function ns.refreshTooltip()
     local b=hoveredButton
     if not b then return end
-    if not b.ownerRow or not b.ownerRow.show or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
+    if ns.panelShown==false or not b.ownerRow or not b.ownerRow.show or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
         leaveTooltip(b)
     else
         tooltip(b)
@@ -302,14 +302,30 @@ function ns.bind(row, region)
     local options = ns.config
     if row.cfg.mode == "buff" then return end
     local b=row.button
-    if not row.show and not b then return end
+    local shown=ns.panelShown~=false and row.show
+    if not shown and not b then return end
     if not region then return end
     local slot=row.cfg.slot
     local manual=slot and options.coatingClickMode==3
     local first=not manual and row.first or nil
     local second=not manual and row.second or nil
     local target=options.coatingClickMode==1 and slot or nil
-    if InCombatLockdown() then
+    local combat=InCombatLockdown()
+    if ns.panelShown==false then
+        if b and not (combat and (region:IsProtected() or b:IsProtected())) then
+            if not b.panelHidden then b:EnableMouse(false); b:Hide(); b.panelHidden=true end
+            -- Retain only current bindings while hidden so a legal combat click can resume.
+            applyAction(b,1,first,target,combat)
+            applyAction(b,2,second,target,combat)
+        end
+        return
+    end
+    if b and b.panelHidden and not (combat and (region:IsProtected() or b:IsProtected())) then
+        b.panelHidden=nil
+        b:EnableMouse(true)
+        b:SetShown(shown==true)
+    end
+    if combat then
         if b and not b:IsProtected() and not region:IsProtected() then
             applyAction(b,1,first,target,true)
             applyAction(b,2,second,target,true)
@@ -343,8 +359,8 @@ function ns.bind(row, region)
     applyAction(b,1,first,target,false)
     applyAction(b,2,second,target,false)
     if b.awaitingBind then b:EnableMouse(true); b.awaitingBind=nil end
-    if row.show ~= b:IsShown() then
-        if row.show then b:Show() else b:Hide() end
+    if shown ~= b:IsShown() then
+        if shown then b:Show() else b:Hide() end
     end
 end
 ns.tooltip, ns.leaveTooltip = tooltip, leaveTooltip

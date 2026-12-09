@@ -11,6 +11,7 @@ local function tooltip(owner)
     GameTooltip:AddLine(L.minimapOpen)
     GameTooltip:AddLine(L.minimapLock)
     if owner == button and button:GetParent() == Minimap then GameTooltip:AddLine(L.minimapDrag) end
+    GameTooltip:AddLine(L.minimapPanel)
     GameTooltip:Show()
 end
 
@@ -25,7 +26,8 @@ end
 
 local function click(owner, mouse)
     if dragged and owner == button then dragged = false; return end
-    if mouse == "LeftButton" then ns.openSettings()
+    if mouse=="LeftButton" and IsShiftKeyDown() then ns.setPanelShown(not ns.config.showPanel)
+    elseif mouse == "LeftButton" then ns.openSettings()
     elseif mouse == "RightButton" then
         ns.setLocked(not ns.config.locked)
         local L = ns.locale()

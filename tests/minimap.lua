@@ -68,6 +68,15 @@ for _,language in ipairs({2,3}) do
     assert(messages[#messages]==L.iconsUnlocked and not option("locked"):GetChecked())
 end
 
+world.shift=true
+click("LeftButton")
+client.drain()
+assert(not saved.showPanel and not ns.panelShown and not option("showPanel"):GetChecked())
+assert(button:IsShown() and world.openCount==2)
+world.shift=false
+SlashCmdList.FOREVERCONSUMABLECOMPANION(" SHOW ")
+client.drain()
+assert(ns.panelShown and option("showPanel"):GetChecked())
 local anchor
 for _,frame in ipairs(UIParent.children) do
     if frame.children[1] and frame.children[1].dragButton=="LeftButton" then anchor=frame; break end
@@ -142,7 +151,14 @@ assert(not button:IsShown() and not GameTooltip:IsOwned(button))
 toggle("showMinimap",true)
 assert(button:IsShown() and button.point==collectedPoint)
 toggle("showMinimap",false)
+SlashCmdList.FOREVERCONSUMABLECOMPANION("hide")
+client.drain()
+assert(not ns.panelShown)
 ns,client,button=boot(saved)
+assert(not saved.showPanel and not ns.panelShown)
+SlashCmdList.FOREVERCONSUMABLECOMPANION("toggle")
+client.drain()
+assert(saved.showPanel and ns.panelShown)
 assert(not button:IsShown() and saved.minimap.minimapPos==135 and saved.locked and saved.extra=="keep")
 SlashCmdList.FOREVERCONSUMABLECOMPANION()
 toggle("showMinimap",true)

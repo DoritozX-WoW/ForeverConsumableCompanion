@@ -6,9 +6,10 @@ securecallfunction = function(fn,...) return fn(...) end
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
-    for name in ("SetSize SetWidth SetAllPoints EnableMouse SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
+    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
         w[name]=function() end
     end
+    function w:EnableMouse(enabled) self.mouseEnabled=enabled end
     function w:SetWidth(width) self.width=width end
     function w:GetWidth() return self.width end
     function w:GetHeight() return self.height end
