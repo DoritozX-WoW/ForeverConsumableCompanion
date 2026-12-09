@@ -1,4 +1,18 @@
-# v0.2.1-beta.2 (review candidate)
+# v0.2.1
+
+## English
+
+- **Choose how many types of consumables appear.** In `/fcc` or the FCC group's Custom Options in ForeverAuras, turn Defensive & Survival, Special Buff, and Combat Consumables on or off. Defensive and Special start enabled. Combat starts disabled. Core recommendations stay available.
+- Empty bags now show eligible consumables for your spec. Hover a recommendation to see alternatives, stock, stat gains, and where to obtain the item.
+- Covers 28 talent and form profiles. The project owner accepted the beta.2 candidate in the Chinese Forever client.
+
+## 简体中文
+
+- **按需增减显示的消耗品种类。** 在 `/fcc` 或 ForeverAuras 的 FCC 根组「自定义选项」中，勾选或取消「防御与生存消耗品」「特殊增益消耗品」「战斗消耗品」。前两类默认开启，战斗类默认关闭，核心推荐始终参与显示。
+- 空背包也能查看适合当前专精的备战清单。悬停可查看同类备选、库存、属性收益和获取途径。
+- 覆盖 28 种专精与形态，beta.2 已在国服无限客户端验收。
+
+# v0.2.1-beta.2
 
 - Empty bags now show one eligible choice per purpose or weapon hand. Core picks, optional survival, special buffs and combat supplies use the same engine and settings in both hosts. Tooltips distinguish preference, stock, specific acquisition routes and unconfirmed sources.
 - Preserves tank mitigation, specialization-specific core quest rewards, active-buff coverage, native item bindings and all 55 display identities. The previous burst/emergency choices carry forward until the player changes the combined setting. See the [migration notes and comparison](docs/shopping-review.md).
