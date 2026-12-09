@@ -23,6 +23,8 @@ def main(codec):
     native = dynamic.split("  CUSTOM = function(data)\n    local growStr",1)[1].split("\n  end\n}",1)[0]
     native = "return function(data)\n    local growStr"+native+"\nend"
     data=generate()
+    root = next(n for n in data.values() if not n.get("parent"))
+    assert root["version"] > 5 and all((n["version"], n["semver"]) == (root["version"], root["semver"]) for n in data.values())
     shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values())
     signature=hashlib.sha256(json.dumps(shape,ensure_ascii=False).encode()).hexdigest()
     assert signature=="8ea698e85fae2e49ef277d1ca2df1ffc4a2607663320c84d46efc6ecfb37fcd9", "Existing beta.1 display IDs, UIDs or parents changed"
@@ -65,8 +67,10 @@ def main(codec):
                 local old=ns.controlEnv
                 local saved=old.saved
                 local region=old.region
+                aura_env=old
                 assert(loadstring(leaf.actions.init.customOnUnload))()
                 aura_env={id=leaf.id,region=region,config=leaf.config,saved=saved}
+                replaceTriggerEnv(old,aura_env)
                 assert(loadstring(leaf.actions.init.customOnLoad))()
                 client.drain()
             end
@@ -95,7 +99,7 @@ def main(codec):
             reloadLeaf()
             assert(not ns.panelShown and not leaf.config.showPanel)
             for i,r in ipairs(ns.engine.rows) do
-                assert(not states[i][""] or not states[i][""].show)
+                assert(not states[i][""] or not states[i][""].show, "Hidden WA row "..i)
                 if r.button then assert(not r.button:IsShown()) end
             end
             button("layoutMode",2)
