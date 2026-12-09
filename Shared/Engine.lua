@@ -28,7 +28,7 @@ local counts, metadata, pending, failed = {}, {}, {}, {}
 local uses, observedMultiUse = {}, {}
 local missingIcons = {}
 local weapons = {}
-local profile,profileID,specRows
+local profile,profileID,specRows,displayRules
 local restricted, domain = {}, nil
 
 local function unavailable()
@@ -169,11 +169,12 @@ local blade = {[0]=true,[1]=true,[6]=true,[7]=true,[8]=true,[15]=true}
 local blunt = {[4]=true,[5]=true,[10]=true,[13]=true}
 local classIDs = {WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOCK=9,DRUID=11}
 local function currentProfile()
-    specRows=nil
+    specRows,displayRules=nil,nil
     profileID=nil
     if not role or not class then return end
     local key = tostring(tree).."/"..role
-    specRows = (options.roleMode or 1)==1 and ns.recommendations.profiles[key] or nil
+    displayRules=ns.recommendations.profiles[key]
+    specRows = (options.roleMode or 1)==1 and displayRules or nil
     profileID=profileIDs[key] or defaults[class.."/"..role] or defaults["*/"..role]
     return plans[profileID]
 end
@@ -464,7 +465,7 @@ local function remainingScore(id,covered)
 end
 
 local function enabled(row,id)
-    local category=ns.displayClass(row.cfg,role,row.rules,id)
+    local category=ns.displayClass(row.cfg,role,row.displayRules,id,profileID)
     if category=="showCombat" and (options.combatSubset=="burst" or options.combatSubset=="emergency")
         and options.combatSubset~=row.cfg.kind then return false end
     return category=="core" or options[category]==true
@@ -583,6 +584,7 @@ local function evaluate(row)
     local cfg=row.cfg
     local entry=profile and profile[cfg.index]
     row.rules=specRows and specRows[cfg.index]
+    row.displayRules=displayRules and displayRules[cfg.index]
     row.list=row.rules and ((level==60 and row.rules.measured) or row.rules.order) or entry and lists[math.floor(entry/128)]
     row.priority=entry and entry%128 or 99
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
@@ -597,7 +599,6 @@ local function evaluate(row)
     if support and support[cfg.index] then
         local chili=stock(12217)
         allowed=allowed and (effects[51]~=nil or (chili and chili>0))
-        allowed=allowed and options.showSpecial
     end
     row.available=allowed
     if cfg.mode~="buff" then
@@ -706,7 +707,7 @@ local function resolve()
             if not row.effect then show=show and (first~=nil or purchase~=nil) end
         end
         first,second,purchase=show and first or nil,show and second or nil,show and purchase or nil
-        row.category=ns.displayClass(row.cfg,role,row.rules,row.effectItem or first or purchase)
+        row.category=ns.displayClass(row.cfg,role,row.displayRules,(row.effect and row.effectItem) or first or purchase,profileID)
         row.show,row.first,row.second,row.recommended=show,first,second,purchase
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
             or row.cfg.kind=="special" or row.cfg.tracksEffect

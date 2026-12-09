@@ -712,7 +712,9 @@ for id,plan in ipairs(data.plans) do
 end
 
 -- 分类取决于推荐行及当前职责。同一水晶在精神行和护甲行可以有不同用途。
-function ns.displayClass(cfg, role, rules, item)
+function ns.displayClass(cfg, role, rules, item, profileID)
+    local chili=data.chiliSupport[profileID]
+    if chili and chili[cfg.index] then return "showSpecial" end
     if cfg.kind=="burst" or cfg.kind=="emergency" then return "showCombat" end
     if cfg.index==50 then return "showDefensive" end
     if cfg.index==20 or cfg.index==21 or cfg.index==22 then
