@@ -52,6 +52,7 @@ end
 
 -- Check the build 71139 secrecy predicate before reading the aura list.
 local function auraLocked()
+    if ns.preview then return false end
     local check=C_Secrets and C_Secrets.ShouldAurasBeSecret
     if not check then return InCombatLockdown() end
     return scalar(check(),"boolean")~=false
@@ -89,6 +90,7 @@ local function talentAPI(fn, ...)
 end
 
 local function talentTree()
+    if ns.preview then return ns.preview.tree end
     if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and
         C_Traits.GetConfigInfo and C_Traits.GetGroupDisplayInfoByTreeID and
         C_Traits.GetGroupCurrencyInfo) then return end
@@ -119,10 +121,15 @@ local function talentTree()
     return best
 end
 
+local function playerPower()
+    if ns.preview then return ns.preview.power end
+    return UnitPowerType and scalar(UnitPowerType("player"),"number")
+end
+
 local shadowPresent, shadowInstance
 local function currentRole()
     local value = treeRoles[tree] or defaultRole[class]
-    if class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
+    if not ns.preview and class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
         if auraLocked() or (C_Secrets and C_Secrets.ShouldSpellAuraBeSecret
             and scalar(C_Secrets.ShouldSpellAuraBeSecret(15473),"boolean")~=false) then
             restricted.form = true
@@ -138,7 +145,7 @@ local function currentRole()
         end
         if shadowPresent then value="caster" end
     end
-    if tree == 11347 and UnitPowerType and scalar(UnitPowerType("player"), "number") == 1 then
+    if tree == 11347 and playerPower() == 1 then
         value = "tank"
     end
     return overrideRole[options.roleMode] or value
@@ -253,7 +260,7 @@ local function readTimer(aura,instance,effect)
     end
     if not duration or not expires or not readable(aura.timeMod) then
         effect.timeUnknown=true
-    elseif duration>0 and instance and C_UnitAuras.GetAuraDuration then
+    elseif duration>0 and instance and not ns.preview and C_UnitAuras.GetAuraDuration then
         local timer=C_UnitAuras.GetAuraDuration("player",instance)
         if readable(timer) and timer and timer.GetEndTime and timer.GetTotalDuration then
             source="RealTime"
@@ -286,12 +293,12 @@ end
 
 local function refreshEffects()
     if auraLocked() then invalidateEffects();return end
-    local get=C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+    local get=ns.preview and ns.preview.auraAt or C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
     if not get then invalidateEffects();return end
     local nextInstances,nextEffects,nextCoverage,nextGroups,nextFood={},{},{},{},nil
     local nextClass,source,runner={},{},{}
     local partial=false
-    local check=C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
+    local check=not ns.preview and C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
     for index=1,255 do
         local aura
         if check and scalar(check("player",index,"HELPFUL"),"boolean")~=false then
@@ -349,9 +356,14 @@ local function itemAPI(fn, ...)
     return fn(...)
 end
 
+local function itemCount(id,includeUses)
+    if ns.preview then return ns.preview:itemCount(id,includeUses) end
+    return scalar(itemAPI(C_Item.GetItemCount,id,false,includeUses,false,false),"number")
+end
+
 local function stock(id)
     if counts[id] == nil then
-        counts[id] = scalar(itemAPI(C_Item.GetItemCount, id, false, false, false), "number") or false
+        counts[id] = itemCount(id,false) or false
     end
     return counts[id]
 end
@@ -361,9 +373,9 @@ end
 local function readUses(id)
     local count = counts[id]
     if count and count > 0 and uses[id] == nil then
-        local total = scalar(itemAPI(C_Item.GetItemCount, id, false, true, false, false), "number")
+        local total = itemCount(id,true)
         uses[id] = total and total >= count and total == math.floor(total) and total or false
-        if uses[id] and total > count then observedMultiUse[id] = true end
+        if not ns.preview and uses[id] and total > count then observedMultiUse[id] = true end
     end
     return uses[id]
 end
@@ -411,7 +423,7 @@ local function usable(id,slot)
     for _,v in ipairs(allowed) do if classIDs[class]==v then match=true; break end end
     if not match then return false end
     if class=="DRUID" then
-        local power = UnitPowerType and scalar(UnitPowerType("player"),"number")
+        local power = playerPower()
         if id==7676 then return power==3 end
         if id==13442 or id==5633 or id==5631 then return power==1 end
     end
@@ -550,6 +562,7 @@ end
 local waitingWeapons = {}
 local function weaponType(slot)
     waitingWeapons[slot] = nil
+    if ns.preview then return ns.preview.weapons[slot] end
     local link = scalar(GetInventoryItemLink("player", slot), "string")
     if link then
         local _, _, _, _, _, kind, sub = itemAPI(C_Item.GetItemInfoInstant, link)
@@ -738,6 +751,7 @@ core.routing = routing
 
 function core.collect(name, arg, success)
     local flag = routing[name]
+    if ns.preview and flag~="info" and flag~="regen" and flag~="lock" then return end
     if name == "ITEM_COUNT_CHANGED" then
         local id = scalar(arg,"number")
         if id and counts[id] == nil then return end
@@ -793,7 +807,7 @@ local function usesReceivedItem(list, loaded)
 end
 
 function core.update(adapter)
-    local cfg = adapter.settings()
+    local cfg = ns.preview and ns.preview.options or adapter.settings()
     local d = core.dirty
     core.dirty = {}
     local previousLanguage = L
@@ -813,7 +827,7 @@ function core.update(adapter)
     end
     if d.world then
         domain = "world"
-        class = playerClass("player")
+        class = ns.preview and ns.preview.class or playerClass("player")
         wipe(pending)
         wipe(metadata)
         wipe(missingIcons)
@@ -827,7 +841,7 @@ function core.update(adapter)
         wipe(failed)
         -- Recount only items inspected by the previous priority calculation.
         for id,before in pairs(counts) do
-            local count=scalar(itemAPI(C_Item.GetItemCount,id,false,false,false),"number") or false
+            local count=itemCount(id,false) or false
             counts[id]=count
             if (count==false)~=(before==false) or ((count or 0)>0)~= ((before or 0)>0) then
                 changed=true
@@ -865,9 +879,9 @@ function core.update(adapter)
     if d.world or d.talent or d.form or optionsChanged then profile=currentProfile() end
     if previousProfile~=profile or optionsChanged then wipe(counts) end
     domain = "level"
-    if d.world or d.level then level = d.newLevel or scalar(UnitLevel("player"),"number") or 1 end
+    if d.world or d.level then level = ns.preview and 60 or d.newLevel or scalar(UnitLevel("player"),"number") or 1 end
     domain = "zone"
-    if d.world or d.zone then regional = inRegion() end
+    if d.world or d.zone then regional = not ns.preview and inRegion() end
     domain = "weapon"
     for slot = 16, 17 do
         if d.world or d.weapon or d[slot] then weapons[slot] = weaponType(slot) end
@@ -892,6 +906,7 @@ function core.update(adapter)
         if needs then evaluate(row) end
     end
     resolve()
+    if d.world and not ns.preview then ns.previewDisarmed=nil end
     domain = nil
     timedEnd(start)
 end
@@ -906,6 +921,13 @@ core.readable, core.scalar, core.record = readable, scalar, record
 function core.partial()
     return effectUnknown or partialEffects
 end
+function core.resetInputs()
+    core.dirty={world=true}
+    wipe(restricted)
+    shadowPresent,shadowInstance=nil,nil
+    wipe(core.coatings)
+end
+
 function core.preset()
     return class, tree, role
 end

@@ -175,7 +175,9 @@ function ns.createSettings()
     SLASH_FOREVERCONSUMABLECOMPANION1="/fcc"
     SlashCmdList.FOREVERCONSUMABLECOMPANION=function(message)
         local cmd=(message or ""):match("^%s*(.-)%s*$"):lower()
-        if cmd=="toggle" then ns.setPanelShown(not ns.config.showPanel)
+        if cmd=="test" then ns.openPreview()
+        elseif cmd=="test off" then ns.closePreview()
+        elseif cmd=="toggle" then ns.setPanelShown(not ns.config.showPanel)
         elseif cmd=="hide" or cmd=="show" then ns.setPanelShown(cmd=="show")
         else ns.openSettings() end
     end

@@ -73,6 +73,7 @@ local function initialize()
     ns.createUI()
     ns.createSettings()
     ns.createMinimap()
+    ns.registerPreview(ns.queue)
     if C_EventUtils.IsEventValid("ITEM_DATA_LOAD_RESULT") then listener:RegisterEvent("ITEM_DATA_LOAD_RESULT") end
     for event in pairs(ns.engine.routing) do
         if C_EventUtils.IsEventValid(event) then

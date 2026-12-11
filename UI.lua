@@ -197,6 +197,7 @@ function ns.render()
     end
     if grid.shown and not anchor:IsShown() and not blocked then anchor:Show() end
     ns.refreshTooltip()
+    if ns.preview and (nextTime==ns.preview.buffEnd or nextTime==ns.preview.enchantEnd) then nextTime=nil end
     if nextTime~=deadline then
         if timer then timer:Cancel() end
         timer,deadline=nil,nextTime

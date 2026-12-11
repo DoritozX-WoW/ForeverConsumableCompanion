@@ -122,6 +122,7 @@ local function tooltip(button)
         item(row.recommended)
         if row.missing then line(L.zeroStock,1,.15,.15,true) end
     end
+    if ns.preview then line(ns.previewTitle(),1,.75,.2,true) end
     line(L[cfg.label],1,.82,0)
     line(L["class_"..row.category],.65,.85,1)
     if row.missing then line(L.preferred:format(row.name),.8,.85,1,true) end
@@ -298,6 +299,17 @@ local function applyAction(button,key,id,target,combat)
     attribute(button,"unit"..key,unit)
 end
 
+-- Disarm existing buttons synchronously before any simulated result can be displayed.
+function ns.disarmPreview()
+    ns.previewDisarmed=true
+    for _,row in ipairs(core.rows) do
+        if row.button then
+            applyAction(row.button,1,nil,nil,false)
+            applyAction(row.button,2,nil,nil,false)
+        end
+    end
+end
+
 function ns.bind(row, region)
     local options = ns.config
     if row.cfg.mode == "buff" then return end
@@ -306,7 +318,7 @@ function ns.bind(row, region)
     if not shown and not b then return end
     if not region then return end
     local slot=row.cfg.slot
-    local manual=slot and options.coatingClickMode==3
+    local manual=ns.previewDisarmed or (slot and options.coatingClickMode==3)
     local first=not manual and row.first or nil
     local second=not manual and row.second or nil
     local target=options.coatingClickMode==1 and slot or nil

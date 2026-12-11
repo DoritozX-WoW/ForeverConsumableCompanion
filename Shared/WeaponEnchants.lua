@@ -18,8 +18,8 @@ end
 
 function ns.readCoating(slot, previous)
     local types,slots=Enum.ItemEnchantType,Enum.WeaponSlot
-    if not (types and slots and C_Item.GetWeaponEnchantInfo) then return {unknown=true} end
-    local entries=record(C_Item.GetWeaponEnchantInfo(slot==16 and slots.MainHand or slots.OffHand))
+    if not (types and slots and (ns.preview or C_Item.GetWeaponEnchantInfo)) then return {unknown=true} end
+    local entries=ns.preview and ns.preview:enchantEntries(slot) or record(C_Item.GetWeaponEnchantInfo(slot==16 and slots.MainHand or slots.OffHand))
     if not entries then return {unknown=true} end
     local layers={}
     for _,entry in ipairs(entries) do

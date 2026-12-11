@@ -90,6 +90,7 @@ local function mount(env, index, root, factory)
                 ns.adapter.present()
             end)
         end
+        ns.registerPreview(ns.schedule,true)
         local function detach(i)
             if i==1 then ns.controlEnv=nil end
             local region=ns.regions[i]
@@ -105,6 +106,7 @@ local function mount(env, index, root, factory)
         function ns.stop()
             if frame.instance~=ns then return end
             for i in pairs(ns.regions) do detach(i) end
+            ns.unregisterPreview()
             frame:UnregisterAllEvents()
             frame:SetScript("OnEvent",nil)
             frame.instance=nil

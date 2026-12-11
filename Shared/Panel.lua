@@ -17,7 +17,7 @@ function ns.newPanelLayout(rows)
     local sections={{},{}}
     local covered={[16]={},[17]={}}
     function grid:update(config,caption,mounted,blocked)
-        local show=config.showPanel~=false
+        local show=ns.preview~=nil or config.showPanel~=false
         local columns=limit(config.maxColumns,8,1,30)
         local rowsMax=limit(config.maxRows,2,1,30)
         local gap=limit(config.iconSpacing,6,0,24)
