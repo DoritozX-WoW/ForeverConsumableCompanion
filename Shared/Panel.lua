@@ -15,6 +15,7 @@ function ns.newPanelLayout(rows)
         return x<y
     end)
     local sections={{},{}}
+    local covered={[16]={},[17]={}}
     function grid:update(config,caption,mounted,blocked)
         local show=config.showPanel~=false
         local columns=limit(config.maxColumns,8,1,30)
@@ -24,10 +25,18 @@ function ns.newPanelLayout(rows)
         local heightPerRow=size+caption
         local lines,width=0,0
         wipe(sections[1]); wipe(sections[2])
+        wipe(covered[16]); wipe(covered[17])
         for _,r in ipairs(self.order) do
-            local coat=r.cfg.slot and ns.engine.coatings[r.cfg.slot]
-            r.nextVisible=show and r.show and (not mounted or mounted[r.cfg.index]~=nil)
-                and (r.cfg.mode~="buff" or (coat and (coat.active or coat.unknown))) or false
+            r.nextVisible=show and r.show and (not mounted or mounted[r.cfg.index]~=nil) or false
+            local coat=r.activeCoat
+            if r.nextVisible and coat then covered[r.cfg.slot][coat.kind]=coat.id end
+        end
+        for _,r in ipairs(self.order) do
+            if r.cfg.mode=="buff" then
+                local slot=r.cfg.slot
+                r.nextCoat=r.nextVisible and ns.uncoveredCoating(ns.engine.coatings[slot],covered[slot]) or nil
+                r.nextVisible=r.nextCoat~=nil
+            end
             if r.nextVisible then
                 local section=sections[config.separateWeapons~=false and r.cfg.slot and 2 or 1]
                 section[#section+1]=r
@@ -71,6 +80,7 @@ function ns.newPanelLayout(rows)
         self.width,self.height,self.caption,self.shown=width,height,caption,show
         for _,r in ipairs(self.order) do
             r.panelVisible=r.nextVisible
+            r.panelCoat=r.nextCoat
             if r.nextVisible then r.panelX,r.panelY=r.nextX,r.nextY end
         end
     end

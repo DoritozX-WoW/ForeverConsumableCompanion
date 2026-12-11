@@ -1,8 +1,8 @@
 local _, ns = ...
 local scalar, record = ns.engine.scalar, ns.engine.record
 
-local function coating(entry,slot,previous)
-    local result = {active=true, id=scalar(entry.enchantID,"number"),
+local function coating(entry,slot,kind,previous)
+    local result = {active=true, kind=kind, id=scalar(entry.enchantID,"number"),
         icon=scalar(entry.enchantIconID,"number") or scalar(GetInventoryItemTexture("player",slot),"number")}
     local ms = scalar(entry.timeLeft,"number")
     if ms and ms>0 then
@@ -28,7 +28,7 @@ function ns.readCoating(slot, previous)
         local kind=scalar(entry.enchantType,"number")
         if active==nil or not kind then return {unknown=true} end
         if active and (kind==types.Temporary or kind==types.Imbue) then
-            layers[kind]=coating(entry,slot,previous and previous.layers and previous.layers[kind])
+            layers[kind]=coating(entry,slot,kind,previous and previous.layers and previous.layers[kind])
         end
     end
     -- Keep the preferred enchant layer on status-only icons.
@@ -44,10 +44,21 @@ function ns.rowCoating(cfg)
     return hand.layers[cfg.imbue and types.Imbue or types.Temporary]
 end
 
--- Match the actual temporary enchant; a different oil on the same hand is not this buff.
+-- A generic status row represents the first active layer without a visible item monitor.
+function ns.uncoveredCoating(hand,covered)
+    if not hand or not hand.layers then return hand end
+    local types=Enum.ItemEnchantType
+    local imbue=hand.layers[types.Imbue]
+    if imbue and (not imbue.id or covered[types.Imbue]~=imbue.id) then return imbue end
+    local temp=hand.layers[types.Temporary]
+    if temp and (not temp.id or covered[types.Temporary]~=temp.id) then return temp end
+end
+
+-- Accept only item IDs mapped to this hand's actual enchant layer.
 function ns.matchingCoating(row)
+    if row.cfg.mode=="buff" then return row.panelCoat end
     local coat=ns.rowCoating(row.cfg)
-    if not coat or row.cfg.mode=="buff" or row.cfg.imbue then return coat end
+    if not coat then return end
     if not coat.active then return coat.unknown and coat or nil end
     if not coat.id then return {unknown=true} end
     for _,item in ipairs(row.list or {}) do

@@ -105,7 +105,7 @@ local function tooltip(button)
     local L, options = ns.locale(), ns.config
     local class, tree, role = core.preset()
     local row = button.ownerRow
-    if ns.panelShown==false or not row or not row.show then return end
+    if ns.panelShown==false or not row or not row.show or row.panelVisible==false then return end
     local cfg = row.cfg
     if hoveredButton ~= button or not GameTooltip:IsOwned(button) then
         hoveredButton, shownLines = button, nil
@@ -266,7 +266,7 @@ end
 function ns.refreshTooltip()
     local b=hoveredButton
     if not b then return end
-    if ns.panelShown==false or not b.ownerRow or not b.ownerRow.show or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
+    if ns.panelShown==false or not b.ownerRow or not b.ownerRow.show or b.ownerRow.panelVisible==false or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
         leaveTooltip(b)
     else
         tooltip(b)
