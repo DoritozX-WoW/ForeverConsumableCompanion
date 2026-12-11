@@ -74,7 +74,7 @@ local function refreshControls()
     panel.close:SetText(L.previewEnd)
     for i,key in ipairs(fields) do
         panel.labels[i]:SetText(L[labels[i]])
-        panel.buttons[i]:SetText(L[choiceLabels(key,s)[s[key]]].."  ?")
+        panel.buttons[i]:SetText(L[choiceLabels(key,s)[s[key]]].."  ▾")
     end
 end
 local function apply(owner)
@@ -229,7 +229,7 @@ function ns.registerPreview(queue,isWA)
             local owner=host()
             if owner then owner.openPreview() end
         end)
-        local category=Settings.RegisterCanvasLayoutCategory(page,"FCC ? "..ns.locale().preview)
+        local category=Settings.RegisterCanvasLayoutCategory(page,"FCC · "..ns.locale().preview)
         Settings.RegisterAddOnCategory(category)
         controller.launcher=page
     end
