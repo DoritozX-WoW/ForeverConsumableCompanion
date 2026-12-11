@@ -1,3 +1,8 @@
+# v0.2.3-beta.2 (review candidate)
+
+- Add a session-only, click-disabled developer preview for all 28 profiles. Inspect sample inventory, buffs, equipment and enchants with the production engine. Open it with `/fcc test` or the WA settings entry.
+- 新增仅本次登录有效的开发者测试面板，可切换全部 28 种专精与形态，并模拟背包、增益和主副手附魔。测试期间禁用物品使用。
+
 # v0.2.3-beta.1 (review candidate)
 
 - A matched oil, sharpening stone, weightstone, poison or class imbue shows its own timer once per hand. A generic icon can still track an uncovered layer alongside it. Both hosts use the selected layer for its icon and countdown.

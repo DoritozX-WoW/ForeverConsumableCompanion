@@ -10,6 +10,10 @@
 - **看现在能用什么。** FCC 按等级和背包库存筛选物品。首选用完后，背包里符合条件的备选可以接替；开启缺货提示，还能看到该补哪些消耗品。
 - **看到期时间。** 已有 Buff 的图标会淡化，可读取的限时 Buff 默认在最后 60 秒发光。遇到 PvP 等客户端限制读取的情况，问号表示状态或时间未知。
 
+## 开发者测试模式
+
+脱战后输入 `/fcc test`，选择职业、专精或形态、背包、增益时间、武器配置及各手附魔。FCC 使用真实推荐引擎计算 60 级模拟角色的推荐。面板标题显示模拟身份，测试图标的物品点击绑定全部解除。点击「退出测试」或输入 `/fcc test off` 即可重新读取真实角色。重新加载界面也会退出。单独使用 WA 时，从「设置 → 插件 → FCC · 开发者测试」进入；同时加载新版插件和 WA 时，一个面板可控制两端。
+
 ## 安装与使用
 
 通过 [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) 安装和更新 FCC，也可以从 [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) 下载同一份 ZIP。手动安装时，将 ZIP 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。从 v0.1.0 起，ForeverAuras 玩家可从同一 ZIP 的 `ForeverConsumableCompanion/import.txt` 复制独立 WA 导入串。

@@ -10,6 +10,10 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 - **What you can use now.** FCC filters candidates by level and stock. When you use the last of a preferred item, an eligible alternative in your bags can take its place. Enable out-of-stock hints to see what to replenish.
 - **When to refresh.** Active buffs dim their icons. A readable timed buff glows in its last 60 seconds by default. If the client restricts buff data, including in PvP, a question mark indicates unknown status or time.
 
+## Developer preview
+
+Open `/fcc test` out of combat. Choose a class and specialization, inventory, buff timing, weapon setup and separate enchants for each hand. FCC runs its regular recommendations against a level-60 sample character. Every simulated item button is unbound. The panel title shows the simulated character. Choose **Exit preview** or use `/fcc test off` to refresh your real character. Reloading also ends the session. With the WA alone, open **Settings → AddOns → FCC · Developer Preview**. When both updated hosts are loaded, one panel controls both.
+
 ## In game
 
 Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion). The same ZIP is available from [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases). For a manual install, extract the ZIP under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. Starting with v0.1.0, ForeverAuras users can copy the separate WA import from `ForeverConsumableCompanion/import.txt` inside the same ZIP.

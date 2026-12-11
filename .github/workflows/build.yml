@@ -35,6 +35,7 @@ jobs:
           lua5.1 tests/addon.lua
           lua5.1 tests/minimap.lua
           python tests/parity.py
+          python tests/developer_preview.py
           python tests/shopping.py
           python -m unittest discover -s tests -p test_release.py
       - name: Build and decode the WA import with the reference host

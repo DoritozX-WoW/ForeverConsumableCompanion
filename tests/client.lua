@@ -19,7 +19,7 @@ local function widget(parent)
     function w:GetVertexColor() return 1,1,1 end
     function w:CreateAnimationGroup() return widget(self) end
     function w:CreateAnimation() return widget(self) end
-    for name in ("SetFrameStrata SetFixedFrameStrata SetFixedFrameLevel SetTexCoord SetOrder SetDuration SetFromAlpha SetToAlpha SetStartDelay SetToFinalAlpha LockHighlight UnlockHighlight"):gmatch("%S+") do
+    for name in ("SetBackdrop SetBackdropColor SetFrameStrata SetFixedFrameStrata SetFixedFrameLevel SetTexCoord SetOrder SetDuration SetFromAlpha SetToAlpha SetStartDelay SetToFinalAlpha LockHighlight UnlockHighlight"):gmatch("%S+") do
         w[name]=function() end
     end
     function w:GetCenter() return self.cx,self.cy end
