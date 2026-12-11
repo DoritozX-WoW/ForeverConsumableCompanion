@@ -172,4 +172,4 @@ local function advance()
     drain()
 end
 
-return {fire=fire, drain=drain, alarm=alarm, advance=advance, callbacks=callbacks, lines=function()return lines end}
+return {frames=frames, fire=fire, drain=drain, alarm=alarm, advance=advance, callbacks=callbacks, lines=function()return lines end}
