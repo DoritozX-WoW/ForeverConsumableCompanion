@@ -621,7 +621,7 @@ local function evaluate(row)
         -- Resolve the active buff separately from items available for use.
         if allowed and (entry or row.rules) and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
             row.offer,row.alt,row.purchase=choose(row,nil,row.effect and row.effect.spell,nil,nil)
-            if cfg.slot and not cfg.imbue then
+            if cfg.slot then
                 local coat,item=ns.matchingCoating(row)
                 if item then row.activeCoat,row.coatItem=coat,item end
             end
@@ -712,7 +712,7 @@ local function resolve()
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
             or row.cfg.kind=="special" or row.cfg.tracksEffect
         row.missing=purchase~=nil and not row.effect and not first and not (tracksBuff and (effectUnknown or partialEffects))
-        local item,effect=metadata[first or purchase] or (row.coatItem and itemData(row.coatItem)),row.effect
+        local item,effect=(row.coatItem and itemData(row.coatItem)) or metadata[first or purchase],row.effect
         row.name=effect and (effect.name or L.known:format(effect.spell)) or item and item.name or L[row.cfg.label]
         row.icon=effect and (effect.icon or row.cfg.icon or 134400) or item and item.icon or row.cfg.icon or 134400
         displayStock(row)

@@ -222,6 +222,9 @@ def main():
         host.loadfile("tests/tooltip.lua")(host.ns, host.client, host.ns.engine.rows[index])
     for host in (addon, wa):
         host.loadfile("tests/raid_consumables.lua")(host.ns, host.client)
+    for is_wa in (False, True):
+        host = client(is_wa)
+        host.loadfile("tests/enchant_display.lua")(host.ns, host.client)
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 
