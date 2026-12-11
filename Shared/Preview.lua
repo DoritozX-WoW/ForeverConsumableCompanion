@@ -29,8 +29,9 @@ local function sample(s)
         buffEnd=s.ends,enchantEnd=s.enchantEnd,
         power=class=="DRUID" and (s.spec==2 and 3 or s.spec==3 and 1) or 0,
         options=setmetatable({roleMode=1,showMissing=true},{__index=ns.config})}
+    p.stock=s.bag==1 and 0 or 2
     function p:itemCount(id,uses)
-        if s.bag==1 then return 0 end
+        if self.stock==0 then return 0 end
         return uses and ns.data.multiUse[id] and 8 or 2
     end
     local spells={17626,3593,19705}
@@ -69,12 +70,19 @@ local function refreshControls()
     local panel,s=controller.panel,controller.state
     if not panel or not s then return end
     local L=uiLocale()
+    panel.language=L
     panel.title:SetText(host().previewTitle())
     panel.hint:SetText(L.previewHint)
     panel.close:SetText(L.previewEnd)
     for i,key in ipairs(fields) do
         panel.labels[i]:SetText(L[labels[i]])
         panel.buttons[i]:SetText(L[choiceLabels(key,s)[s[key]]].."  ▾")
+    end
+end
+function ns.refreshPreviewLanguage()
+    if controller and controller.state and controller.panel and controller.panel.language~=uiLocale() then
+        controller.panel.menu:Hide()
+        refreshControls()
     end
 end
 local function apply(owner)

@@ -813,6 +813,7 @@ function core.update(adapter)
     local previousLanguage = L
     L = adapter.locale()
     local languageChanged = previousLanguage ~= L
+    if ns.preview and languageChanged then ns.refreshPreviewLanguage() end
     local optionsChanged = d.config
     options = cfg
     core.taintLog = cfg.taintDiagnostics
