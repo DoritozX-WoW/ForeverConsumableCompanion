@@ -170,6 +170,10 @@ local function tooltip(button)
     if cfg.note then line(L[cfg.note],1,.8,.2,true) end
     if row.effect then
         line(L.currentBuff:format(row.name),.8,.85,1,true)
+        if cfg.index==6 and row.effect.spell>=1293740 and row.effect.spell<=1293743 then
+            local active=274273+(row.effect.spell-1293740)
+            if active~=row.first and active~=row.second and active~=row.recommended then flaskHint(active) end
+        end
         if cfg.index==6 and row.effect.expires then
             line(L.flaskRemaining:format(math.max(0,math.ceil(row.effect.expires-GetTime()))),.8,.85,1,true)
         end

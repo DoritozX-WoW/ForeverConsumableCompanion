@@ -551,7 +551,7 @@ function core.eachAlternative(row,visit)
         if id~=row.first and id~=row.second and id~=row.recommended and enabled(row,id)
             and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) then
             local count=stock(id)
-            if count and (count>0 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
+            if count and (count>0 or row.cfg.index==6 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
                 local item=itemData(id)
                 if item and item.required<=level then visit(id,item.name,count) end
             end
@@ -585,10 +585,11 @@ end
 -- Prefer verified Hyjal map IDs and fall back to zone names when instances lack map data.
 local function inRegion()
     if GetInstanceInfo then
-        local _,_,_,_,_,_,_,mapID=GetInstanceInfo()
+        local _,instanceType,_,_,_,_,_,mapID=GetInstanceInfo()
         mapID=scalar(mapID,"number")
         if mapID==2981 or mapID==3052 then return true end
-        if mapID==534 then return false end
+        instanceType=scalar(instanceType,"string")
+        if mapID==534 or (mapID and mapID>0 and (instanceType=="raid" or instanceType=="party")) then return false end
     end
     local map = C_Map and C_Map.GetBestMapForUnit and scalar(C_Map.GetBestMapForUnit("player"), "number")
     for _ = 1, 8 do
