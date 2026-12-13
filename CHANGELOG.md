@@ -1,3 +1,9 @@
+# v0.2.3-beta.3 (review candidate)
+
+- Review all 28 flask profiles against the December 13 CN market and WoWSims snapshot. Merge ordinary and regional choices into one flask row. Show raid shopping in town, conditional hit estimates and zone-specific benefits.
+- Keep active flask timers when stock is empty or the player changes zones. Retain developer preview, weapon deduplication and WA identities.
+- The current spell record for Minor Elixir of Force (247755) lasts 60 minutes.
+
 # v0.2.3-beta.2 (review candidate)
 
 - Add a session-only, click-disabled developer preview for all 28 profiles. Inspect sample inventory, buffs, equipment and enchants with the production engine. Open it with `/fcc test` or the WA settings entry.

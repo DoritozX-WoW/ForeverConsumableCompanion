@@ -225,6 +225,7 @@ def main():
     for is_wa in (False, True):
         host = client(is_wa)
         host.loadfile("tests/enchant_display.lua")(host.ns, host.client)
+        host.loadfile("tests/natural_flasks.lua")(host.ns, host.client)
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 

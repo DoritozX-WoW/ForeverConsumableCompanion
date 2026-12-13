@@ -109,7 +109,7 @@ def main(atlas=None):
         host.loadfile("tests/shopping_events.lua")(host.ns)
     if atlas:
         names=json.loads(Path(atlas).read_bytes())
-        lines=["# 28 种专精与形态的空背包清单 · v0.2.1-beta.2", "",
+        lines=["# 28 种专精与形态的空背包清单 · v0.2.3-beta.3", "",
                "以下为 60 级、非海加尔、无已有增益、默认设置的模拟 UI 输出。括号内为国服物品 ID。空栏代表该条件下无独立推荐。战斗分类默认关闭。",
                "测试装备为单主手。盗贼、狂暴战和增强萨采用双持，双手使用同一种涂层时按槽位分别计入。装备、已生效的增益和实际库存会改变清单。", "",
                "| 专精与形态 | 核心推荐 | 防御与生存 | 特殊增益 | 战斗 |",
