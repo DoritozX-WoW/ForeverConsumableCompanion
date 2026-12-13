@@ -1,5 +1,5 @@
 {
- "dataDate": "2026-12-08",
+ "dataDate": "2026-12-13",
  "foodAuras": [
   19705,
   19710,
@@ -24,7 +24,7 @@
   1294007,
   1319310
  ],
- "generatedOn": "2026-12-09",
+ "generatedOn": "2026-12-13",
  "items": {
   "1017": {
    "acquisition": "trade",
@@ -299,7 +299,7 @@
    "acquisition": "unconfirmed",
    "auctionVerified": false,
    "aura": 17038,
-   "durationMs": 1200000,
+   "durationMs": 1800000,
    "groupKey": "99/0",
    "phase": "available",
    "ruleStat": [
@@ -399,7 +399,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 17538,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "290/0",
    "phase": "available",
    "pseudoStats": {
@@ -471,7 +471,7 @@
    "auctionVerified": true,
    "aura": 17626,
    "durationMs": 7200000,
-   "phase": "unconfirmed",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "29": 1200
@@ -486,7 +486,7 @@
    "auctionVerified": true,
    "aura": 17627,
    "durationMs": 7200000,
-   "phase": "unconfirmed",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "30": 2000
@@ -501,7 +501,7 @@
    "auctionVerified": true,
    "aura": 17628,
    "durationMs": 7200000,
-   "phase": "unconfirmed",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "5": 150
@@ -516,7 +516,7 @@
    "auctionVerified": true,
    "aura": 17629,
    "durationMs": 7200000,
-   "phase": "unconfirmed",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "32": 25,
@@ -886,7 +886,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 21920,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/16",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -993,40 +993,18 @@
    "auctionVerified": true,
    "aura": 24361,
    "durationMs": 3600000,
-   "groupKey": "161/0",
    "phase": "unconfirmed",
-   "ruleStat": [
-    22,
-    20
-   ],
-   "source": "WoWSims+FCC",
-   "stats": {
-    "39": 20
-   },
-   "type": 11,
-   "useSpells": [
-    24361
-   ]
+   "source": "FCC",
+   "useSpells": []
   },
   "20007": {
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 24363,
    "durationMs": 3600000,
-   "groupKey": "85/0",
    "phase": "unconfirmed",
-   "ruleStat": [
-    25,
-    12
-   ],
-   "source": "WoWSims+FCC",
-   "stats": {
-    "31": 12
-   },
-   "type": 11,
-   "useSpells": [
-    24363
-   ]
+   "source": "FCC",
+   "useSpells": []
   },
   "20074": {
    "acquisition": "trade",
@@ -1297,154 +1275,16 @@
    "auctionVerified": true,
    "charges": "client",
    "phase": "unconfirmed",
-   "source": "WoWSims+FCC",
-   "temporaryEnchant": {
-    "effectId": 2629,
-    "stats": [
-     0,
-     0,
-     0,
-     0,
-     30,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     15,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "type": 6,
-   "useSpells": [
-    25123
-   ]
+   "source": "FCC",
+   "useSpells": []
   },
   "20749": {
    "acquisition": "trade",
    "auctionVerified": true,
    "charges": "client",
    "phase": "unconfirmed",
-   "source": "WoWSims+FCC",
-   "temporaryEnchant": {
-    "effectId": 2628,
-    "pseudoStats": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "stats": [
-     0,
-     0,
-     0,
-     0,
-     36,
-     36,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "type": 6,
-   "useSpells": [
-    25122
-   ]
+   "source": "FCC",
+   "useSpells": []
   },
   "20750": {
    "acquisition": "trade",
@@ -1608,7 +1448,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1310077,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/2",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -1698,7 +1538,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 17038,
-   "durationMs": 1200000,
+   "durationMs": 1800000,
    "groupKey": "99/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -1718,7 +1558,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1245244,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -1739,7 +1579,7 @@
    "auctionVerified": true,
    "aura": 1245249,
    "catalogueLevel": 5,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/1",
    "phase": "unconfirmed",
    "reviewedRow": 49,
@@ -2150,7 +1990,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250918,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/1",
    "phase": "unconfirmed",
    "source": "WoWSims+FCC",
@@ -2167,7 +2007,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250920,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "34/0",
    "phase": "unconfirmed",
    "source": "WoWSims+FCC",
@@ -2184,7 +2024,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250922,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "135/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2204,7 +2044,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250924,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "135/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2224,7 +2064,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250925,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "135/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2244,7 +2084,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250926,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "135/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2264,7 +2104,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250928,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "34/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2284,7 +2124,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250931,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "34/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2304,7 +2144,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250932,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "161/0",
    "phase": "unconfirmed",
    "source": "WoWSims+FCC",
@@ -2321,7 +2161,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250940,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "290/0",
    "phase": "available",
    "pseudoStats": {
@@ -2342,7 +2182,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250941,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "290/0",
    "phase": "available",
    "pseudoStats": {
@@ -2363,7 +2203,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250942,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "85/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2383,7 +2223,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250944,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "85/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2403,7 +2243,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250948,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "85/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2423,7 +2263,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250971,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/126",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2443,7 +2283,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250972,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/8",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2463,7 +2303,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250974,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/4",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2483,7 +2323,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250976,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/4",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2503,7 +2343,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250978,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/4",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2523,7 +2363,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250979,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/4",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2543,7 +2383,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250981,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "290/0",
    "phase": "available",
    "pseudoStats": {
@@ -2564,7 +2404,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250984,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/0",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2584,7 +2424,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250985,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/0",
    "phase": "unconfirmed",
    "source": "WoWSims+FCC",
@@ -2601,7 +2441,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250986,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "290/0",
    "phase": "available",
    "pseudoStats": {
@@ -2622,7 +2462,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250988,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/3",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2642,7 +2482,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 1250989,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/3",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -2929,11 +2769,11 @@
    ]
   },
   "274273": {
-   "acquisition": "unconfirmed",
-   "auctionVerified": false,
+   "acquisition": "trade",
+   "auctionVerified": true,
    "aura": 1293740,
    "durationMs": 7200000,
-   "phase": "blocked",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 30
@@ -2949,17 +2789,31 @@
      },
      "zoneIds": [
       616,
-      3606
+      16587,
+      16590,
+      16597,
+      16805,
+      16848,
+      16871,
+      17179,
+      17181,
+      17182,
+      17183,
+      17184,
+      17185,
+      17186,
+      17187,
+      17188
      ]
     }
    ]
   },
   "274274": {
-   "acquisition": "unconfirmed",
-   "auctionVerified": false,
+   "acquisition": "trade",
+   "auctionVerified": true,
    "aura": 1293741,
    "durationMs": 7200000,
-   "phase": "blocked",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 30
@@ -2975,17 +2829,31 @@
      },
      "zoneIds": [
       616,
-      3606
+      16587,
+      16590,
+      16597,
+      16805,
+      16848,
+      16871,
+      17179,
+      17181,
+      17182,
+      17183,
+      17184,
+      17185,
+      17186,
+      17187,
+      17188
      ]
     }
    ]
   },
   "274275": {
-   "acquisition": "unconfirmed",
-   "auctionVerified": false,
+   "acquisition": "trade",
+   "auctionVerified": true,
    "aura": 1293742,
    "durationMs": 7200000,
-   "phase": "blocked",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 30
@@ -3001,17 +2869,31 @@
      },
      "zoneIds": [
       616,
-      3606
+      16587,
+      16590,
+      16597,
+      16805,
+      16848,
+      16871,
+      17179,
+      17181,
+      17182,
+      17183,
+      17184,
+      17185,
+      17186,
+      17187,
+      17188
      ]
     }
    ]
   },
   "274276": {
-   "acquisition": "unconfirmed",
-   "auctionVerified": false,
+   "acquisition": "trade",
+   "auctionVerified": true,
    "aura": 1293743,
    "durationMs": 7200000,
-   "phase": "blocked",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "stats": {
     "2": 30
@@ -3027,7 +2909,21 @@
      },
      "zoneIds": [
       616,
-      3606
+      16587,
+      16590,
+      16597,
+      16805,
+      16848,
+      16871,
+      17179,
+      17181,
+      17182,
+      17183,
+      17184,
+      17185,
+      17186,
+      17187,
+      17188
      ]
     }
    ]
@@ -3107,12 +3003,12 @@
    "weaponSubclassMask": 1024
   },
   "277501": {
-   "acquisition": "unconfirmed",
-   "auctionVerified": false,
+   "acquisition": "trade",
+   "auctionVerified": true,
    "classAllowlist": [
     8
    ],
-   "phase": "unconfirmed",
+   "phase": "available",
    "source": "WoWSims+FCC",
    "temporaryEnchant": {
     "effectId": 8717,
@@ -3748,7 +3644,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 3166,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "29/3",
    "phase": "unconfirmed",
    "ruleStat": [
@@ -4134,7 +4030,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 7844,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/4",
    "phase": "available",
    "ruleStat": [
@@ -4998,7 +4894,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 11371,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "22/32",
    "phase": "unconfirmed",
    "source": "WoWSims+FCC",
@@ -5014,7 +4910,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 11390,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/126",
    "phase": "available",
    "ruleStat": [
@@ -5094,7 +4990,7 @@
    "acquisition": "trade",
    "auctionVerified": true,
    "aura": 11474,
-   "durationMs": 1800000,
+   "durationMs": 3600000,
    "groupKey": "13/32",
    "phase": "available",
    "ruleStat": [
@@ -5121,7 +5017,7 @@
    ]
   }
  },
- "phaseReviewed": "2026-12-09",
+ "phaseReviewed": "2026-12-13",
  "profiles": {
   "11326/caster": {
    "1": {
@@ -5432,10 +5328,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -5748,10 +5650,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -6096,10 +6004,14 @@
    },
    "6": {
     "order": [
-     13511
+     13511,
+     274276,
+     274274
     ],
     "tiers": {
-     "13511": "Alternative"
+     "13511": "Rule",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "9": {
@@ -6504,12 +6416,16 @@
    },
    "6": {
     "order": [
+     274274,
+     274275,
      13511,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Rule"
+     "13510": "Situational",
+     "13511": "Situational",
+     "274274": "Preset",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -6621,7 +6537,7 @@
      3239
     ],
     "tiers": {
-     "12643": "Preset",
+     "12643": "Alternative",
      "3239": "Alternative",
      "3240": "Alternative",
      "3241": "Alternative",
@@ -6728,8 +6644,8 @@
    },
    "22": {
     "order": [
-     20004,
      3826,
+     20004,
      250336,
      3388,
      3382
@@ -6739,7 +6655,7 @@
      "250336": "Alternative",
      "3382": "Alternative",
      "3388": "Alternative",
-     "3826": "Alternative"
+     "3826": "Preset"
     }
    },
    "23": {
@@ -6821,7 +6737,7 @@
      247755
     ],
     "tiers": {
-     "247755": "Preset"
+     "247755": "Situational"
     }
    },
    "5": {
@@ -6885,11 +6801,13 @@
    "6": {
     "order": [
      13510,
+     274275,
      13513
     ],
     "tiers": {
-     "13510": "Preset",
-     "13513": "Alternative"
+     "13510": "Rule",
+     "13513": "Situational",
+     "274275": "Preset"
     }
    },
    "8": {
@@ -7228,10 +7146,14 @@
    },
    "6": {
     "order": [
-     13511
+     13511,
+     274274,
+     274276
     ],
     "tiers": {
-     "13511": "Preset"
+     "13511": "Preset",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "9": {
@@ -7693,13 +7615,17 @@
    "6": {
     "order": [
      13512,
+     274275,
+     274274,
      13511,
      13510
     ],
     "tiers": {
      "13510": "Situational",
      "13511": "Situational",
-     "13512": "Preset"
+     "13512": "Preset",
+     "274274": "Situational",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -7982,13 +7908,13 @@
    },
    "30": {
     "order": [
-     20745,
+     20747,
      20748,
-     20747
+     20745
     ],
     "tiers": {
-     "20745": "Preset",
-     "20747": "Situational",
+     "20745": "Situational",
+     "20747": "Preset",
      "20748": "Situational"
     }
    },
@@ -8070,12 +7996,16 @@
    },
    "6": {
     "order": [
+     274274,
      13511,
+     274273,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Rule"
+     "13510": "Situational",
+     "13511": "Situational",
+     "274273": "Situational",
+     "274274": "Preset"
     }
    },
    "7": {
@@ -8358,13 +8288,13 @@
    },
    "30": {
     "order": [
-     20745,
+     20747,
      20748,
-     20747
+     20745
     ],
     "tiers": {
-     "20745": "Preset",
-     "20747": "Situational",
+     "20745": "Situational",
+     "20747": "Preset",
      "20748": "Situational"
     }
    },
@@ -8446,12 +8376,16 @@
    },
    "6": {
     "order": [
+     274274,
      13511,
+     274273,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Rule"
+     "13510": "Situational",
+     "13511": "Situational",
+     "274273": "Situational",
+     "274274": "Preset"
     }
    },
    "7": {
@@ -8734,13 +8668,13 @@
    },
    "30": {
     "order": [
-     20745,
+     20747,
      20748,
-     20747
+     20745
     ],
     "tiers": {
-     "20745": "Preset",
-     "20747": "Situational",
+     "20745": "Situational",
+     "20747": "Preset",
      "20748": "Situational"
     }
    },
@@ -8822,12 +8756,16 @@
    },
    "6": {
     "order": [
+     274274,
      13511,
+     274273,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Rule"
+     "13510": "Situational",
+     "13511": "Situational",
+     "274273": "Situational",
+     "274274": "Preset"
     }
    },
    "7": {
@@ -9171,11 +9109,15 @@
    "6": {
     "order": [
      13511,
+     274274,
+     274276,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Alternative"
+     "13510": "Situational",
+     "13511": "Rule",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "9": {
@@ -9492,16 +9434,16 @@
    },
    "32": {
     "order": [
-     20749,
      20750,
+     20749,
      20746,
      20744
     ],
     "tiers": {
      "20744": "Alternative",
      "20746": "Alternative",
-     "20749": "Preset",
-     "20750": "Alternative"
+     "20749": "Alternative",
+     "20750": "Preset"
     }
    },
    "33": {
@@ -9686,14 +9628,20 @@
    },
    "6": {
     "order": [
-     13512,
      13510,
+     13512,
+     274275,
+     274273,
+     274274,
      13513
     ],
     "tiers": {
-     "13510": "Alternative",
+     "13510": "Rule",
      "13512": "Preset",
-     "13513": "Alternative"
+     "13513": "Situational",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -10169,11 +10117,15 @@
    "6": {
     "order": [
      13512,
+     274275,
+     274274,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Preset"
+     "13510": "Situational",
+     "13512": "Preset",
+     "274274": "Situational",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -10594,12 +10546,16 @@
    },
    "6": {
     "order": [
-     13510,
-     13512
+     274274,
+     274275,
+     274273,
+     13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Situational"
+     "13510": "Situational",
+     "274273": "Situational",
+     "274274": "Preset",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -11024,12 +10980,18 @@
    },
    "6": {
     "order": [
-     13510,
-     13512
+     274274,
+     274275,
+     274273,
+     274276,
+     13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Situational"
+     "13510": "Situational",
+     "274273": "Situational",
+     "274274": "Preset",
+     "274275": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -11454,12 +11416,16 @@
    },
    "6": {
     "order": [
-     13510,
-     13512
+     274274,
+     274275,
+     274273,
+     13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Situational"
+     "13510": "Situational",
+     "274273": "Situational",
+     "274274": "Preset",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -11796,10 +11762,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274276,
+     274274
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -12140,10 +12112,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -12484,10 +12462,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -12762,14 +12746,14 @@
    },
    "30": {
     "order": [
-     20748,
      20747,
+     20748,
      20745
     ],
     "tiers": {
      "20745": "Alternative",
-     "20747": "Alternative",
-     "20748": "Preset"
+     "20747": "Preset",
+     "20748": "Alternative"
     }
    },
    "31": {
@@ -12833,11 +12817,15 @@
    "6": {
     "order": [
      13511,
+     274274,
+     274276,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Alternative"
+     "13510": "Situational",
+     "13511": "Rule",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "9": {
@@ -13108,14 +13096,14 @@
    },
    "30": {
     "order": [
-     20748,
      20747,
+     20748,
      20745
     ],
     "tiers": {
      "20745": "Alternative",
-     "20747": "Alternative",
-     "20748": "Preset"
+     "20747": "Preset",
+     "20748": "Alternative"
     }
    },
    "31": {
@@ -13179,11 +13167,15 @@
    "6": {
     "order": [
      13511,
+     274274,
+     274276,
      13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13511": "Alternative"
+     "13510": "Situational",
+     "13511": "Rule",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "9": {
@@ -13526,10 +13518,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274276,
+     274274
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -13852,10 +13850,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274276,
+     274274
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -14186,10 +14190,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -14520,10 +14530,16 @@
    },
    "6": {
     "order": [
-     13512
+     13512,
+     274273,
+     274274,
+     274276
     ],
     "tiers": {
-     "13512": "Preset"
+     "13512": "Preset",
+     "274273": "Situational",
+     "274274": "Situational",
+     "274276": "Situational"
     }
    },
    "7": {
@@ -14890,12 +14906,14 @@
    },
    "6": {
     "order": [
-     13510,
-     13512
+     274274,
+     274275,
+     13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Situational"
+     "13510": "Situational",
+     "274274": "Preset",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -15266,12 +15284,14 @@
    },
    "6": {
     "order": [
-     13510,
-     13512
+     274274,
+     274275,
+     13510
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13512": "Situational"
+     "13510": "Situational",
+     "274274": "Preset",
+     "274275": "Situational"
     }
    },
    "7": {
@@ -15647,11 +15667,13 @@
    "6": {
     "order": [
      13510,
+     274275,
      13513
     ],
     "tiers": {
-     "13510": "Alternative",
-     "13513": "Alternative"
+     "13510": "Rule",
+     "13513": "Situational",
+     "274275": "Preset"
     }
    },
    "8": {
@@ -15660,5 +15682,5 @@
    }
   }
  },
- "revision": "9d41fb062cec6ed1998a20ab24d83f02e7c7772e"
+ "revision": "b493565a7fd2627997bb742643b360eb11ef4d6d"
 }

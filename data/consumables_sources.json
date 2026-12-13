@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/wowsims/forever.git",
   "branch": "master",
-  "revision": "9d41fb062cec6ed1998a20ab24d83f02e7c7772e",
+  "revision": "b493565a7fd2627997bb742643b360eb11ef4d6d",
   "license": "MIT",
   "database": "assets/database/db.json",
   "profiles": {
@@ -34,8 +34,8 @@
     "11347/tank": "ui/specs/druid/feralbear/presets.ts",
     "11340/healer": "ui/specs/druid/restoration/presets.ts"
   },
-  "phase": "CN launch (pre-raid)",
-  "phaseReviewed": "2026-12-09",
+  "phase": "CN Hyjal raid opening",
+  "phaseReviewed": "2026-12-13",
   "swingTimer": {
     "url": "https://swingtimer.com/data/answers/consumables.json",
     "computed": "2026-12-03",

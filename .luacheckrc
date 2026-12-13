@@ -7,5 +7,7 @@ read_globals = {
     "C_Traits","C_UnitAuras","CreateFrame","Enum","GameTooltip","GetInventoryItemID",
     "GetInventoryItemLink","GetInventoryItemTexture","GetLocale","GetRealZoneText",
     "GetSpellInfo","GetTime","GetZoneText","InCombatLockdown","Settings","UIParent",
+    "GetInstanceInfo","UnitCanAttack","UnitIsPlayer","GetCombatRatingBonus","GetHitModifier","GetOffhandHitModifier",
+    "GetRangedHitModifier","GetSpellHitModifier","CR_HIT_MELEE","CR_HIT_RANGED","CR_HIT_SPELL","C_SkillInfo",
     "UnitClass","UnitLevel","UnitPowerType","debugprofilestop","issecretvalue","issecrettable","wipe",
 }

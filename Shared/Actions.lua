@@ -128,7 +128,19 @@ local function tooltip(button)
     if row.missing then line(L.preferred:format(row.name),.8,.85,1,true) end
     local reason = row.reason or (row.missing and L.purchaseReason) or (row.first and L.stockReason)
     if reason then line(reason,.8,.85,1,true) end
+    local function flaskHint(id)
+        if cfg.index~=6 or not id then return end
+        local hint=L["flask"..id]
+        if hint then line(hint,.65,.85,1,true) end
+        if id==274273 and row.inFlaskRegion and row.hitGain then
+            line(L.flaskHitGain:format(row.hitGain),.65,.85,1,true)
+        end
+    end
+    if cfg.index==6 then
+        line(row.inFlaskRegion and L.flaskInside or L.flaskOutside,.85,.75,.45,true)
+    end
     local function evidence(id)
+        flaskHint(id)
         if row.rules and id then
             local measured=row.list==row.rules.measured and row.rules.gains
             local tier=measured and row.rules.best==id and "BiS" or row.rules.tiers[id] or "Alternative"
@@ -158,6 +170,9 @@ local function tooltip(button)
     if cfg.note then line(L[cfg.note],1,.8,.2,true) end
     if row.effect then
         line(L.currentBuff:format(row.name),.8,.85,1,true)
+        if cfg.index==6 and row.effect.expires then
+            line(L.flaskRemaining:format(math.max(0,math.ceil(row.effect.expires-GetTime()))),.8,.85,1,true)
+        end
         if row.effect.timeUnknown then
             line(L.timeUnknown,1,.72,.18,true)
         end
@@ -208,8 +223,10 @@ local function tooltip(button)
         if ns.recommendations.auctionAlso[id] then return hint.." "..L.acquire_trade end
         return hint
     end
+    if cfg.index==6 and row.first then line(L.obtain:format(acquisition(row.first)),.9,.8,.4,true) end
     core.eachAlternative(row,function(id,name,count)
         line(L.otherCandidate:format(name,count),.75,.8,.85,true)
+        flaskHint(id)
         if count==0 then line(acquisition(id),.85,.75,.45,true) end
     end)
     local function show()

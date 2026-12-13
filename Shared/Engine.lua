@@ -200,7 +200,7 @@ local function eligible(cfg)
     end
     if cfg.label=="elemental" and (role=="caster" or role=="healer") and not options.crossWeaponOptions then return false end
     if cfg.mode == "buff" then return true end
-    if cfg.regional and (options.regionalMode==3 or (options.regionalMode~=2 and not regional)) then return false end
+    if cfg.regional then return false end
     if cfg.optional and not options.showArthas then return false end
 
     return true
@@ -483,13 +483,18 @@ local function enabled(row,id)
     return category=="core" or options[category]==true
 end
 
+local function natural(id)
+    return id and id>=274273 and id<=274276
+end
+
 local function choose(row,covered,preferredAura,reorder,occupied)
     local list,slot=row.list,row.cfg.slot
     local first, second, unknown, matching
     local best,backup=-1,-1
     for _,id in ipairs(list) do
         local renew=preferredAura and itemAura[id]==preferredAura and preferredAura
-        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
+        if (not natural(id) or regional or options.regionalMode==2) and enabled(row,id)
+            and not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
             local count = stock(id)
             if count == false then
                 unknown = true
@@ -525,7 +530,7 @@ local function choose(row,covered,preferredAura,reorder,occupied)
     for _,id in ipairs(list) do
         local source=supplemental[id]
         -- Quest requirements apply only to acquisition hints.
-        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not source or level>=source.obtainLevel)
+        if (not natural(id) or stock(id)==0) and enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not source or level>=source.obtainLevel)
             and (not covered or addsRecommendation(id,covered)) and usable(id,slot) then
             local item=itemData(id)
             if not item then return nil,nil,shopping end
@@ -579,6 +584,12 @@ end
 
 -- Prefer verified Hyjal map IDs and fall back to zone names when instances lack map data.
 local function inRegion()
+    if GetInstanceInfo then
+        local _,_,_,_,_,_,_,mapID=GetInstanceInfo()
+        mapID=scalar(mapID,"number")
+        if mapID==2981 or mapID==3052 then return true end
+        if mapID==534 then return false end
+    end
     local map = C_Map and C_Map.GetBestMapForUnit and scalar(C_Map.GetBestMapForUnit("player"), "number")
     for _ = 1, 8 do
         if map == 2482 then return true end
@@ -592,6 +603,80 @@ local function inRegion()
     local zone = GetZoneText and scalar(GetZoneText(),"string")
     return regionalNames[real] or regionalNames[zone] or (nativeName and (nativeName==real or nativeName==zone))
 end
+-- Camelot character-sheet skill lines; a missing weapon or restricted field leaves the guide order intact.
+local skillLines={[0]=44,[1]=172,[2]=45,[3]=46,[4]=54,[5]=160,[6]=229,[7]=43,[8]=55,[10]=136,[13]=162,[15]=173,[16]=176,[18]=226}
+local function handGap(slot,target,rating,modifier)
+    if not (C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and GetInventoryItemID and C_Item.GetItemInfoInstant) then return end
+    local id=scalar(GetInventoryItemID("player",slot),"number")
+    if not id then return end
+    local _,_,_,_,_,kind,sub=C_Item.GetItemInfoInstant(id)
+    local line=scalar(kind,"number")==2 and skillLines[scalar(sub,"number")]
+    local info=line and record(C_SkillInfo.GetSkillLineInfoByID(line))
+    local skill=info and scalar(info.rank,"number")
+    local bonus=info and scalar(info.modifier,"number")
+    if not skill or not bonus or not modifier then return end
+    local flat=scalar(modifier(),"number")
+    if not flat then return end
+    local diff=target*5-skill-bonus
+    return 5+diff*(diff>10 and 0.2 or 0.1)-rating-flat
+end
+
+local function hitGain()
+    if ns.preview or InCombatLockdown() or not (UnitCanAttack and UnitIsPlayer and GetCombatRatingBonus)
+        or scalar(UnitCanAttack("player","target"),"boolean")~=true or scalar(UnitIsPlayer("target"),"boolean")~=false then return end
+    local target=scalar(UnitLevel("target"),"number")
+    if target==-1 and level==60 then target=63 end
+    if not target or target<1 then return end
+    local gap
+    if role=="caster" and CR_HIT_SPELL and GetSpellHitModifier then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_SPELL),"number")
+        local flat=scalar(GetSpellHitModifier(),"number")
+        local diff=target-level
+        if rating and flat then gap=(diff>=3 and 17 or math.max(0,4+diff))-rating-flat end
+    elseif role=="ranged" and CR_HIT_RANGED then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_RANGED),"number")
+        if rating then gap=handGap(18,target,rating,GetRangedHitModifier) end
+    elseif role=="melee" and class=="ROGUE" and CR_HIT_MELEE then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_MELEE),"number")
+        if rating then
+            gap=handGap(16,target,rating,GetHitModifier)
+            if weapons[17] then
+                local off=handGap(17,target,rating,GetOffhandHitModifier)
+                if not gap or not off then return end
+                gap=math.max(gap,off)+19
+            end
+        end
+    end
+    if gap then
+        if regional and effects[6] and effects[6].spell==1293740 then gap=gap+2 end
+        return math.max(0,math.min(2,gap))
+    end
+end
+
+local function flaskList(row)
+    local rules=row.displayRules
+    if not rules then
+        -- Manual roles may differ from the active tree. Equivalent plans use a stable representative.
+        local representative
+        for key,id in pairs(profileIDs) do
+            if id==profileID and (not representative or key<representative) then representative=key end
+        end
+        local rows=ns.recommendations.profiles[representative]
+        rules=rows and rows[6]
+    end
+    row.hitGain=hitGain()
+    row.inFlaskRegion=regional==true
+    local order={}
+    local capped
+    for _,id in ipairs(rules and rules.order or row.list or {}) do
+        if not natural(id) or options.regionalMode~=3 then
+            if id==274273 and row.hitGain==0 then capped=id else order[#order+1]=id end
+        end
+    end
+    if capped then order[#order+1]=capped end
+    return order
+end
+
 local function evaluate(row)
     if debugEnabled then stats.evaluations = stats.evaluations + 1 end
     local cfg=row.cfg
@@ -599,6 +684,7 @@ local function evaluate(row)
     row.rules=specRows and specRows[cfg.index]
     row.displayRules=displayRules and displayRules[cfg.index]
     row.list=row.rules and ((level==60 and row.rules.measured) or row.rules.order) or entry and lists[math.floor(entry/128)]
+    if cfg.index==6 then row.list=flaskList(row) end
     row.priority=entry and entry%128 or 99
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
     local allowed=eligible(cfg)
@@ -737,6 +823,7 @@ local routing = {
     PLAYER_REGEN_DISABLED="lock", PLAYER_LEVEL_UP="level", PLAYER_EQUIPMENT_CHANGED="weapon", PLAYER_REGEN_ENABLED="regen",
     TRAIT_CONFIG_UPDATED="talent", PLAYER_TALENT_UPDATE="talent", ACTIVE_TALENT_GROUP_CHANGED="talent",
     UPDATE_SHAPESHIFT_FORM="form", UNIT_AURA="form", UNIT_DISPLAYPOWER="form",
+    PLAYER_TARGET_CHANGED="flask", COMBAT_RATING_UPDATE="flask", UNIT_STATS="flask", SKILL_LINES_CHANGED="flask",
     ZONE_CHANGED="zone", ZONE_CHANGED_INDOORS="zone", ZONE_CHANGED_NEW_AREA="zone",
     GET_ITEM_INFO_RECEIVED="info", WEAPON_ENCHANT_CHANGED="enchant", WEAPON_SLOT_CHANGED="enchant"
 }
@@ -752,6 +839,7 @@ core.routing = routing
 function core.collect(name, arg, success)
     local flag = routing[name]
     if ns.preview and flag~="info" and flag~="regen" and flag~="lock" then return end
+    if name=="UNIT_STATS" and scalar(arg,"string")~="player" then return end
     if name == "ITEM_COUNT_CHANGED" then
         local id = scalar(arg,"number")
         if id and counts[id] == nil then return end
@@ -791,7 +879,8 @@ function core.collect(name, arg, success)
         end
     elseif flag == "weapon" then
         local slot = scalar(arg,"number")
-        if slot and slot ~= 16 and slot ~= 17 then return end
+        core.dirty.flask=true
+        if slot and slot ~= 16 and slot ~= 17 then return true end
         if slot then core.dirty[slot] = true else core.dirty.weapon = true end
     elseif flag == "level" then
         core.dirty.newLevel = scalar(arg,"number")
@@ -902,7 +991,7 @@ function core.update(adapter)
             or (d.bag and rule.index==51)
             or (d.bag and D.chiliSupport[profileID] and D.chiliSupport[profileID][rule.index])
             or (d.form and rule.kind=="burst") or (d.effects and (rule.kind=="food" or rule.kind=="long" or rule.kind=="special" or rule.kind=="flask" or (rule.kind=="burst" and rule.tracksEffect)))
-            or (rule.regional and d.zone)
+            or (rule.index==6 and (d.zone or d.flask or d.weapon or d[16] or d[17]))
             or (rule.slot and (d.weapon or d[rule.slot] or d.enchant or d.regen or d.lock)) or usesReceivedItem(row.list,d.loaded)
         if needs then evaluate(row) end
     end

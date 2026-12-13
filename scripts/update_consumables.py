@@ -214,6 +214,18 @@ def build(upstream, src, overrides):
                               "Situational" if (guide_row and guide_row[i]) or cfg.kind in ("burst","emergency","special") else "Alternative")
                      for i in ids if i not in blocked}
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
+            if row == 6:
+                order = overrides["flaskOrders"][key]
+                if len(order) != len(set(order)) or any(
+                        i not in by_id or not d.itemAura[i] or d.auraIndex[d.itemAura[i]].group != "flask"
+                        for i in order):
+                    raise ValueError(f"Invalid flask matrix for {key}")
+                ids = order
+                ranks = {str(i): ("Preset" if i in relevant else "Rule" if i == order[0] else "Situational")
+                         for i in ids if i not in blocked}
+            elif cfg.regional:
+                # Keep legacy host row identities but emit a single mutually exclusive flask list.
+                ids, order, ranks = [], [], {}
             if row == d.critStat:
                 role = key.split("/")[1]
                 groups, = (rule["groups"] for rule in overrides["critElixirPreferences"] if role in rule["roles"])

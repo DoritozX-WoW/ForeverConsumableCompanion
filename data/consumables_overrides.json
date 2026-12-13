@@ -46,6 +46,69 @@
         12451,
         8410
       ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274273",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274273
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274274",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274274
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274275",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274275
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274276",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274276
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13510",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13510
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13511",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13511
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13513",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13513
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/277501",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        277501
+      ]
+    },
+    {
+      "ids": [
+        13512
+      ],
+      "source": "CN client screenshot supplied by the FCC maintainer",
+      "note": "ItemID 13512, two in bags; reviewed December 13."
     }
   ],
   "critElixirPreferences": [
@@ -101,13 +164,7 @@
       ]
     }
   ],
-  "blocked": [
-    274273,
-    274274,
-    274275,
-    274276
-  ],
-  "blockedReason": "Zone-specific raid advice deferred pending CN raid opening and phase review.",
+  "blocked": [],
   "prefer": {
     "11615/healer": {
       "27": [
@@ -140,7 +197,7 @@
     "247755": {
       "row": 49,
       "aura": 1245249,
-      "seconds": 1800,
+      "seconds": 3600,
       "stat": [
         49,
         1
@@ -364,7 +421,12 @@
       250947,
       250948,
       250949,
+      274273,
+      274274,
+      274275,
+      274276,
       274971,
+      277501,
       286152
     ],
     "fishing": [
@@ -402,5 +464,173 @@
   "auctionEvidenceExtra": [
     20520,
     21151
-  ]
+  ],
+  "flaskOrders": {
+    "11650/melee": [
+      274274,
+      274275,
+      13510
+    ],
+    "11657/melee": [
+      274274,
+      274275,
+      13510
+    ],
+    "11670/tank": [
+      13510,
+      274275,
+      13513
+    ],
+    "11486/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11541/tankcaster": [
+      13510,
+      13512,
+      274275,
+      274273,
+      274274,
+      13513
+    ],
+    "11559/melee": [
+      13512,
+      274275,
+      274274,
+      13510
+    ],
+    "11372/ranged": [
+      274274,
+      13511,
+      274273,
+      13510
+    ],
+    "11371/ranged": [
+      274274,
+      13511,
+      274273,
+      13510
+    ],
+    "11370/ranged": [
+      274274,
+      13511,
+      274273,
+      13510
+    ],
+    "11580/melee": [
+      274274,
+      274275,
+      274273,
+      13510
+    ],
+    "11573/melee": [
+      274274,
+      274275,
+      274273,
+      274276,
+      13510
+    ],
+    "11572/melee": [
+      274274,
+      274275,
+      274273,
+      13510
+    ],
+    "11608/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11615/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11622/caster": [
+      13512,
+      274273,
+      274276,
+      274274
+    ],
+    "11326/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11363/melee": [
+      13512,
+      274275,
+      274274,
+      13511,
+      13510
+    ],
+    "11362/healer": [
+      13511,
+      274274,
+      274276
+    ],
+    "11582/caster": [
+      13512,
+      274273,
+      274276,
+      274274
+    ],
+    "11594/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11601/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11629/caster": [
+      13512,
+      274273,
+      274276,
+      274274
+    ],
+    "11636/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11637/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11328/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11347/melee": [
+      274274,
+      274275,
+      13511,
+      13510
+    ],
+    "11347/tank": [
+      13510,
+      274275,
+      13513
+    ],
+    "11340/healer": [
+      13511,
+      274276,
+      274274
+    ]
+  }
 }
