@@ -623,7 +623,7 @@ local function handGap(slot,target,rating,modifier)
 end
 
 local function hitGain()
-    if ns.preview or InCombatLockdown() or not (UnitCanAttack and UnitIsPlayer and GetCombatRatingBonus)
+    if ns.preview or InCombatLockdown() or effectUnknown or partialEffects or not (UnitCanAttack and UnitIsPlayer and GetCombatRatingBonus)
         or scalar(UnitCanAttack("player","target"),"boolean")~=true or scalar(UnitIsPlayer("target"),"boolean")~=false then return end
     local target=scalar(UnitLevel("target"),"number")
     if target==-1 and level==60 then target=63 end
