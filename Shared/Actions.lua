@@ -120,6 +120,7 @@ local function tooltip(button)
     end
     if row.recommended and not row.first and not row.effect then
         item(row.recommended)
+        if row.packed then line(L.itemStock:format(counts[row.recommended]),1,1,1,true) end
         if row.missing then line(L.zeroStock,1,.15,.15,true) end
     end
     if ns.preview then line(ns.previewTitle(),1,.75,.2,true) end

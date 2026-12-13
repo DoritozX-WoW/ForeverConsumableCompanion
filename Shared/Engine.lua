@@ -381,7 +381,7 @@ local function readUses(id)
 end
 
 local function displayStock(row)
-    local first = row.first
+    local first = row.first or (row.packed and row.recommended)
     row.stacks = first and (readUses(first) or counts[first]) or 0
     if row.second then readUses(row.second) end
 end
@@ -489,12 +489,11 @@ end
 
 local function choose(row,covered,preferredAura,reorder,occupied)
     local list,slot=row.list,row.cfg.slot
-    local first, second, unknown, matching
+    local first, second, unknown, matching, packed
     local best,backup=-1,-1
     for _,id in ipairs(list) do
         local renew=preferredAura and itemAura[id]==preferredAura and preferredAura
-        if (not natural(id) or regional or options.regionalMode==2) and enabled(row,id)
-            and not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
+        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not covered or addsRecommendation(id,covered,renew)) and usable(id,slot) then
             local count = stock(id)
             if count == false then
                 unknown = true
@@ -503,7 +502,9 @@ local function choose(row,covered,preferredAura,reorder,occupied)
                 if not item then
                     unknown = true
                 elseif item.required <= level then
-                    if preferredAura and itemAura[id]==preferredAura and not matching then
+                    if natural(id) and not regional and options.regionalMode~=2 then
+                        if options.showMissing and not packed then packed=id end
+                    elseif preferredAura and itemAura[id]==preferredAura and not matching then
                         matching=id
                     elseif reorder then
                         local score=remainingScore(id,covered)
@@ -525,6 +526,7 @@ local function choose(row,covered,preferredAura,reorder,occupied)
     end
     if matching then return matching,first end
     if first or unknown or not options.showMissing then return first,second end
+    if packed then return nil,nil,packed end
     local shopping,shoppingScore=nil,-1
     -- Keep shopping suggestions separate from stock so missing items never become click actions.
     for _,id in ipairs(list) do
@@ -689,7 +691,7 @@ local function evaluate(row)
     row.priority=entry and entry%128 or 99
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
     local allowed=eligible(cfg)
-    row.activeCoat,row.coatItem=nil,nil
+    row.activeCoat,row.coatItem,row.packed=nil,nil,nil
     -- Only offer chili to shadow priests when carried or already active.
     if cfg.index==51 and role=="caster" then
         local count=stock(12217)
@@ -721,6 +723,10 @@ local function evaluate(row)
         -- Resolve the active buff separately from items available for use.
         if allowed and (entry or row.rules) and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
             row.offer,row.alt,row.purchase=choose(row,nil,row.effect and row.effect.spell,nil,nil)
+            if natural(row.purchase) and (stock(row.purchase) or 0)>0 then
+                row.packed=true
+                row.reason=row.reason or L.flaskPacked
+            end
             if cfg.slot then
                 local coat,item=ns.matchingCoating(row)
                 if item then row.activeCoat,row.coatItem=coat,item end
@@ -811,7 +817,7 @@ local function resolve()
         row.show,row.first,row.second,row.recommended=show,first,second,purchase
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
             or row.cfg.kind=="special" or row.cfg.tracksEffect
-        row.missing=purchase~=nil and not row.effect and not first and not (tracksBuff and (effectUnknown or partialEffects))
+        row.missing=purchase~=nil and not row.packed and not row.effect and not first and not (tracksBuff and (effectUnknown or partialEffects))
         local item,effect=(row.coatItem and itemData(row.coatItem)) or metadata[first or purchase],row.effect
         row.name=effect and (effect.name or L.known:format(effect.spell)) or item and item.name or L[row.cfg.label]
         row.icon=effect and (effect.icon or row.cfg.icon or 134400) or item and item.icon or row.cfg.icon or 134400

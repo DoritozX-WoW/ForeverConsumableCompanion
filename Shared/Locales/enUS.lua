@@ -1,5 +1,6 @@
 local _, ns = ...
 ns.enUS = {
+    flaskPacked = "Packed for the raid. Enter an eligible zone to enable the item binding.",
     flaskInside = "One flask at a time. Nature bonuses are active in this area.",
     flaskOutside = "Raid preparation: +30 Stamina anywhere; the additional effect applies only in Mount Hyjal, Hyjal Summit and Barrow Deeps.",
     flask274273 = "+30 Stamina; +2% hit in eligible zones. Value falls at the hit cap.",
