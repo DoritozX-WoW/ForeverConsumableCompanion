@@ -1,3 +1,53 @@
+# v0.2.3
+
+## English
+
+### Added
+- Support four Nature Flasks for the CN Hyjal phase. Flask recommendations cover all 28 specialization and form profiles and account for the current zone and readable hit against an eligible target. The best choice varies by build, encounter and role.
+- See raid flask shopping suggestions in town, including stock already in your bags. Regional flask bindings become available in their supported areas.
+- Developer preview covers all nine classes and 28 profiles, with sample stock, buffs, equipment and weapon enchants. Open it with `/fcc test` or from the ForeverAuras settings. Item bindings are disabled during preview.
+
+### Improved
+- Ordinary and Nature Flasks now share one monitoring slot. Hover to compare alternatives, stock, acquisition hints and estimated gains.
+- Updated CN raid-phase and item-source data and refreshed specialization rules against pinned WoWSims Forever v1.0.46 references. The catalogue contains 214 consumables.
+
+### Fixed
+- Show each tracked temporary weapon enchant, including Shadow Oil, once per hand and enchant layer.
+- Include eligible Nature Flasks in recommendations and preserve active flask timers and expiration alerts when crossing zone boundaries.
+- Handle restricted client data without assuming unreadable hit, buff status or duration.
+
+## 简体中文
+
+### 新增
+- 支持自然精准、自然侵攻、自然精确、自然迅捷四种合剂。合剂推荐覆盖 28 种专精与形态，并按区域及符合条件的目标所能读取的命中数据调整。选择取决于构筑、战斗场景和职责。
+- 主城可查看团本合剂采购建议及背包里已备的数量。进入适用区域后可直接点击使用区域合剂。
+- 开发者预览覆盖全部 9 个职业和 28 种专精与形态，可模拟库存、增益、装备和武器附魔。通过 `/fcc test` 或 ForeverAuras 设置打开，预览期间禁用物品使用。
+
+### 优化
+- 普通合剂与自然合剂共用一个监控位置。悬停可比较备选、库存、获取途径提示及预计属性收益。
+- 更新国服团本阶段及物品获取数据，按固定的 WoWSims Forever v1.0.46 参考资料刷新专精规则。目录收录 214 种消耗品。
+
+### 修复
+- 修复暗影之油等临时武器附魔倒计时重复显示的问题，同一只手的同一附魔层只显示一次。
+- 修复符合条件的自然合剂未进入推荐列表的问题，跨区域时继续显示已生效合剂的倒计时和到期提醒。
+- 改善受限客户端的属性读取及显示，命中、增益状态或时间无法读取时保留未知状态。
+
+# v0.2.3-beta.3 (review candidate)
+
+- Review all 28 flask profiles against the December 13 CN market and WoWSims snapshot. Merge ordinary and regional choices into one flask row. Show raid shopping in town, conditional hit estimates and zone-specific benefits.
+- Keep active flask timers when stock is empty or the player changes zones. Retain developer preview, weapon deduplication and WA identities.
+- The current spell record for Minor Elixir of Force (247755) lasts 60 minutes.
+
+# v0.2.3-beta.2 (review candidate)
+
+- Add a session-only, click-disabled developer preview for all 28 profiles. Inspect sample inventory, buffs, equipment and enchants with the production engine. Open it with `/fcc test` or the WA settings entry.
+- 新增仅本次登录有效的开发者测试面板，可切换全部 28 种专精与形态，并模拟背包、增益和主副手附魔。测试期间禁用物品使用。
+
+# v0.2.3-beta.1 (review candidate)
+
+- A matched oil, sharpening stone, weightstone, poison or class imbue shows its own timer once per hand. A generic icon can still track an uncovered layer alongside it. Both hosts use the selected layer for its icon and countdown.
+- ??????????????????????????????????????????????????????????????????????????
+
 # v0.2.2
 
 ## English

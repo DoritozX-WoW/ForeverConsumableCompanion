@@ -10,6 +10,10 @@
 - **看现在能用什么。** FCC 按等级和背包库存筛选物品。首选用完后，背包里符合条件的备选可以接替；开启缺货提示，还能看到该补哪些消耗品。
 - **看到期时间。** 已有 Buff 的图标会淡化，可读取的限时 Buff 默认在最后 60 秒发光。遇到 PvP 等客户端限制读取的情况，问号表示状态或时间未知。
 
+## 开发者测试模式
+
+脱战后输入 `/fcc test`，选择职业、专精或形态、背包、增益时间、武器配置及各手附魔。FCC 使用真实推荐引擎计算 60 级模拟角色的推荐。面板标题显示模拟身份，测试图标的物品点击绑定全部解除。点击「退出测试」或输入 `/fcc test off` 即可重新读取真实角色。重新加载界面也会退出。单独使用 WA 时，从「设置 → 插件 → FCC · 开发者测试」进入；同时加载新版插件和 WA 时，一个面板可控制两端。
+
 ## 安装与使用
 
 通过 [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion) 安装和更新 FCC，也可以从 [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases) 下载同一份 ZIP。手动安装时，将 ZIP 解压至 `_forever_/Interface/AddOns`，确保 TOC 直接位于 `ForeverConsumableCompanion/` 下。进游戏输入 `/fcc`，可调整角色预设、提醒、布局、语言和诊断。从 v0.1.0 起，ForeverAuras 玩家可从同一 ZIP 的 `ForeverConsumableCompanion/import.txt` 复制独立 WA 导入串。
@@ -31,11 +35,11 @@
 
 ## 推荐数据
 
-12 月 9 日的国服首发阶段快照收录 214 个物品 ID，覆盖 9 个职业、27 棵天赋树和 28 种专精／形态组合。插件从固定版本的 WoWSims Forever 专精预设、物品和法术库生成候选，再结合当前背包、武器和有效 Buff 选择。暗牧同时考虑输出、法力药水和回蓝符文。奥法、火法、冰法各有对应的武器灌注。悬停可查看选择依据、可用替代品和实际点击绑定。
+12 月 13 日的国服团本阶段快照收录 214 个物品 ID，覆盖 9 个职业、27 棵天赋树和 28 种专精／形态组合。插件从固定版本的 WoWSims Forever 专精预设、物品和法术库生成候选，再结合当前背包、武器和有效 Buff 选择。暗牧同时考虑输出、法力药水和回蓝符文。奥法、火法、冰法各有对应的武器灌注。悬停可查看选择依据、可用替代品和实际点击绑定。
 
-本次团本战备核对涵盖 3,051 条推荐映射和 52 个监控分类。新增初级威力、耐力酒、龙息红椒及暗影之油，补充猎人与猫德的法力续航。生存备选按库存提示。[逐专精差异与实机验收项目](docs/nga-raid-review.md)
+本次团本战备核对涵盖 3,117 条推荐映射和 52 个监控分类。新增初级威力、耐力酒、龙息红椒及暗影之油，补充猎人与猫德的法力续航。生存备选按库存提示。[逐专精差异与实机验收项目](docs/nga-raid-review.md)
 
-预设首选和职责规则代表有依据的推荐。Alternative 表示兼容替代，Situational 表示按战斗情况使用；BiS 需要同一条件下的完整收益比较，Budget 需要有日期和地区的价格证据。本次没有分发模拟百分比。Swing Timer 的 12 月 3 日数据限于特定构筑和战斗条件，尚未核实其消耗品结果表的再分发授权。4 种区域合剂继续封锁。其他符合条件的缺货物品可以提示任务、制作、掉落或当前途径待核实。更新命令为 `python scripts/update_consumables.py --latest --report changes.md`。[来源、更新与已知限制](docs/consumable-data.md)
+预设首选和职责规则代表有依据的推荐。Alternative 表示兼容替代，Situational 表示按战斗情况使用；BiS 需要同一条件下的完整收益比较，Budget 需要有日期和地区的价格证据。本次没有分发模拟百分比。Swing Timer 的 12 月 13 日网页数据限于特定构筑和战斗条件，尚未核实其消耗品结果表的再分发授权。四种自然合剂已与普通合剂合并为一个图标。猎人在主城也可查看自然侵攻采购建议；暗牧保留超级能量优先。[28 种专精矩阵与独立模拟](docs/nature-flasks.md)其他符合条件的缺货物品可以提示任务、制作、掉落或当前途径待核实。更新命令为 `python scripts/update_consumables.py --latest --report changes.md`。[来源、更新与已知限制](docs/consumable-data.md)
 
 ## 维护与验收
 

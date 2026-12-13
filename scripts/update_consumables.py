@@ -93,6 +93,9 @@ def build(upstream, src, overrides):
     by_id = {x["id"]: x for x in db}
     if len(by_id) != len(db) or not db:
         raise ValueError("Invalid upstream item catalogue")
+    # Preserve existing CN items dropped from the current simulator export, including coating IDs.
+    legacy = {x["id"]: x for x in overrides["legacyCatalogue"]["items"] if x["id"] not in by_id}
+    by_id.update(legacy)
     symbols = {k: int(v) for k,v in re.findall(r"export const (\w+) = \{ id: (\d+) \};", blob("ui/features/settings/model/consumables_auto_gen.ts"))}
     tokens = json.loads(blob("sim/siml/names.json"))["items"]
     spell_data = blob("sim/core/spelldata/spells_auto_gen.go")
@@ -214,6 +217,20 @@ def build(upstream, src, overrides):
                               "Situational" if (guide_row and guide_row[i]) or cfg.kind in ("burst","emergency","special") else "Alternative")
                      for i in ids if i not in blocked}
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
+            if row == 6:
+                order = overrides["flaskOrders"][key]
+                if set(fields.get("flaskId", [])) - set(order) - {0}:
+                    raise ValueError(f"Review new upstream flask for {key}")
+                if len(order) != len(set(order)) or any(
+                        i not in by_id or not d.itemAura[i] or d.auraIndex[d.itemAura[i]].group != "flask"
+                        for i in order):
+                    raise ValueError(f"Invalid flask matrix for {key}")
+                ids = order
+                ranks = {str(i): ("Preset" if i in relevant else "Rule" if i == order[0] else "Situational")
+                         for i in ids if i not in blocked}
+            elif cfg.regional:
+                # Keep legacy host row identities but emit a single mutually exclusive flask list.
+                ids, order, ranks = [], [], {}
             if row == d.critStat:
                 role = key.split("/")[1]
                 groups, = (rule["groups"] for rule in overrides["critElixirPreferences"] if role in rule["roles"])
@@ -265,6 +282,8 @@ def build(upstream, src, overrides):
                 item["acquisition"] = acquisition.get(i, "unconfirmed")
                 item["auctionVerified"] = item["acquisition"]=="trade" or i in overrides["auctionEvidenceExtra"]
                 item["source"] = "WoWSims+FCC" if x else "FCC"
+                if i in legacy:
+                    item["sourceRevision"] = overrides["legacyCatalogue"]["revision"]
                 result["items"][str(i)] = item
         simulations(key,rows,overrides.get("simulations",{}).get(key,{}),src["phase"])
         result["profiles"][key] = rows

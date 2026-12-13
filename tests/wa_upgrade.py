@@ -25,6 +25,12 @@ def main(codec):
     data=generate()
     root = next(n for n in data.values() if not n.get("parent"))
     assert root["version"] > 5 and all((n["version"], n["semver"]) == (root["version"], root["semver"]) for n in data.values())
+    for node in data.values():
+        init = node.get("actions", {}).get("init", {}).get("customOnLoad", "")
+        if "factory(env,43," in init or "factory(env,44," in init:
+            assert node["triggers"]["activeTriggerMode"] == 2 and node["iconSource"] == -1
+            assert node["progressSource"]["1"] == -1 and node["subRegions"]["2"]["text_text"] == "%2.p"
+            assert all(c["check"]["trigger"] == 2 for c in node["conditions"].values())
     shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values())
     signature=hashlib.sha256(json.dumps(shape,ensure_ascii=False).encode()).hexdigest()
     assert signature=="8ea698e85fae2e49ef277d1ca2df1ffc4a2607663320c84d46efc6ecfb37fcd9", "Existing beta.1 display IDs, UIDs or parents changed"

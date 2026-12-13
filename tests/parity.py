@@ -159,8 +159,15 @@ def main():
                     expected = 13452
                 for host in (addon, wa):
                     host.scenario(cls, tree, power, 1)
+                    flask = (13510 if role in ("tank", "tankcaster") else 13511 if role == "healer"
+                             else 274274 if cls in ("WARRIOR", "HUNTER", "ROGUE") or (cls == "DRUID" and power == 3)
+                             else 13512)
+                    flask_row = host.ns.engine.rows[6]
+                    assert flask_row.show and flask_row.first == flask, (cls, tree, power, flask)
+                    assert all(not host.ns.engine.rows[i].show for i in range(7, 11))
                     host.wipe(host.world.bag)
                     host.send("BAG_UPDATE_DELAYED")
+                    assert flask_row.missing and flask_row.recommended == flask and flask_row.first is None
                     row = host.ns.engine.rows[1]
                     assert row.missing and row.recommended == expected and row.first is None, (cls, tree, power)
                     for item in (250337, 250338, 250348, 250351, 13452):
@@ -222,6 +229,10 @@ def main():
         host.loadfile("tests/tooltip.lua")(host.ns, host.client, host.ns.engine.rows[index])
     for host in (addon, wa):
         host.loadfile("tests/raid_consumables.lua")(host.ns, host.client)
+    for is_wa in (False, True):
+        host = client(is_wa)
+        host.loadfile("tests/enchant_display.lua")(host.ns, host.client)
+        host.loadfile("tests/natural_flasks.lua")(host.ns, host.client)
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")
 
 

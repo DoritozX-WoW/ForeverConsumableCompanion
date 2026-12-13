@@ -28,6 +28,20 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual([p[k+"/caster"]["47"]["order"][0] for k in ("11582","11594","11601")],
                          [277502,277500,277501])
 
+    def test_regional_flask_evidence(self):
+        snap = gen.read(gen.SNAPSHOT)
+        items = snap["items"]
+        for i in range(4):
+            item = items[str(274273 + i)]
+            self.assertEqual((item["aura"], item["useSpells"], item["durationMs"], item["stats"]),
+                             (1293740 + i, [1293740 + i], 7200000, {"2": 30}))
+            self.assertTrue({616, 16597, 16871} <= set(item["zoneStats"][0]["zoneIds"]))
+            self.assertTrue(item["auctionVerified"])
+            self.assertEqual(item["phase"], "available")
+        for rows in snap["profiles"].values():
+            self.assertTrue(rows["6"]["order"])
+            self.assertFalse(any(rows.get(str(i), {}).get("order") for i in range(7, 11)))
+
     def test_raid_coverage(self):
         data = gen.base()
         snap = gen.read(gen.SNAPSHOT)
@@ -59,7 +73,7 @@ class CatalogueTests(unittest.TestCase):
             for row in (49,50,51,52):
                 if str(row) in rows:
                     self.assertNotIn("best", rows[str(row)])
-        for item, spell, seconds in ((247755,1245249,1800),(21151,25804,900),(12217,15852,600)):
+        for item, spell, seconds in ((247755,1245249,3600),(21151,25804,900),(12217,15852,600)):
             rec=snap["items"][str(item)]
             self.assertEqual((rec["aura"],rec["durationMs"]), (spell,seconds*1000))
         self.assertNotIn("aura",snap["items"]["3824"])

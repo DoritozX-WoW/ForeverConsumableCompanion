@@ -10,13 +10,17 @@ world.slots[16]=10
 ns.config.roleMode=1
 ns.config.showMissing=true
 ns.config.showCombat=true
-ns.config.regionalMode=2
+ns.config.regionalMode=3
 world.bag[277500],world.bag[20750],world.bag[274274]=1,1,5
 send("PLAYER_ENTERING_WORLD")
 local rows=ns.engine.rows
 assert(rows[47].show and rows[47].first==277500)
 assert(rows[32].show and rows[32].first==20750)
 for _,r in ipairs(rows) do assert(r.first~=274274 and r.recommended~=274274) end
+ns.config.regionalMode=2
+ns.configure()
+client.drain()
+assert(rows[6].show and rows[6].first==274274)
 world.tree=11601
 world.bag[277501]=1
 send("ACTIVE_TALENT_GROUP_CHANGED")

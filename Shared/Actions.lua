@@ -105,7 +105,7 @@ local function tooltip(button)
     local L, options = ns.locale(), ns.config
     local class, tree, role = core.preset()
     local row = button.ownerRow
-    if ns.panelShown==false or not row or not row.show then return end
+    if ns.panelShown==false or not row or not row.show or row.panelVisible==false then return end
     local cfg = row.cfg
     if hoveredButton ~= button or not GameTooltip:IsOwned(button) then
         hoveredButton, shownLines = button, nil
@@ -120,14 +120,28 @@ local function tooltip(button)
     end
     if row.recommended and not row.first and not row.effect then
         item(row.recommended)
+        if row.packed then line(L.itemStock:format(counts[row.recommended]),1,1,1,true) end
         if row.missing then line(L.zeroStock,1,.15,.15,true) end
     end
+    if ns.preview then line(ns.previewTitle(),1,.75,.2,true) end
     line(L[cfg.label],1,.82,0)
     line(L["class_"..row.category],.65,.85,1)
     if row.missing then line(L.preferred:format(row.name),.8,.85,1,true) end
     local reason = row.reason or (row.missing and L.purchaseReason) or (row.first and L.stockReason)
     if reason then line(reason,.8,.85,1,true) end
+    local function flaskHint(id)
+        if cfg.index~=6 or not id then return end
+        local hint=L["flask"..id]
+        if hint then line(hint,.65,.85,1,true) end
+        if id==274273 and row.inFlaskRegion and row.hitGain then
+            line(L.flaskHitGain:format(row.hitGain),.65,.85,1,true)
+        end
+    end
+    if cfg.index==6 then
+        line(row.inFlaskRegion and L.flaskInside or L.flaskOutside,.85,.75,.45,true)
+    end
     local function evidence(id)
+        flaskHint(id)
         if row.rules and id then
             local measured=row.list==row.rules.measured and row.rules.gains
             local tier=measured and row.rules.best==id and "BiS" or row.rules.tiers[id] or "Alternative"
@@ -157,6 +171,13 @@ local function tooltip(button)
     if cfg.note then line(L[cfg.note],1,.8,.2,true) end
     if row.effect then
         line(L.currentBuff:format(row.name),.8,.85,1,true)
+        if cfg.index==6 and row.effect.spell>=1293740 and row.effect.spell<=1293743 then
+            local active=274273+(row.effect.spell-1293740)
+            if active~=row.first and active~=row.second and active~=row.recommended then flaskHint(active) end
+        end
+        if cfg.index==6 and row.effect.expires then
+            line(L.flaskRemaining:format(math.max(0,math.ceil(row.effect.expires-GetTime()))),.8,.85,1,true)
+        end
         if row.effect.timeUnknown then
             line(L.timeUnknown,1,.72,.18,true)
         end
@@ -207,8 +228,10 @@ local function tooltip(button)
         if ns.recommendations.auctionAlso[id] then return hint.." "..L.acquire_trade end
         return hint
     end
+    if cfg.index==6 and row.first then line(L.obtain:format(acquisition(row.first)),.9,.8,.4,true) end
     core.eachAlternative(row,function(id,name,count)
         line(L.otherCandidate:format(name,count),.75,.8,.85,true)
+        flaskHint(id)
         if count==0 then line(acquisition(id),.85,.75,.45,true) end
     end)
     local function show()
@@ -266,7 +289,7 @@ end
 function ns.refreshTooltip()
     local b=hoveredButton
     if not b then return end
-    if ns.panelShown==false or not b.ownerRow or not b.ownerRow.show or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
+    if ns.panelShown==false or not b.ownerRow or not b.ownerRow.show or b.ownerRow.panelVisible==false or (GameTooltip.IsOwned and not GameTooltip:IsOwned(b)) then
         leaveTooltip(b)
     else
         tooltip(b)
@@ -298,6 +321,17 @@ local function applyAction(button,key,id,target,combat)
     attribute(button,"unit"..key,unit)
 end
 
+-- Disarm existing buttons synchronously before any simulated result can be displayed.
+function ns.disarmPreview()
+    ns.previewDisarmed=true
+    for _,row in ipairs(core.rows) do
+        if row.button then
+            applyAction(row.button,1,nil,nil,false)
+            applyAction(row.button,2,nil,nil,false)
+        end
+    end
+end
+
 function ns.bind(row, region)
     local options = ns.config
     if row.cfg.mode == "buff" then return end
@@ -306,7 +340,7 @@ function ns.bind(row, region)
     if not shown and not b then return end
     if not region then return end
     local slot=row.cfg.slot
-    local manual=slot and options.coatingClickMode==3
+    local manual=ns.previewDisarmed or (slot and options.coatingClickMode==3)
     local first=not manual and row.first or nil
     local second=not manual and row.second or nil
     local target=options.coatingClickMode==1 and slot or nil

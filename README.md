@@ -10,6 +10,10 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 - **What you can use now.** FCC filters candidates by level and stock. When you use the last of a preferred item, an eligible alternative in your bags can take its place. Enable out-of-stock hints to see what to replenish.
 - **When to refresh.** Active buffs dim their icons. A readable timed buff glows in its last 60 seconds by default. If the client restricts buff data, including in PvP, a question mark indicates unknown status or time.
 
+## Developer preview
+
+Open `/fcc test` out of combat. Choose a class and specialization, inventory, buff timing, weapon setup and separate enchants for each hand. FCC runs its regular recommendations against a level-60 sample character. Every simulated item button is unbound. The panel title shows the simulated character. Choose **Exit preview** or use `/fcc test off` to refresh your real character. Reloading also ends the session. With the WA alone, open **Settings → AddOns → FCC · Developer Preview**. When both updated hosts are loaded, one panel controls both.
+
 ## In game
 
 Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion). The same ZIP is available from [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases). For a manual install, extract the ZIP under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. Starting with v0.1.0, ForeverAuras users can copy the separate WA import from `ForeverConsumableCompanion/import.txt` inside the same ZIP.
@@ -31,11 +35,11 @@ On upgrade, FCC retains the old burst and emergency selections individually unti
 
 ## Recommendation data
 
-The December 9 CN launch snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 214 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
+The December 13 CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 214 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
 
-The December raid review adds role-specific survival, mana, melee procs and coating identification. The beta candidate covers 3,051 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
+The December raid review adds role-specific survival, mana, melee procs and coating identification. The beta candidate covers 3,117 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
 
-Preset and rule picks guide everyday use. Alternative means a compatible substitute. Situational depends on the encounter. BiS requires a complete comparable study, and Budget requires price evidence. This release ships no simulation percentages. Swing Timer's December 3 results use a particular build, fight length and baseline; permission to redistribute its consumable results has not been established. Four regional flasks remain phase-blocked. Eligible out-of-stock items can carry a quest, crafting, drop or unconfirmed-source hint. Update and reproduce the data with `python scripts/update_consumables.py --latest --report changes.md`. [Sources, review workflow and limitations](docs/consumable-data.md)
+Preset and rule picks guide everyday use. Alternative means a compatible substitute. Situational depends on the encounter. BiS requires a complete comparable study, and Budget requires price evidence. This release ships no simulation percentages. Swing Timer's December 13 web results use a particular build, fight length and baseline; permission to redistribute its consumable results has not been established. The four nature flasks share one slot with ordinary flasks. Hunters can shop for Natural Aggression in town; Shadow defaults to Supreme Power. [28-profile matrix and reproducible simulations](docs/nature-flasks.md) Eligible out-of-stock items can carry a quest, crafting, drop or unconfirmed-source hint. Update and reproduce the data with `python scripts/update_consumables.py --latest --report changes.md`. [Sources, review workflow and limitations](docs/consumable-data.md)
 
 ## Shared source
 

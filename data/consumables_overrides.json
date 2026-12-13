@@ -46,6 +46,69 @@
         12451,
         8410
       ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274273",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274273
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274274",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274274
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274275",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274275
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/274276",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        274276
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13510",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13510
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13511",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13511
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/13513",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        13513
+      ]
+    },
+    {
+      "source": "https://goldcap.gg/zh/forever/cn/items/277501",
+      "note": "Positive CN auction listings reviewed 2026-12-13.",
+      "ids": [
+        277501
+      ]
+    },
+    {
+      "ids": [
+        13512
+      ],
+      "source": "CN client screenshot supplied by the FCC maintainer",
+      "note": "ItemID 13512, two in bags; reviewed December 13."
     }
   ],
   "critElixirPreferences": [
@@ -101,17 +164,14 @@
       ]
     }
   ],
-  "blocked": [
-    274273,
-    274274,
-    274275,
-    274276
-  ],
-  "blockedReason": "Zone-specific raid advice deferred pending CN raid opening and phase review.",
+  "blocked": [],
   "prefer": {
     "11615/healer": {
       "27": [
         250347
+      ],
+      "30": [
+        20748
       ]
     },
     "11370/ranged": {
@@ -133,14 +193,19 @@
       "6": [
         13511
       ]
+    },
+    "11608/healer": {
+      "30": [
+        20748
+      ]
     }
   },
-  "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice.",
+  "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice. The CN healer mana-oil order retains Brilliant Mana Oil (20748) ahead of the weaker preset oil when carried.",
   "reviewedEffects": {
     "247755": {
       "row": 49,
       "aura": 1245249,
-      "seconds": 1800,
+      "seconds": 3600,
       "stat": [
         49,
         1
@@ -364,7 +429,12 @@
       250947,
       250948,
       250949,
+      274273,
+      274274,
+      274275,
+      274276,
       274971,
+      277501,
       286152
     ],
     "fishing": [
@@ -402,5 +472,549 @@
   "auctionEvidenceExtra": [
     20520,
     21151
-  ]
+  ],
+  "flaskOrders": {
+    "11650/melee": [
+      274274,
+      274275,
+      13510
+    ],
+    "11657/melee": [
+      274274,
+      274275,
+      13510
+    ],
+    "11670/tank": [
+      13510,
+      274275,
+      13513
+    ],
+    "11486/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11541/tankcaster": [
+      13510,
+      13512,
+      274275,
+      274273,
+      274274,
+      13513
+    ],
+    "11559/melee": [
+      13512,
+      274275,
+      274274,
+      13510
+    ],
+    "11372/ranged": [
+      274274,
+      274276,
+      13511,
+      274273,
+      13510
+    ],
+    "11371/ranged": [
+      274274,
+      274276,
+      13511,
+      274273,
+      13510
+    ],
+    "11370/ranged": [
+      274274,
+      274276,
+      13511,
+      274273,
+      13510
+    ],
+    "11580/melee": [
+      274274,
+      274275,
+      274273,
+      13510
+    ],
+    "11573/melee": [
+      274274,
+      274275,
+      274273,
+      274276,
+      13510
+    ],
+    "11572/melee": [
+      274274,
+      274275,
+      274273,
+      13510
+    ],
+    "11608/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11615/healer": [
+      13511,
+      274274,
+      274276,
+      13510
+    ],
+    "11622/caster": [
+      13512,
+      274274,
+      274273,
+      13511
+    ],
+    "11326/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11363/melee": [
+      13512,
+      274275,
+      274274,
+      13511,
+      13510
+    ],
+    "11362/healer": [
+      13511,
+      274274,
+      274276
+    ],
+    "11582/caster": [
+      13512,
+      274273,
+      274276,
+      274274
+    ],
+    "11594/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11601/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11629/caster": [
+      13512,
+      274273,
+      274276,
+      274274
+    ],
+    "11636/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11637/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11328/caster": [
+      13512,
+      274273,
+      274274,
+      274276
+    ],
+    "11347/melee": [
+      274274,
+      274275,
+      13511,
+      13510
+    ],
+    "11347/tank": [
+      13510,
+      274275,
+      13513
+    ],
+    "11340/healer": [
+      13511,
+      274276,
+      274274
+    ]
+  },
+  "legacyCatalogue": {
+    "revision": "9d41fb062cec6ed1998a20ab24d83f02e7c7772e",
+    "items": [
+      {
+        "id": 20004,
+        "type": 11,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ],
+        "name": "Major Troll's Blood Elixir",
+        "lvl": 53,
+        "categoryId": 2593,
+        "itemEffects": [
+          {
+            "buffId": 24361,
+            "onUse": {
+              "categoryId": 2593,
+              "categoryCooldownMs": 3000
+            }
+          }
+        ],
+        "groupKey": "161/0",
+        "groupName": "Health Regeneration"
+      },
+      {
+        "id": 20007,
+        "type": 11,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "name": "Mageblood Elixir",
+        "lvl": 40,
+        "categoryId": 2593,
+        "itemEffects": [
+          {
+            "buffId": 24363,
+            "onUse": {
+              "categoryId": 2593,
+              "categoryCooldownMs": 3000
+            }
+          }
+        ],
+        "groupKey": "85/0",
+        "groupName": "Mana Regeneration"
+      },
+      {
+        "id": 20748,
+        "type": 6,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "name": "Brilliant Mana Oil",
+        "lvl": 45,
+        "itemEffects": [
+          {
+            "buffId": 25123,
+            "onUse": {
+              "cooldownMs": 1000,
+              "categoryCooldownMs": -1
+            }
+          }
+        ],
+        "weaponInventoryTypeMask": 6430720,
+        "temporaryEnchant": {
+          "effectId": 2629,
+          "stats": [
+            0,
+            0,
+            0,
+            0,
+            30,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            15,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "id": 20749,
+        "type": 6,
+        "stats": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "name": "Brilliant Wizard Oil",
+        "lvl": 45,
+        "itemEffects": [
+          {
+            "buffId": 25122,
+            "onUse": {
+              "cooldownMs": 1000,
+              "categoryCooldownMs": -1
+            }
+          }
+        ],
+        "weaponInventoryTypeMask": 6430720,
+        "temporaryEnchant": {
+          "effectId": 2628,
+          "stats": [
+            0,
+            0,
+            0,
+            0,
+            36,
+            36,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pseudoStats": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  }
 }

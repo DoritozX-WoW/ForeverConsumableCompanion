@@ -52,6 +52,7 @@ end
 
 -- Check the build 71139 secrecy predicate before reading the aura list.
 local function auraLocked()
+    if ns.preview then return false end
     local check=C_Secrets and C_Secrets.ShouldAurasBeSecret
     if not check then return InCombatLockdown() end
     return scalar(check(),"boolean")~=false
@@ -89,6 +90,7 @@ local function talentAPI(fn, ...)
 end
 
 local function talentTree()
+    if ns.preview then return ns.preview.tree end
     if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and
         C_Traits.GetConfigInfo and C_Traits.GetGroupDisplayInfoByTreeID and
         C_Traits.GetGroupCurrencyInfo) then return end
@@ -119,10 +121,15 @@ local function talentTree()
     return best
 end
 
+local function playerPower()
+    if ns.preview then return ns.preview.power end
+    return UnitPowerType and scalar(UnitPowerType("player"),"number")
+end
+
 local shadowPresent, shadowInstance
 local function currentRole()
     local value = treeRoles[tree] or defaultRole[class]
-    if class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
+    if not ns.preview and class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
         if auraLocked() or (C_Secrets and C_Secrets.ShouldSpellAuraBeSecret
             and scalar(C_Secrets.ShouldSpellAuraBeSecret(15473),"boolean")~=false) then
             restricted.form = true
@@ -138,7 +145,7 @@ local function currentRole()
         end
         if shadowPresent then value="caster" end
     end
-    if tree == 11347 and UnitPowerType and scalar(UnitPowerType("player"), "number") == 1 then
+    if tree == 11347 and playerPower() == 1 then
         value = "tank"
     end
     return overrideRole[options.roleMode] or value
@@ -193,7 +200,7 @@ local function eligible(cfg)
     end
     if cfg.label=="elemental" and (role=="caster" or role=="healer") and not options.crossWeaponOptions then return false end
     if cfg.mode == "buff" then return true end
-    if cfg.regional and (options.regionalMode==3 or (options.regionalMode~=2 and not regional)) then return false end
+    if cfg.regional then return false end
     if cfg.optional and not options.showArthas then return false end
 
     return true
@@ -253,7 +260,7 @@ local function readTimer(aura,instance,effect)
     end
     if not duration or not expires or not readable(aura.timeMod) then
         effect.timeUnknown=true
-    elseif duration>0 and instance and C_UnitAuras.GetAuraDuration then
+    elseif duration>0 and instance and not ns.preview and C_UnitAuras.GetAuraDuration then
         local timer=C_UnitAuras.GetAuraDuration("player",instance)
         if readable(timer) and timer and timer.GetEndTime and timer.GetTotalDuration then
             source="RealTime"
@@ -286,12 +293,12 @@ end
 
 local function refreshEffects()
     if auraLocked() then invalidateEffects();return end
-    local get=C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+    local get=ns.preview and ns.preview.auraAt or C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
     if not get then invalidateEffects();return end
     local nextInstances,nextEffects,nextCoverage,nextGroups,nextFood={},{},{},{},nil
     local nextClass,source,runner={},{},{}
     local partial=false
-    local check=C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
+    local check=not ns.preview and C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
     for index=1,255 do
         local aura
         if check and scalar(check("player",index,"HELPFUL"),"boolean")~=false then
@@ -349,9 +356,14 @@ local function itemAPI(fn, ...)
     return fn(...)
 end
 
+local function itemCount(id,includeUses)
+    if ns.preview then return ns.preview:itemCount(id,includeUses) end
+    return scalar(itemAPI(C_Item.GetItemCount,id,false,includeUses,false,false),"number")
+end
+
 local function stock(id)
     if counts[id] == nil then
-        counts[id] = scalar(itemAPI(C_Item.GetItemCount, id, false, false, false), "number") or false
+        counts[id] = itemCount(id,false) or false
     end
     return counts[id]
 end
@@ -361,15 +373,15 @@ end
 local function readUses(id)
     local count = counts[id]
     if count and count > 0 and uses[id] == nil then
-        local total = scalar(itemAPI(C_Item.GetItemCount, id, false, true, false, false), "number")
+        local total = itemCount(id,true)
         uses[id] = total and total >= count and total == math.floor(total) and total or false
-        if uses[id] and total > count then observedMultiUse[id] = true end
+        if not ns.preview and uses[id] and total > count then observedMultiUse[id] = true end
     end
     return uses[id]
 end
 
 local function displayStock(row)
-    local first = row.first
+    local first = row.first or (row.packed and row.recommended)
     row.stacks = first and (readUses(first) or counts[first]) or 0
     if row.second then readUses(row.second) end
 end
@@ -411,7 +423,7 @@ local function usable(id,slot)
     for _,v in ipairs(allowed) do if classIDs[class]==v then match=true; break end end
     if not match then return false end
     if class=="DRUID" then
-        local power = UnitPowerType and scalar(UnitPowerType("player"),"number")
+        local power = playerPower()
         if id==7676 then return power==3 end
         if id==13442 or id==5633 or id==5631 then return power==1 end
     end
@@ -471,9 +483,13 @@ local function enabled(row,id)
     return category=="core" or options[category]==true
 end
 
+local function natural(id)
+    return id and id>=274273 and id<=274276
+end
+
 local function choose(row,covered,preferredAura,reorder,occupied)
     local list,slot=row.list,row.cfg.slot
-    local first, second, unknown, matching
+    local first, second, unknown, matching, packed
     local best,backup=-1,-1
     for _,id in ipairs(list) do
         local renew=preferredAura and itemAura[id]==preferredAura and preferredAura
@@ -486,7 +502,9 @@ local function choose(row,covered,preferredAura,reorder,occupied)
                 if not item then
                     unknown = true
                 elseif item.required <= level then
-                    if preferredAura and itemAura[id]==preferredAura and not matching then
+                    if natural(id) and not regional and options.regionalMode~=2 then
+                        if options.showMissing and not packed then packed=id end
+                    elseif preferredAura and itemAura[id]==preferredAura and not matching then
                         matching=id
                     elseif reorder then
                         local score=remainingScore(id,covered)
@@ -508,12 +526,13 @@ local function choose(row,covered,preferredAura,reorder,occupied)
     end
     if matching then return matching,first end
     if first or unknown or not options.showMissing then return first,second end
+    if packed then return nil,nil,packed end
     local shopping,shoppingScore=nil,-1
     -- Keep shopping suggestions separate from stock so missing items never become click actions.
     for _,id in ipairs(list) do
         local source=supplemental[id]
         -- Quest requirements apply only to acquisition hints.
-        if enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not source or level>=source.obtainLevel)
+        if (not natural(id) or stock(id)==0) and enabled(row,id) and not (occupied and occupied[ns.recommendations.groups[id]]) and (not source or level>=source.obtainLevel)
             and (not covered or addsRecommendation(id,covered)) and usable(id,slot) then
             local item=itemData(id)
             if not item then return nil,nil,shopping end
@@ -534,7 +553,7 @@ function core.eachAlternative(row,visit)
         if id~=row.first and id~=row.second and id~=row.recommended and enabled(row,id)
             and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) then
             local count=stock(id)
-            if count and (count>0 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
+            if count and (count>0 or row.cfg.index==6 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
                 local item=itemData(id)
                 if item and item.required<=level then visit(id,item.name,count) end
             end
@@ -550,6 +569,7 @@ end
 local waitingWeapons = {}
 local function weaponType(slot)
     waitingWeapons[slot] = nil
+    if ns.preview then return ns.preview.weapons[slot] end
     local link = scalar(GetInventoryItemLink("player", slot), "string")
     if link then
         local _, _, _, _, _, kind, sub = itemAPI(C_Item.GetItemInfoInstant, link)
@@ -566,6 +586,13 @@ end
 
 -- Prefer verified Hyjal map IDs and fall back to zone names when instances lack map data.
 local function inRegion()
+    if GetInstanceInfo then
+        local _,instanceType,_,_,_,_,_,mapID=GetInstanceInfo()
+        mapID=scalar(mapID,"number")
+        if mapID==2981 or mapID==3052 then return true end
+        instanceType=scalar(instanceType,"string")
+        if mapID==534 or (mapID and mapID>0 and (instanceType=="raid" or instanceType=="party")) then return false end
+    end
     local map = C_Map and C_Map.GetBestMapForUnit and scalar(C_Map.GetBestMapForUnit("player"), "number")
     for _ = 1, 8 do
         if map == 2482 then return true end
@@ -579,6 +606,80 @@ local function inRegion()
     local zone = GetZoneText and scalar(GetZoneText(),"string")
     return regionalNames[real] or regionalNames[zone] or (nativeName and (nativeName==real or nativeName==zone))
 end
+-- Camelot character-sheet skill lines; a missing weapon or restricted field leaves the guide order intact.
+local skillLines={[0]=44,[1]=172,[2]=45,[3]=46,[4]=54,[5]=160,[6]=229,[7]=43,[8]=55,[10]=136,[13]=162,[15]=173,[16]=176,[18]=226}
+local function handGap(slot,target,rating,modifier)
+    if not (C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and GetInventoryItemID and C_Item.GetItemInfoInstant) then return end
+    local id=scalar(GetInventoryItemID("player",slot),"number")
+    if not id then return end
+    local _,_,_,_,_,kind,sub=C_Item.GetItemInfoInstant(id)
+    local line=scalar(kind,"number")==2 and skillLines[scalar(sub,"number")]
+    local info=line and record(C_SkillInfo.GetSkillLineInfoByID(line))
+    local skill=info and scalar(info.rank,"number")
+    local bonus=info and scalar(info.modifier,"number")
+    if not skill or not bonus or not modifier then return end
+    local flat=scalar(modifier(),"number")
+    if not flat then return end
+    local diff=target*5-skill-bonus
+    return 5+diff*(diff>10 and 0.2 or 0.1)-rating-flat
+end
+
+local function hitGain()
+    if ns.preview or InCombatLockdown() or effectUnknown or partialEffects or not (UnitCanAttack and UnitIsPlayer and GetCombatRatingBonus)
+        or scalar(UnitCanAttack("player","target"),"boolean")~=true or scalar(UnitIsPlayer("target"),"boolean")~=false then return end
+    local target=scalar(UnitLevel("target"),"number")
+    if target==-1 and level==60 then target=63 end
+    if not target or target<1 then return end
+    local gap
+    if role=="caster" and CR_HIT_SPELL and GetSpellHitModifier then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_SPELL),"number")
+        local flat=scalar(GetSpellHitModifier(),"number")
+        local diff=target-level
+        if rating and flat then gap=(diff>=3 and 17 or math.max(0,4+diff))-rating-flat end
+    elseif role=="ranged" and CR_HIT_RANGED then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_RANGED),"number")
+        if rating then gap=handGap(18,target,rating,GetRangedHitModifier) end
+    elseif role=="melee" and class=="ROGUE" and CR_HIT_MELEE then
+        local rating=scalar(GetCombatRatingBonus(CR_HIT_MELEE),"number")
+        if rating then
+            gap=handGap(16,target,rating,GetHitModifier)
+            if weapons[17] then
+                local off=handGap(17,target,rating,GetOffhandHitModifier)
+                if not gap or not off then return end
+                gap=math.max(gap,off)+19
+            end
+        end
+    end
+    if gap then
+        if regional and effects[6] and effects[6].spell==1293740 then gap=gap+2 end
+        return math.max(0,math.min(2,gap))
+    end
+end
+
+local function flaskList(row)
+    local rules=row.displayRules
+    if not rules then
+        -- Manual roles may differ from the active tree. Equivalent plans use a stable representative.
+        local representative
+        for key,id in pairs(profileIDs) do
+            if id==profileID and (not representative or key<representative) then representative=key end
+        end
+        local rows=ns.recommendations.profiles[representative]
+        rules=rows and rows[6]
+    end
+    row.hitGain=hitGain()
+    row.inFlaskRegion=regional==true
+    local order={}
+    local capped
+    for _,id in ipairs(rules and rules.order or row.list or {}) do
+        if not natural(id) or options.regionalMode~=3 then
+            if id==274273 and row.hitGain==0 then capped=id else order[#order+1]=id end
+        end
+    end
+    if capped then order[#order+1]=capped end
+    return order
+end
+
 local function evaluate(row)
     if debugEnabled then stats.evaluations = stats.evaluations + 1 end
     local cfg=row.cfg
@@ -586,10 +687,11 @@ local function evaluate(row)
     row.rules=specRows and specRows[cfg.index]
     row.displayRules=displayRules and displayRules[cfg.index]
     row.list=row.rules and ((level==60 and row.rules.measured) or row.rules.order) or entry and lists[math.floor(entry/128)]
+    if cfg.index==6 then row.list=flaskList(row) end
     row.priority=entry and entry%128 or 99
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
     local allowed=eligible(cfg)
-    row.activeCoat,row.coatItem=nil,nil
+    row.activeCoat,row.coatItem,row.packed=nil,nil,nil
     -- Only offer chili to shadow priests when carried or already active.
     if cfg.index==51 and role=="caster" then
         local count=stock(12217)
@@ -621,7 +723,11 @@ local function evaluate(row)
         -- Resolve the active buff separately from items available for use.
         if allowed and (entry or row.rules) and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
             row.offer,row.alt,row.purchase=choose(row,nil,row.effect and row.effect.spell,nil,nil)
-            if cfg.slot and not cfg.imbue then
+            if natural(row.purchase) and (stock(row.purchase) or 0)>0 then
+                row.packed=true
+                row.reason=row.reason or L.flaskPacked
+            end
+            if cfg.slot then
                 local coat,item=ns.matchingCoating(row)
                 if item then row.activeCoat,row.coatItem=coat,item end
             end
@@ -711,8 +817,8 @@ local function resolve()
         row.show,row.first,row.second,row.recommended=show,first,second,purchase
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
             or row.cfg.kind=="special" or row.cfg.tracksEffect
-        row.missing=purchase~=nil and not row.effect and not first and not (tracksBuff and (effectUnknown or partialEffects))
-        local item,effect=metadata[first or purchase] or (row.coatItem and itemData(row.coatItem)),row.effect
+        row.missing=purchase~=nil and not row.packed and not row.effect and not first and not (tracksBuff and (effectUnknown or partialEffects))
+        local item,effect=(row.coatItem and itemData(row.coatItem)) or metadata[first or purchase],row.effect
         row.name=effect and (effect.name or L.known:format(effect.spell)) or item and item.name or L[row.cfg.label]
         row.icon=effect and (effect.icon or row.cfg.icon or 134400) or item and item.icon or row.cfg.icon or 134400
         displayStock(row)
@@ -724,6 +830,7 @@ local routing = {
     PLAYER_REGEN_DISABLED="lock", PLAYER_LEVEL_UP="level", PLAYER_EQUIPMENT_CHANGED="weapon", PLAYER_REGEN_ENABLED="regen",
     TRAIT_CONFIG_UPDATED="talent", PLAYER_TALENT_UPDATE="talent", ACTIVE_TALENT_GROUP_CHANGED="talent",
     UPDATE_SHAPESHIFT_FORM="form", UNIT_AURA="form", UNIT_DISPLAYPOWER="form",
+    PLAYER_TARGET_CHANGED="flask", COMBAT_RATING_UPDATE="flask", UNIT_STATS="flask", SKILL_LINES_CHANGED="flask",
     ZONE_CHANGED="zone", ZONE_CHANGED_INDOORS="zone", ZONE_CHANGED_NEW_AREA="zone",
     GET_ITEM_INFO_RECEIVED="info", WEAPON_ENCHANT_CHANGED="enchant", WEAPON_SLOT_CHANGED="enchant"
 }
@@ -738,6 +845,8 @@ core.routing = routing
 
 function core.collect(name, arg, success)
     local flag = routing[name]
+    if ns.preview and flag~="info" and flag~="regen" and flag~="lock" then return end
+    if name=="UNIT_STATS" and scalar(arg,"string")~="player" then return end
     if name == "ITEM_COUNT_CHANGED" then
         local id = scalar(arg,"number")
         if id and counts[id] == nil then return end
@@ -777,7 +886,8 @@ function core.collect(name, arg, success)
         end
     elseif flag == "weapon" then
         local slot = scalar(arg,"number")
-        if slot and slot ~= 16 and slot ~= 17 then return end
+        core.dirty.flask=true
+        if slot and slot ~= 16 and slot ~= 17 then return true end
         if slot then core.dirty[slot] = true else core.dirty.weapon = true end
     elseif flag == "level" then
         core.dirty.newLevel = scalar(arg,"number")
@@ -793,12 +903,13 @@ local function usesReceivedItem(list, loaded)
 end
 
 function core.update(adapter)
-    local cfg = adapter.settings()
+    local cfg = ns.preview and ns.preview.options or adapter.settings()
     local d = core.dirty
     core.dirty = {}
     local previousLanguage = L
     L = adapter.locale()
     local languageChanged = previousLanguage ~= L
+    if ns.preview and languageChanged then ns.refreshPreviewLanguage() end
     local optionsChanged = d.config
     options = cfg
     core.taintLog = cfg.taintDiagnostics
@@ -813,7 +924,7 @@ function core.update(adapter)
     end
     if d.world then
         domain = "world"
-        class = playerClass("player")
+        class = ns.preview and ns.preview.class or playerClass("player")
         wipe(pending)
         wipe(metadata)
         wipe(missingIcons)
@@ -827,7 +938,7 @@ function core.update(adapter)
         wipe(failed)
         -- Recount only items inspected by the previous priority calculation.
         for id,before in pairs(counts) do
-            local count=scalar(itemAPI(C_Item.GetItemCount,id,false,false,false),"number") or false
+            local count=itemCount(id,false) or false
             counts[id]=count
             if (count==false)~=(before==false) or ((count or 0)>0)~= ((before or 0)>0) then
                 changed=true
@@ -865,9 +976,9 @@ function core.update(adapter)
     if d.world or d.talent or d.form or optionsChanged then profile=currentProfile() end
     if previousProfile~=profile or optionsChanged then wipe(counts) end
     domain = "level"
-    if d.world or d.level then level = d.newLevel or scalar(UnitLevel("player"),"number") or 1 end
+    if d.world or d.level then level = ns.preview and 60 or d.newLevel or scalar(UnitLevel("player"),"number") or 1 end
     domain = "zone"
-    if d.world or d.zone then regional = inRegion() end
+    if d.world or d.zone then regional = not ns.preview and inRegion() end
     domain = "weapon"
     for slot = 16, 17 do
         if d.world or d.weapon or d[slot] then weapons[slot] = weaponType(slot) end
@@ -887,11 +998,12 @@ function core.update(adapter)
             or (d.bag and rule.index==51)
             or (d.bag and D.chiliSupport[profileID] and D.chiliSupport[profileID][rule.index])
             or (d.form and rule.kind=="burst") or (d.effects and (rule.kind=="food" or rule.kind=="long" or rule.kind=="special" or rule.kind=="flask" or (rule.kind=="burst" and rule.tracksEffect)))
-            or (rule.regional and d.zone)
+            or (rule.index==6 and (d.zone or d.flask or d.weapon or d[16] or d[17]))
             or (rule.slot and (d.weapon or d[rule.slot] or d.enchant or d.regen or d.lock)) or usesReceivedItem(row.list,d.loaded)
         if needs then evaluate(row) end
     end
     resolve()
+    if d.world and not ns.preview then ns.previewDisarmed=nil end
     domain = nil
     timedEnd(start)
 end
@@ -906,6 +1018,13 @@ core.readable, core.scalar, core.record = readable, scalar, record
 function core.partial()
     return effectUnknown or partialEffects
 end
+function core.resetInputs()
+    core.dirty={world=true}
+    wipe(restricted)
+    shadowPresent,shadowInstance=nil,nil
+    wipe(core.coatings)
+end
+
 function core.preset()
     return class, tree, role
 end

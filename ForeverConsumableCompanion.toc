@@ -19,6 +19,7 @@ Shared/Engine.lua
 Shared/WeaponEnchants.lua
 Shared/Actions.lua
 Shared/Panel.lua
+Shared/Preview.lua
 UI.lua
 Settings.lua
 Minimap.lua
