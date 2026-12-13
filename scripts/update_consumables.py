@@ -219,6 +219,8 @@ def build(upstream, src, overrides):
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
             if row == 6:
                 order = overrides["flaskOrders"][key]
+                if set(fields.get("flaskId", [])) - set(order) - {0}:
+                    raise ValueError(f"Review new upstream flask for {key}")
                 if len(order) != len(set(order)) or any(
                         i not in by_id or not d.itemAura[i] or d.auraIndex[d.itemAura[i]].group != "flask"
                         for i in order):

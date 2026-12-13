@@ -27,6 +27,11 @@ config()
 send("PLAYER_ENTERING_WORLD")
 visible(1)
 assert(row.missing and row.recommended==274274 and not row.button:GetAttribute("item1"))
+world.bag={[274274]=2}
+send("BAG_UPDATE_DELAYED")
+visible(1)
+assert(row.recommended==274274 and row.packed and row.stacks==2 and not row.missing and not row.first)
+assert(not row.button:GetAttribute("item1"))
 world.bag={[13511]=1,[274274]=1}
 send("BAG_UPDATE_DELAYED")
 assert(row.first==13511 and not row.inFlaskRegion)
