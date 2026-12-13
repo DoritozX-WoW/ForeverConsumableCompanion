@@ -287,6 +287,8 @@ ns.recommendations = {
         [13453]="29/0",
         [13454]="13/126",
         [17708]="13/16",
+        [20004]="161/0",
+        [20007]="85/0",
         [21546]="13/2",
         [246948]="99/0",
         [247754]="13/126",
@@ -1233,6 +1235,14 @@ d.itemAura[17708]=21920
 d.recommendationStats[17708]={[42]=15}
 d.auraIndex[21920]=d.auraIndex[21920] or {nodes={42},stats={}}
 d.auraIndex[21920].stats[42]=15
+d.itemAura[20004]=24361
+d.recommendationStats[20004]={[22]=20}
+d.auraIndex[24361]=d.auraIndex[24361] or {nodes={22},stats={}}
+d.auraIndex[24361].stats[22]=20
+d.itemAura[20007]=24363
+d.recommendationStats[20007]={[25]=12}
+d.auraIndex[24363]=d.auraIndex[24363] or {nodes={25},stats={}}
+d.auraIndex[24363].stats[25]=12
 d.classLimits[20844]=d.classLimits[20844] or {4}
 d.itemAura[21151]=25804
 d.auraIndex[25804]={nodes={50},stats={[50]=15},group="rum"}
@@ -1384,6 +1394,8 @@ ns.recommendations.enchants={
     [20745]=2624,
     [20746]=2626,
     [20747]=2625,
+    [20748]=2629,
+    [20749]=2628,
     [20750]=2627,
     [20844]=2630,
     [277500]=8716,
