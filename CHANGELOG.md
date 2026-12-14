@@ -1,3 +1,17 @@
+# v0.2.4
+
+## English
+
+- Enable **Hide active buff icons** in `/fcc` or in the FCC group's **Custom Options** in ForeverAuras. It is off by default. Active buffs and coatings hide along with their timers and warning glows. The remaining icons close the gaps. Eligible reminders return when the effects end.
+- Elemental Sharpening Stone now appears for Retribution and Protection paladins. All 11 melee and tank profiles can see the stone for each eligible hand. It uses a free right-click slot when another coating takes priority. If both clicks are assigned, hover to check stock. Enable out-of-stock hints for shopping suggestions.
+- Preview Elemental Sharpening Stone on either hand in developer preview. The addon and WA retain existing settings and share the same recommendation rules.
+
+## 简体中文
+
+- 新增「隐藏已生效的增益图标」，默认不勾选。在独立插件 `/fcc` 设置或 ForeverAuras 的 FCC 根组「自定义选项」中开启。已生效的增益及涂层图标、倒计时和临期发光一起隐藏，其余图标自动补位。效果结束后，仍符合推荐条件的图标会重新出现。
+- 补齐惩戒骑和防骑的元素磨刀石推荐。共 11 种近战与坦克专精及形态可按主副手查看。其他涂层优先时，有货的元素磨刀石可用空闲右键位。两个按键都已绑定时，悬停可查看库存。开启缺货提示后可查看采购建议。
+- 开发者预览可分别模拟主副手的元素磨刀石。独立插件和 WA 沿用已有配置，共用同一套推荐规则。
+
 # v0.2.3
 
 ## English
