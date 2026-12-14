@@ -24,6 +24,8 @@ function ns.newPanelLayout(rows)
         local fixedRows=config.layoutMode==2
         local heightPerRow=size+caption
         local lines,width=0,0
+        local now=config.hideActiveBuffs and GetTime()
+        self.hiddenExpiry=nil
         wipe(sections[1]); wipe(sections[2])
         wipe(covered[16]); wipe(covered[17])
         for _,r in ipairs(self.order) do
@@ -36,6 +38,17 @@ function ns.newPanelLayout(rows)
                 local slot=r.cfg.slot
                 r.nextCoat=r.nextVisible and ns.uncoveredCoating(ns.engine.coatings[slot],covered[slot]) or nil
                 r.nextVisible=r.nextCoat~=nil
+            end
+            -- Filter after matching weapon layers so a hidden oil cannot reappear as a status icon.
+            if r.nextVisible and config.hideActiveBuffs then
+                local active=r.effect or r.activeCoat or (r.nextCoat and r.nextCoat.active and r.nextCoat)
+                if active then
+                    r.nextVisible=false
+                    local expires=active.expires
+                    if not ns.preview and expires and expires>now and (not self.hiddenExpiry or expires<self.hiddenExpiry) then
+                        self.hiddenExpiry=expires
+                    end
+                end
             end
             if r.nextVisible then
                 local section=sections[config.separateWeapons~=false and r.cfg.slot and 2 or 1]

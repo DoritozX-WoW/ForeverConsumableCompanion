@@ -61,7 +61,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertEqual(rows["4"]["order"], [12460])
             if key == "11347/melee":
                 checks[25] = 250341
-            if key == "11363/melee":
+            if role in ("melee","tank","tankcaster"):
                 checks.update({17:18262,18:18262})
             if tree in ("11559","11541"):
                 checks[52] = 3824

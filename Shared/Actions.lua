@@ -336,7 +336,8 @@ function ns.bind(row, region)
     local options = ns.config
     if row.cfg.mode == "buff" then return end
     local b=row.button
-    local shown=ns.panelShown~=false and row.show
+    local hidden=ns.panelShown==false or (row.show and row.panelVisible==false)
+    local shown=not hidden and row.show
     if not shown and not b then return end
     if not region then return end
     local slot=row.cfg.slot
@@ -345,7 +346,7 @@ function ns.bind(row, region)
     local second=not manual and row.second or nil
     local target=options.coatingClickMode==1 and slot or nil
     local combat=InCombatLockdown()
-    if ns.panelShown==false then
+    if hidden then
         if b and not (combat and (region:IsProtected() or b:IsProtected())) then
             if not b.panelHidden then b:EnableMouse(false); b:Hide(); b.panelHidden=true end
             -- Retain only current bindings while hidden so a legal combat click can resume.

@@ -15,7 +15,12 @@ local function mount(env, index, root, factory)
         function ns.diagnostic(message)
             if ns.config.taintDiagnostics then print(ns.locale().diag:format(message)) end
         end
-        local grid
+        local grid,expiryTimer,deadline
+        local function refreshExpired()
+            expiryTimer,deadline=nil,nil
+            ns.engine.dirty.effects,ns.engine.dirty.enchant=true,true
+            ns.schedule()
+        end
         ns.adapter={
             settings=function() return ns.config end,
             locale=ns.locale,
@@ -29,6 +34,12 @@ local function mount(env, index, root, factory)
                     end
                 end
                 grid:update(ns.config,0,ns.regions,blocked)
+                -- Hidden states have no visible countdown to drive an expiry refresh.
+                if grid.hiddenExpiry~=deadline then
+                    if expiryTimer then expiryTimer:Cancel() end
+                    expiryTimer,deadline=nil,grid.hiddenExpiry
+                    if deadline then expiryTimer=C_Timer.NewTimer(math.max(.01,deadline-GetTime()),refreshExpired) end
+                end
                 ns.panelShown=grid.shown
                 for i,region in pairs(ns.regions) do ns.bind(ns.engine.rows[i],region) end
                 ns.refreshTooltip()
@@ -105,6 +116,7 @@ local function mount(env, index, root, factory)
         end
         function ns.stop()
             if frame.instance~=ns then return end
+            if expiryTimer then expiryTimer:Cancel() end
             for i in pairs(ns.regions) do detach(i) end
             ns.unregisterPreview()
             frame:UnregisterAllEvents()

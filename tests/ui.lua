@@ -15,7 +15,7 @@ local function assertLabels()
     local L=ns.locale()
     assert(stringsByText(body,L.productIntro))
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showPanel","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "showPanel","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","locked","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -27,8 +27,8 @@ local function assertLabels()
     controlByText(L.statsButton)
 end
 
--- Toggle categories through the actual checkboxes and notify the shared engine.
-for _,key in ipairs({"showDefensive","showSpecial","showCombat"}) do
+assert(ns.config.hideActiveBuffs==false)
+for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
     for _,child in ipairs(body.children) do

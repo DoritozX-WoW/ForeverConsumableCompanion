@@ -51,6 +51,7 @@ def generate():
     controls["config"] = {key: root["config"][key] for key in keys}
     panel_options = [
         dict(key="showPanel", type="toggle", default=True, name="显示消耗品面板 / Show consumable panel"),
+        dict(key="hideActiveBuffs", type="toggle", default=False, name="隐藏已生效的增益图标 / Hide active buff icons"),
         dict(key="layoutMode", type="select", default=1, name="网格排列方式 / Grid layout",
              values={"1":"固定列数 / Fixed columns", "2":"固定行数 / Fixed rows"}),
         dict(key="maxColumns", type="range", default=8, min=1, max=30, step=1, name="每组列数 / Columns per group"),

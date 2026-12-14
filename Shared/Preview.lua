@@ -6,10 +6,10 @@ local trees={
     MAGE={11582,11594,11601}, WARLOCK={11629,11636,11637}, DRUID={11328,11347,11347,11340},
 }
 local gear={{[16]=10},{[16]=7,[17]=7},{[16]=7},{}}
-local enchantItems={false,3824,20750,12404,8928}
+local enchantItems={false,3824,20750,12404,8928,18262}
 local fields={"class","spec","bag","buff","weapon","main","off"}
 local labels={"previewClass","previewSpec","previewBag","previewBuff","previewWeapon","previewMain","previewOff"}
-local enchantLabels={"previewNone","previewShadow","previewWizard","previewStone","previewPoison"}
+local enchantLabels={"previewNone","previewShadow","previewWizard","previewStone","previewPoison","elemental"}
 local choices={class=classes,bag={"previewEmpty","previewFull"},buff={"previewNone","previewActive","previewExpiring"},
     weapon={"previewTwo","previewDual","previewSingle","previewNoWeapon"},main=enchantLabels,off=enchantLabels}
 

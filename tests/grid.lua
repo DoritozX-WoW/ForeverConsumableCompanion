@@ -52,4 +52,13 @@ for n=0,52 do
         end
     end
 end
-print("PASS 0-52 visible icons, both grid modes, 1-30 limits, gaps, captions and separate weapon sections")
+for i,r in ipairs(rows) do r.show=i<=3 end
+local config={hideActiveBuffs=true,separateWeapons=false,maxColumns=2}
+grid:update(config,0)
+rows[2].effect={}
+grid:update(config,0,nil,true)
+assert(grid.pending and rows[2].panelVisible)
+grid:update(config,0)
+assert(not grid.pending and not rows[2].panelVisible and grid.height==40)
+assert(rows[1].panelX==-23 and rows[3].panelX==23 and rows[1].panelY==rows[3].panelY)
+print("PASS 0-52 visible icons, both grid modes, active buff filtering, combat deferral and separate weapon sections")

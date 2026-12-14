@@ -9420,6 +9420,22 @@
      "7965": "Alternative"
     }
    },
+   "17": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
+    }
+   },
+   "18": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
+    }
+   },
    "19": {
     "order": [
      8411,
@@ -9952,6 +9968,22 @@
      "3240": "Alternative",
      "3241": "Alternative",
      "7965": "Alternative"
+    }
+   },
+   "17": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
+    }
+   },
+   "18": {
+    "order": [
+     18262
+    ],
+    "tiers": {
+     "18262": "Situational"
     }
    },
    "19": {

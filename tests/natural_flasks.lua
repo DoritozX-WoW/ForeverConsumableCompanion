@@ -23,6 +23,7 @@ world.combat,world.auraLocked=false,false
 world.bag,world.enchant,world.auras={},{},{}
 ns.config.showMissing,ns.config.regionalMode,ns.config.roleMode=true,1,1
 world.class,world.tree="HUNTER",11371
+assert(ns.config.hideActiveBuffs==false)
 config()
 send("PLAYER_ENTERING_WORLD")
 visible(1)
@@ -56,6 +57,25 @@ for _,spell in ipairs({17626,1293740,1293741,1293742,1293743}) do
     send("ZONE_CHANGED_NEW_AREA")
     assert(row.effect.spell==spell and not row.inFlaskRegion)
 end
+-- Hidden flasks retain their effect and expire even without a removal event.
+ns.config.hideActiveBuffs=true
+config()
+visible(0)
+assert(row.show and row.effect.spell==1293743 and not row.button:IsShown() and not row.button.mouseEnabled)
+assert(client.alarm().time==GetTime()+180)
+ns.config.hideActiveBuffs=false
+config()
+visible(1)
+assert(row.button:IsShown() and row.button.mouseEnabled)
+ns.config.hideActiveBuffs=true
+config()
+visible(0)
+world.auras={}
+client.advance()
+visible(1)
+assert(not row.effect and row.missing and row.button:IsShown() and not client.alarm())
+ns.config.hideActiveBuffs=false
+config()
 world.auras={}
 world.class,world.tree,world.map="MAGE",11594,2482
 world.bag={[274273]=2,[274274]=1}
