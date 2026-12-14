@@ -12,6 +12,8 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 
 To see only effects that still need attention, enable **Hide active buff icons** in `/fcc` or in the FCC root group's **Custom Options** in ForeverAuras. This setting is off by default. Active food buffs, elixirs, flasks and weapon coatings disappear from the grid along with their countdowns and warning glows. The remaining icons close the gaps. When an effect ends, its icon returns if it still qualifies.
 
+Melee and tank profiles include **Elemental Sharpening Stone** for each eligible hand. If it is the only coating in your bags, its own icon appears. If another coating takes priority, an available right-click slot offers the stone. When both clicks are assigned, hover to check stock. Enable out-of-stock hints to see it as a shopping option.
+
 ## Developer preview
 
 Open `/fcc test` out of combat. Choose a class and specialization, inventory, buff timing, weapon setup and separate enchants for each hand. FCC runs its regular recommendations against a level-60 sample character. Every simulated item button is unbound. The panel title shows the simulated character. Choose **Exit preview** or use `/fcc test off` to refresh your real character. Reloading also ends the session. With the WA alone, open **Settings → AddOns → FCC · Developer Preview**. When both updated hosts are loaded, one panel controls both.

@@ -76,6 +76,9 @@ def exercise():
                 entry.scripts.OnClick(entry)
                 client.drain()
             end
+            pick(1,1); pick(2,2); pick(5,2); pick(6,6); pick(7,6)
+            assert(ns.engine.rows[17].activeCoat.id==2506 and ns.engine.rows[18].activeCoat.id==2506)
+            disarmed()
             pick(1,7); pick(2,2); pick(3,1); pick(4,3); pick(5,2); pick(6,3); pick(7,3)
             assert(ns.previewTitle():find(ns.locale().tree11594,1,true))
             ns.config.language=3;change();client.drain()

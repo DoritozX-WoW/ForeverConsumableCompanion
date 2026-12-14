@@ -113,4 +113,68 @@ apply({layer(temporary,SECRET,50)})
 visible({[32]=false,[43]=50,[47]=false})
 apply(SECRET)
 visible({[32]=false,[43]=false,[47]=false})
+
+local function tooltipHasStone(row)
+    local b=row.button
+    b.scripts.OnEnter(b)
+    local found=table.concat(client.lines(),"\n"):find("18262",1,true)
+    b.scripts.OnLeave(b)
+    return found
+end
+local rows=ns.engine.rows
+for _,profile in ipairs({
+    {"WARRIOR",11650},{"WARRIOR",11657},{"WARRIOR",11670},
+    {"ROGUE",11580},{"ROGUE",11573},{"ROGUE",11572},{"SHAMAN",11363},
+    {"PALADIN",11541},{"PALADIN",11559},{"DRUID",11347,3},{"DRUID",11347,1},
+}) do
+    world.power=profile[3] or 0
+    setup(profile[1],profile[2],7,4,{[18262]=2})
+    visible({[17]=false,[18]=false})
+    for i=17,18 do
+        assert(rows[i].first==18262 and rows[i].button:GetAttribute("item1")=="item:18262")
+        assert(rows[i].button:GetAttribute("target-slot1")==i-1)
+    end
+    ns.config.showMissing=true
+    world.bag={}
+    change();send("BAG_UPDATE_DELAYED")
+    local hands=0
+    for _,row in ipairs(rows) do
+        if row.panelVisible and row.cfg.kind=="coat" and not row.cfg.imbue then
+            assert(row.missing and tooltipHasStone(row) and not row.button:GetAttribute("item2"))
+            hands=hands+1
+        end
+    end
+    assert(hands==2)
+end
+setup("WARRIOR",11657,7,4,{[12404]=2,[12643]=2,[18262]=2})
+visible({[13]=false,[16]=false})
+for _,i in ipairs({13,16}) do
+    local row=rows[i]
+    assert(row.second==18262 and row.button:GetAttribute("item2")=="item:18262")
+    assert(row.button:GetAttribute("target-slot2")==row.cfg.slot)
+    if states then assert(states[i][""].alternateID==18262) end
+end
+world.bag[7964]=1
+send("BAG_UPDATE_DELAYED")
+assert(rows[13].second==7964 and tooltipHasStone(rows[13]))
+world.bag[18262]=nil
+send("BAG_UPDATE_DELAYED")
+assert(not tooltipHasStone(rows[13]) and not rows[16].button:GetAttribute("item2"))
+apply({layer(temporary,2506,80)},{layer(temporary,2506,70)})
+visible({[17]=80,[18]=70})
+ns.config.hideActiveBuffs=true
+change();client.drain()
+visible({})
+apply({})
+visible({[13]=false,[16]=false})
+ns.config.hideActiveBuffs=false
+world.shield=true
+ns.config.roleMode=4
+setup("PALADIN",11559,8,4,{[18262]=1})
+visible({[17]=false})
+world.shield=false
+ns.config.roleMode=1
+setup("MAGE",11594,7,nil,{[18262]=1})
+visible({})
+print("PASS elemental stones, both hands, melee and tank shopping, occupied bindings, timers and shield exclusion")
 print("PASS visible weapon icons, exact timers, fallback, charges and independent hand/layer coverage")
