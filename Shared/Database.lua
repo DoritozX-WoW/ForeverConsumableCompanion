@@ -687,7 +687,12 @@ for id,plan in ipairs(data.plans) do
     end
     if id==5 then extendPlan(id,5,{13935,13933},9) end
     if tank then extendPlan(id,4,{12460,246948,12820},10) end
-    if id==4 or id==5 then extendPlan(id,52,{3824},28) end
+    if id==4 or id==5 then
+        extendPlan(id,52,{3824},28)
+        -- Keep the paladin presets first and allow an elemental stone on either eligible hand.
+        extendPlan(id,17,{18262},34)
+        extendPlan(id,18,{18262},35)
+    end
     if id==6 or id==21 then plan[6]=31*128+plan[6]%128 end
     if id==12 then extendPlan(id,6,{13511,13510},10) end
     if id==1 or id==7 or id==8 then extendPlan(id,6,{13512},10) end

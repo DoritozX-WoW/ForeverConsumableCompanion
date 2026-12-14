@@ -549,6 +549,8 @@ end
 -- Collect other candidates on hover; the action bindings determine what each click uses.
 function core.eachAlternative(row,visit)
     if not row.list then return end
+    local stone=row.elementalAlternative
+    if stone then visit(stone,metadata[stone].name,stock(stone)) end
     for _,id in ipairs(row.list) do
         if id~=row.first and id~=row.second and id~=row.recommended and enabled(row,id)
             and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) then
@@ -813,6 +815,18 @@ local function resolve()
             if not row.effect then show=show and (first~=nil or purchase~=nil) end
         end
         first,second,purchase=show and first or nil,show and second or nil,show and purchase or nil
+        -- The elemental stone competes for the same hand, but has its own list and enchant timer.
+        -- Reuse that row's eligibility checks without replacing an existing binding.
+        row.elementalAlternative=nil
+        if show and row.cfg.kind=="coat" and not row.cfg.imbue and row.cfg.label~="elemental"
+            and (role=="melee" or role=="tank" or role=="tankcaster") then
+            local stone=core.rows[row.cfg.slot==16 and 17 or 18]
+            if first and not second and stone.offer then
+                second=stone.offer
+            else
+                row.elementalAlternative=stone.offer or stone.purchase
+            end
+        end
         row.category=ns.displayClass(row.cfg,role,row.displayRules,(row.effect and row.effectItem) or first or purchase,profileID)
         row.show,row.first,row.second,row.recommended=show,first,second,purchase
         local tracksBuff=row.cfg.kind=="long" or row.cfg.kind=="food" or row.cfg.kind=="flask"
