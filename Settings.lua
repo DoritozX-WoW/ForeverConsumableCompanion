@@ -3,12 +3,13 @@ local fields = {
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
-    {"showMinimap"}, {"showPanel"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
+    {"showMinimap"}, {"showPanel"}, {"hideActiveBuffs"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
 local extra = {
     option_showPanel={"显示消耗品面板","Show consumable panel"},
+    option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
     option_layoutMode={"网格排列方式","Grid layout"},
     layoutMode1={"固定列数","Fixed columns"},
     layoutMode2={"固定行数","Fixed rows"},
@@ -82,7 +83,7 @@ function ns.createSettings()
         if key=="showCombat" then ns.config.combatSubset=nil end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
-            or key=="maxRows" or key=="separateWeapons" then ns.render()
+            or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" then ns.render()
         else ns.configure() end
         if key=="language" then ns.refreshMinimapTooltip() end
         refresh()

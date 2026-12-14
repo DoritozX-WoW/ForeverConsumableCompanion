@@ -48,6 +48,21 @@ end
 setup("PALADIN",11541,8,nil,{[3824]=2})
 apply({layer(temporary,25,90)},{layer(temporary,25,60)})
 visible({[52]=90})
+ns.config.hideActiveBuffs=true
+change();client.drain()
+visible({})
+assert(not ns.engine.rows[52].button:IsShown())
+apply({layer(temporary,99999,45)})
+visible({[52]=false}) -- Hide the active status, not an unrelated recommendation.
+apply(SECRET)
+visible({[43]=false,[52]=false})
+apply({})
+visible({[52]=false})
+assert(ns.engine.rows[52].button:IsShown())
+ns.config.hideActiveBuffs=false
+change();client.drain()
+apply({layer(temporary,25,90)},{layer(temporary,25,60)})
+visible({[52]=90})
 assert(ns.engine.rows[52].button:GetAttribute("item1")=="item:3824")
 if states then assert(states[52][""].alertAt==GetTime()+30)
 else assert(client.alarm().time==GetTime()+30) end

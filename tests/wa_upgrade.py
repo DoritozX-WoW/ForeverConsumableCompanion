@@ -37,6 +37,7 @@ def main(codec):
     for burst,emergency in itertools.product((False,True),repeat=2):
         old={"showBurst":burst,"showEmergency":emergency,"language":3,"expiryWarning":17,"x":37,"scale":1.25}
         addon=client(False,old)
+        assert addon.ns.config.hideActiveBuffs is False
         assert addon.ns.config.showCombat==(burst or emergency)
         assert addon.ns.config.x==37 and addon.ns.config.scale==1.25
         w=client(True)
@@ -90,6 +91,11 @@ def main(codec):
             world.class,world.tree,world.shadow="PRIEST",11622,false
             send("PLAYER_ENTERING_WORLD")
             assert(ns.config.language==3 and ns.config.expiryWarning==17 and root.xOffset==37 and root.scale==1.25)
+            assert(leaf.config.hideActiveBuffs==false and ns.config.hideActiveBuffs==false)
+            button("hideActiveBuffs",true)
+            reloadLeaf()
+            assert(leaf.config.hideActiveBuffs and ns.config.hideActiveBuffs)
+            button("hideActiveBuffs",false)
             assert((not not ns.engine.rows[11].show)==burst)
             assert((not not ns.engine.rows[29].show)==emergency)
             assert(ns.config.showCombat==(burst or emergency))

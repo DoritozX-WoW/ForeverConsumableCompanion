@@ -10,6 +10,8 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 - **What you can use now.** FCC filters candidates by level and stock. When you use the last of a preferred item, an eligible alternative in your bags can take its place. Enable out-of-stock hints to see what to replenish.
 - **When to refresh.** Active buffs dim their icons. A readable timed buff glows in its last 60 seconds by default. If the client restricts buff data, including in PvP, a question mark indicates unknown status or time.
 
+To see only effects that still need attention, enable **Hide active buff icons** in `/fcc` or in the FCC root group's **Custom Options** in ForeverAuras. This setting is off by default. Active food buffs, elixirs, flasks and weapon coatings disappear from the grid along with their countdowns and warning glows. The remaining icons close the gaps. When an effect ends, its icon returns if it still qualifies.
+
 ## Developer preview
 
 Open `/fcc test` out of combat. Choose a class and specialization, inventory, buff timing, weapon setup and separate enchants for each hand. FCC runs its regular recommendations against a level-60 sample character. Every simulated item button is unbound. The panel title shows the simulated character. Choose **Exit preview** or use `/fcc test off` to refresh your real character. Reloading also ends the session. With the WA alone, open **Settings → AddOns → FCC · Developer Preview**. When both updated hosts are loaded, one panel controls both.

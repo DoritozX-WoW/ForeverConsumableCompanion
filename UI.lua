@@ -163,7 +163,7 @@ local function wake()
 end
 
 function ns.render()
-    local now,L,nextTime=GetTime(),ns.locale(),nil
+    local now,L=GetTime(),ns.locale()
     local inCombat=InCombatLockdown()
     if stopPending and not inCombat then stopMoving() end
     if lockPending and not inCombat then ns.applyLock() end
@@ -171,6 +171,7 @@ function ns.render()
     local blocked=layoutBlocked()
     local caption=ns.config.showCategories and labelHeight+labelGap or 0
     grid:update(ns.config,caption,nil,blocked)
+    local nextTime=grid.hiddenExpiry
     ns.panelShown=grid.shown
     if not blocked and not grid.shown and anchor:IsShown() then stopMoving(); anchor:Hide() end
     if not blocked and (anchorWidth~=grid.width or anchorHeight~=grid.height) then

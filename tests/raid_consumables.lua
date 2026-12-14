@@ -44,6 +44,22 @@ for _,mode in ipairs({1,4}) do
     end
     assert(rows[5].effect and rows[5].effect.spell==19705)
     if not states then assert(client.alarm().time==GetTime()+75-ns.config.expiryWarning) end
+    ns.config.hideActiveBuffs=true
+    change();client.drain()
+    for _,index in ipairs({5,49,50,51}) do
+        local row=rows[index]
+        assert(row.show and row.effect and not row.panelVisible)
+        assert(not row.button:IsShown() and not row.button.mouseEnabled)
+        if states then assert(not states[index][""].show) else assert(not row.button.parent:IsShown()) end
+    end
+    assert(rows[6].missing and rows[6].panelVisible)
+    world.auras={}
+    world.bag={[21151]=1}
+    send("UNIT_AURA","player",{isFullUpdate=true})
+    assert(not rows[50].effect and rows[50].panelVisible and rows[50].button:IsShown())
+    assert(not client.alarm())
+    ns.config.hideActiveBuffs=false
+    change();client.drain()
     world.auras={aura(22790,1)}
     world.bag={[21151]=1}
     send("PLAYER_ENTERING_WORLD")
