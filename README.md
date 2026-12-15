@@ -57,4 +57,4 @@ The addon and the WA build consume identical Lua files at the Git commit in `sha
 
 **v0.2.4** adds optional hiding of active buff icons and expands Elemental Sharpening Stone coverage. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
-Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会. The two-row design was adapted from 王政骁’s clickable consumables tracker.
+Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

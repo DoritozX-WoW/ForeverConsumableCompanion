@@ -63,6 +63,12 @@ def generate():
     for option in panel_options:
         controls["authorOptions"][str(len(controls["authorOptions"])+1)] = option
         controls["config"][option["key"]] = option["default"]
+    controls["authorOptions"][str(len(controls["authorOptions"])+1)] = {
+        "type": "description", "fontSize": "medium",
+        "text": ("欢迎在 CurseForge 或新手盒子的 FCC 页面留言，也可以在游戏内联系我。每条反馈我都会认真看，并及时更新光环。\n"
+                 "Leave a comment on FCC’s CurseForge or WCLBox page, or message me in game. "
+                 "I read every comment and update the aura promptly.\n"
+                 f"游戏内联系 / In game  {root['author']}")}
     for node in nodes:
         if node["regionType"] == "dynamicgroup":
             node["customGrow"] = text("Grow.lua")

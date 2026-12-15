@@ -24,6 +24,10 @@ def main(codec):
     native = "return function(data)\n    local growStr"+native+"\nend"
     data=generate()
     root = next(n for n in data.values() if not n.get("parent"))
+    assert all("EoF" in node["author"] for node in data.values())
+    feedback = [opt["text"] for node in data.values() for opt in node.get("authorOptions", {}).values()
+                if opt.get("type") == "description" and "CurseForge" in opt["text"]]
+    assert len(feedback) == 1 and "新手盒子" in feedback[0] and root["author"] in feedback[0]
     assert root["version"] > 5 and all((n["version"], n["semver"]) == (root["version"], root["semver"]) for n in data.values())
     for node in data.values():
         init = node.get("actions", {}).get("init", {}).get("customOnLoad", "")

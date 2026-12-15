@@ -8,6 +8,7 @@ local fields = {
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
+local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
     option_showPanel={"显示消耗品面板","Show consumable panel"},
     option_hideInCombat={"战斗中隐藏消耗品面板","Hide consumable panel in combat"},
@@ -28,6 +29,10 @@ local extra = {
     settingsAfterCombat={"FCC：脱离战斗后打开设置","FCC: Settings will open after combat"},
     productIntro={"魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。",
         "Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."},
+    feedback={
+        "欢迎在 CurseForge 或新手盒子的 FCC 页面留言，也可以在游戏内联系我。每条反馈我都会认真看，并及时更新插件。\n|cffffd100游戏内联系  "..author.."（PVP 部落 · EoF 公会）|r",
+        "Leave a comment on FCC’s CurseForge or 新手盒子 (WCLBox) page, or message me in game. I read every comment and update FCC promptly.\n|cffffd100In game  "..author.." (PvP Horde · EoF)|r",
+    },
     drag={"拖动 FCC 图标组","Drag FCC icons"},
     unlockPanel={"解锁并移动面板","Unlock to move panel"},
     lockPanel={"锁定面板位置","Lock panel position"},
@@ -76,8 +81,7 @@ function ns.createSettings()
     scroll:SetPoint("TOPLEFT",12,-60)
     scroll:SetPoint("BOTTOMRIGHT",-30,12)
     local body = CreateFrame("Frame",nil,scroll)
-    local introHeight = 64
-    body:SetSize(550, introHeight+#fields*44+72)
+    body:SetWidth(550)
     scroll:SetScrollChild(body)
     local redraw = {}
     local refreshing = false
@@ -120,16 +124,26 @@ function ns.createSettings()
     intro:SetWidth(510)
     intro:SetJustifyH("LEFT")
     intro:SetWordWrap(true)
-    redraw[#redraw+1]=function() intro:SetText(ns.locale().productIntro) end
+    local feedback=caption(body)
+    feedback:SetPoint("TOPLEFT",intro,"BOTTOMLEFT",0,-10)
+    feedback:SetWidth(510)
+    feedback:SetJustifyH("LEFT")
+    feedback:SetWordWrap(true)
+    redraw[#redraw+1]=function()
+        local L=ns.locale()
+        intro:SetText(L.productIntro)
+        feedback:SetText(L.feedback)
+        body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()+20+#fields*44+72)
+    end
     for i, field in ipairs(fields) do
         local key = field[1]
-        local y = -introHeight-(i-1)*44
+        local y = -20-(i-1)*44
         local title = caption(body)
-        title:SetPoint("TOPLEFT",0,y)
+        title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
         local show
         if field[4] then
             local slider = CreateFrame("Slider",nil,body,"OptionsSliderTemplate")
-            slider:SetPoint("TOPLEFT",4,y-18)
+            slider:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",4,y-18)
             slider:SetWidth(235)
             slider:SetMinMaxValues(field[2],field[3])
             slider:SetValueStep(field[4])
@@ -147,13 +161,13 @@ function ns.createSettings()
             end
         elseif field[2] then
             local selector = button(body,380)
-            selector:SetPoint("TOPLEFT",0,y-16)
+            selector:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y-16)
             selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
             show=function() selector:SetText(ns.locale()[key..ns.config[key]]) end
         else
             local toggle = CreateFrame("CheckButton",nil,body,"UICheckButtonTemplate")
             toggle:SetSize(24,24)
-            toggle:SetPoint("TOPLEFT",0,y+4)
+            toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y+4)
             title:ClearAllPoints()
             title:SetPoint("LEFT",toggle,"RIGHT",4,0)
             toggle:SetScript("OnClick",function(self) change(key,self:GetChecked()==true) end)
@@ -162,7 +176,7 @@ function ns.createSettings()
         redraw[#redraw+1]=function() title:SetText(ns.locale()["option_"..key]); show() end
     end
     local reset = button(body,160)
-    reset:SetPoint("TOPLEFT",0,-introHeight-#fields*44)
+    reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,-20-#fields*44)
     reset:SetScript("OnClick",function()
         ns.config.x,ns.config.y=0,0
         ns.position()

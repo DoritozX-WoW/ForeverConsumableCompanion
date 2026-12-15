@@ -13,7 +13,14 @@ local function controlByText(text)
 end
 local function assertLabels()
     local L=ns.locale()
-    assert(stringsByText(body,L.productIntro))
+    local intro=assert(stringsByText(body,L.productIntro))
+    local feedback=assert(stringsByText(body,L.feedback))
+    assert(feedback.wrap and feedback.point[2]==intro and feedback.point[3]=="BOTTOMLEFT")
+    for _,term in ipairs({"CurseForge","新手盒子","蓝皮薄肌黄毛","EoF"}) do
+        assert(feedback.text:find(term,1,true),term)
+    end
+    local panelToggle=stringsByText(body,L.option_showPanel).point[2]
+    assert(panelToggle.point[2]==feedback and panelToggle.point[3]=="BOTTOMLEFT")
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
         "showPanel","hideInCombat","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","showMinimap","scale","showCategories","iconSpacing","language"}) do

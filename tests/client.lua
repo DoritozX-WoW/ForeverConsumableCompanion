@@ -32,6 +32,10 @@ local function widget(parent)
     function w:SetScale(scale) self.scale=scale end
     function w:SetMaxLines(n) self.maxLines=n end
     function w:SetWordWrap(v) self.wrap=v end
+    function w:GetStringHeight()
+        local _,breaks=self.text:gsub("\n","")
+        return (breaks+1)*16
+    end
     function w:SetChecked(v) self.checked=v end
     function w:GetChecked() return self.checked end
     function w:HookScript(name,fn)

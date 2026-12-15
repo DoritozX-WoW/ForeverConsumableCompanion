@@ -226,7 +226,7 @@
    "forceEvents": true
   },
   "yOffset": 0,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "desc": "Forever Consumable Companion – Spec-Aware | 魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。 / Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."
  },
  {
@@ -371,7 +371,7 @@
   "conditions": {},
   "information": {},
   "selfPoint": "CENTER",
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "version": 14,
   "semver": "0.2.4",
   "growOn": "fccX fccY"
@@ -502,7 +502,7 @@
    "forceEvents": true
   },
   "authorOptions": {},
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "growOn": "fccX fccY"
  },
  {
@@ -814,7 +814,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 26
  },
  {
@@ -1126,7 +1126,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 27
  },
  {
@@ -1438,7 +1438,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 25
  },
  {
@@ -1750,7 +1750,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 35
  },
  {
@@ -2062,7 +2062,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 42
  },
  {
@@ -2374,7 +2374,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 41
  },
  {
@@ -2686,7 +2686,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 38
  },
  {
@@ -2998,7 +2998,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 2
  },
  {
@@ -3310,7 +3310,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 3
  },
  {
@@ -3622,7 +3622,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 20
  },
  {
@@ -3934,7 +3934,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 21
  },
  {
@@ -4280,7 +4280,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 39
  },
  {
@@ -4626,7 +4626,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 28
  },
  {
@@ -4972,7 +4972,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 5
  },
  {
@@ -5284,7 +5284,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 1
  },
  {
@@ -5596,7 +5596,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 7
  },
  {
@@ -5908,7 +5908,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 9
  },
  {
@@ -6220,7 +6220,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 8
  },
  {
@@ -6431,7 +6431,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 30
  },
  {
@@ -6642,7 +6642,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 32
  },
  {
@@ -6853,7 +6853,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 13
  },
  {
@@ -7064,7 +7064,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 15
  },
  {
@@ -7275,7 +7275,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 36
  },
  {
@@ -7486,7 +7486,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 17
  },
  {
@@ -7692,7 +7692,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 43
  },
  {
@@ -7903,7 +7903,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 31
  },
  {
@@ -8114,7 +8114,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 33
  },
  {
@@ -8325,7 +8325,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 14
  },
  {
@@ -8536,7 +8536,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 16
  },
  {
@@ -8747,7 +8747,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 37
  },
  {
@@ -8958,7 +8958,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 18
  },
  {
@@ -9164,7 +9164,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 44
  },
  {
@@ -9476,7 +9476,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 4
  },
  {
@@ -9788,7 +9788,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 6
  },
  {
@@ -10100,7 +10100,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 10
  },
  {
@@ -10399,7 +10399,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 11
  },
  {
@@ -10594,7 +10594,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 12
  },
  {
@@ -10906,7 +10906,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 19
  },
  {
@@ -11218,7 +11218,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 22
  },
  {
@@ -11530,7 +11530,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 23
  },
  {
@@ -11842,7 +11842,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 24
  },
  {
@@ -12037,7 +12037,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 29
  },
  {
@@ -12349,7 +12349,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 34
  },
  {
@@ -12661,7 +12661,7 @@
   },
   "cooldown": true,
   "cooldownEdge": false,
-  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会",
+  "author": "孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会",
   "_row": 40
  }
 ]
