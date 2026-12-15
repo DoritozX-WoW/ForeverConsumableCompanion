@@ -6,6 +6,12 @@ local function limit(value,default,lo,hi)
     return math.max(lo,math.min(hi,math.floor(value)))
 end
 
+function ns.shouldShowPanel(config)
+    -- Combat only masks visibility. Keep the player's manual choice across transitions.
+    if config.hideInCombat and InCombatLockdown() then return false end
+    return ns.preview~=nil or config.showPanel~=false
+end
+
 function ns.newPanelLayout(rows)
     local grid={order={},shown=true,width=0,height=0}
     for i,row in ipairs(rows) do grid.order[i]=row end
@@ -17,7 +23,7 @@ function ns.newPanelLayout(rows)
     local sections={{},{}}
     local covered={[16]={},[17]={}}
     function grid:update(config,caption,mounted,blocked)
-        local show=ns.preview~=nil or config.showPanel~=false
+        local show=ns.shouldShowPanel(config)
         local columns=limit(config.maxColumns,8,1,30)
         local rowsMax=limit(config.maxRows,2,1,30)
         local gap=limit(config.iconSpacing,6,0,24)
