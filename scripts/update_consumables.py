@@ -157,6 +157,10 @@ def build(upstream, src, overrides):
                 raise ValueError(f"Reviewed aura changed: {i}")
             if "stat" in spec and item["stats"][spec["upstreamStat"]] != spec["stat"][1]:
                 raise ValueError(f"Reviewed stat changed: {i}")
+            if "expectedStats" in spec and {str(k):v for k,v in enumerate(item["stats"]) if v} != spec["expectedStats"]:
+                raise ValueError(f"Reviewed compound effect changed: {i}")
+            if "group" in spec and item.get("groupKey", "").lower() != spec["group"]:
+                raise ValueError(f"Reviewed stacking group changed: {i}")
         elif ("E_ENCHANT_ITEM_TEMPORARY" not in block[0] or item["temporaryEnchant"]["effectId"] != spec["enchant"]
               or item["weaponSubclassMask"] != spec["weaponMask"]):
             raise ValueError(f"Reviewed weapon enchant changed: {i}")

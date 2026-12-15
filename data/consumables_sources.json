@@ -35,7 +35,7 @@
     "11340/healer": "ui/specs/druid/restoration/presets.ts"
   },
   "phase": "CN Hyjal raid opening",
-  "phaseReviewed": "2026-12-13",
+  "phaseReviewed": "2026-12-15",
   "swingTimer": {
     "url": "https://swingtimer.com/data/answers/consumables.json",
     "computed": "2026-12-10",

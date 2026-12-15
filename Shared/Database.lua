@@ -624,13 +624,16 @@ end
 
 -- The reviewed plans are also the manual-role fallback. Extend existing lists without changing shared defaults.
 data.database[49]={index=49,label="minorForce",kind="long",order=149}
-data.database[50]={index=50,label="blackLabel",kind="long",order=150,exclusive="rum"}
+data.database[50]={index=50,label="alcohol",kind="long",order=150,exclusive="rum",note="alcoholNote"}
 data.database[51]={index=51,label="dragonChili",kind="long",order=151}
 data.database[52]={index=52,label="shadowOil",kind="coat",slot=16,exclusive="主手",order=152}
 data.statNames[49],data.statNames[50],data.statNames[53]="minorForce","stamina","rangedAP"
 data.recommendationStats[12460][53]=40
 data.auraIndex[16329].stats[53]=40
-data.auraIndex[22790]={nodes={},stats={},group="rum"}
+-- Other members of the Forever Rum group occupy the slot without becoming shopping suggestions.
+for _,spell in ipairs({20875,22789,25037,25722}) do
+    data.auraIndex[spell]={nodes={},stats={},group="rum"}
+end
 data.reviewRows={}
 data.chiliSupport={}
 local listIDs={}
@@ -673,7 +676,8 @@ for id,plan in ipairs(data.plans) do
     if not plan[20] then extendPlan(id,20,data.lists[17],105) end
     if not plan[21] then extendPlan(id,21,data.lists[18],107) end
     if not plan[22] then extendPlan(id,22,data.lists[19],106) end
-    extendPlan(id,50,{21151},112)
+    -- Only profiles that already seek Spirit prefer Kreeg's over Stamina.
+    extendPlan(id,50,plan[27] and {18284,21151} or {21151,18284},112)
     if physical then extendPlan(id,49,{247755},110) end
     if (physical and id~=2 and id~=22) or id==10 then extendPlan(id,51,{12217},113) end
     if (physical and not tank) or id==10 then

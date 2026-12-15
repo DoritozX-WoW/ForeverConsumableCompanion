@@ -477,6 +477,12 @@ local function remainingScore(id,covered)
 end
 
 local function enabled(row,id)
+    if row.cfg.exclusive=="rum" then
+        local active=groupEffects.rum
+        -- Keep only the matching refresh action, even after the last drink is consumed.
+        if active and itemAura[id]~=active.spell then return false end
+        if id==18284 and not active and not profile[27] and (stock(id) or 0)==0 then return false end
+    end
     local category=ns.displayClass(row.cfg,role,row.displayRules,id,profileID)
     if category=="showCombat" and (options.combatSubset=="burst" or options.combatSubset=="emergency")
         and options.combatSubset~=row.cfg.kind then return false end
@@ -725,6 +731,7 @@ local function evaluate(row)
         -- Resolve the active buff separately from items available for use.
         if allowed and (entry or row.rules) and (not groupEffect or row.effect==groupEffect) and not (effect and effect.external) then
             row.offer,row.alt,row.purchase=choose(row,nil,row.effect and row.effect.spell,nil,nil)
+            if cfg.exclusive=="rum" and row.effect then row.purchase=nil end
             if natural(row.purchase) and (stock(row.purchase) or 0)>0 then
                 row.packed=true
                 row.reason=row.reason or L.flaskPacked
