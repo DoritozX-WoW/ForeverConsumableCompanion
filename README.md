@@ -43,9 +43,11 @@ On upgrade, FCC retains the old burst and emergency selections individually unti
 
 ## Recommendation data
 
-The December 13 CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 214 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
+The December 15 CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 215 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
 
-The December raid review adds role-specific survival, mana, melee procs and coating identification. The beta candidate covers 3,117 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
+**Defensive & Survival Consumables** controls the alcohol slot. Kreeg's Stout Beatdown (+25 Spirit, −5 Intellect) and Rumsey Rum Black Label (+15 Stamina) each last 15 minutes and stack with food and elixirs. When both are in your bags, left-click uses Kreeg's for healers and Shadow Priests or Black Label for other profiles. Right-click uses the other drink. While a drink is active, only the matching refresh is available. Its timer remains visible after the last bottle.
+
+The current version covers 3,149 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
 
 Preset and rule picks guide everyday use. Alternative means a compatible substitute. Situational depends on the encounter. BiS requires a complete comparable study, and Budget requires price evidence. This release ships no simulation percentages. Swing Timer's December 13 web results use a particular build, fight length and baseline; permission to redistribute its consumable results has not been established. The four nature flasks share one slot with ordinary flasks. Hunters can shop for Natural Aggression in town; Shadow defaults to Supreme Power. [28-profile matrix and reproducible simulations](docs/nature-flasks.md) Eligible out-of-stock items can carry a quest, crafting, drop or unconfirmed-source hint. Update and reproduce the data with `python scripts/update_consumables.py --latest --report changes.md`. [Sources, review workflow and limitations](docs/consumable-data.md)
 
