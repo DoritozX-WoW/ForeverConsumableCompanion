@@ -1,6 +1,6 @@
 # Forever consumable data
 
-The current snapshot was reviewed on 2026-12-13 for China's first raid tier. The local game executable reported 1.60.1.71346. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
+The current snapshot was reviewed on 2026-12-15 for China's first raid tier. The local game executable reported 1.60.1.71346. FCC targets interface 16001. The announced opening of the first three raids is December 10 in China. A release date alone does not enable a raid item. Review its actual acquisition or zone restriction before changing the phase file. [Chinese announcements](https://wow.blizzard.cn/news/)
 
 ## Source audit
 
@@ -13,7 +13,13 @@ The current snapshot was reviewed on 2026-12-13 for China's first raid tier. The
 
 The December 8 Chinese raid preparation tables document five mutually exclusive crit elixirs. With no covering buffs, caster DPS prefers Night Owl (250337, Intellect). Healers retain their specialization's Intellect or Spirit preference. Melee and tanks prefer Mongoose (13452, Agility), followed by Grizzly (250351, Strength). Hunters prefer Mongoose. The five share the crit effect. Stock, level and effective stat coverage still apply. These are role rules, with no price ranking or measured throughput claim. [NGA reference](https://bbs.nga.cn/read.php?tid=48033028)
 
-The snapshot has 214 distinct IDs, with no phase-blocked entries. 34 have specific phase evidence and 180 have unconfirmed phase evidence. Eligible candidates in either set may appear in the shopping list. Acquisition and verified auction eligibility are separate snapshot fields. Two hundred and ten have WoWSims catalogue records, including four retained at their last verified revision. Four retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 141 identified aura links and 137 spell durations. Actual remaining time and remaining charges always come from the client.
+The snapshot has 215 distinct IDs, with no phase-blocked entries. 35 have specific phase evidence and 180 have unconfirmed phase evidence. Eligible candidates in either set may appear in the shopping list. Acquisition and verified auction eligibility are separate snapshot fields. Two hundred and eleven have WoWSims catalogue records, including four retained at their last verified revision. Four retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 142 identified aura links and 138 spell durations. Actual remaining time and remaining charges always come from the client.
+
+## Alcohol
+
+The December 15 CN tooltip and the pinned Forever data agree on Kreeg's Stout Beatdown (18284, aura 22790, +25 Spirit and −5 Intellect for 900 seconds). [Forever stacking guide](https://www.wowhead.com/forever/guide/consumables-elixirs-stacking-overview-guide) and [WoWSims group tests](https://github.com/wowsims/forever/blob/b493565a7fd2627997bb742643b360eb11ef4d6d/sim/common/shared/consumable_stats_test.go#L187-L221) place it in the same slot as Black Label (21151, aura 25804). Alcohol stacks with Well Fed, elixirs and raid buffs, so Kreeg's must stay out of the elixir Spirit coverage calculation. Other Rum auras occupy the slot without becoming purchase suggestions. [Stomper Kreeg](https://wowfah.com/item/kreegs-stout-beatdown) and [The Gordok Taste Test](https://questing.wiki/wow-forever/quests/5528/) are the acquisition routes.
+
+The five healer profiles and Shadow Priest already have a Spirit recommendation. They prefer Kreeg's in the alcohol slot when both are stocked or both missing. Other profiles prefer Black Label and only consider Kreeg's when carried or active. This is a situational preference with no throughput claim.
 
 ## How the recommendation is chosen
 

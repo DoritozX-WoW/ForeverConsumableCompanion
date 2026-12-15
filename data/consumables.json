@@ -24,7 +24,7 @@
   1294007,
   1319310
  ],
- "generatedOn": "2026-12-13",
+ "generatedOn": "2026-12-15",
  "items": {
   "1017": {
    "acquisition": "trade",
@@ -987,6 +987,26 @@
     22756
    ],
    "weaponSubclassMask": 42483
+  },
+  "18284": {
+   "acquisition": "kreeg",
+   "auctionVerified": false,
+   "aura": 22790,
+   "auraGroup": "rum",
+   "catalogueLevel": 1,
+   "durationMs": 900000,
+   "groupKey": "Rum",
+   "phase": "available",
+   "reviewedRow": 50,
+   "source": "WoWSims+FCC",
+   "stats": {
+    "13": 25,
+    "3": -5
+   },
+   "type": 7,
+   "useSpells": [
+    22790
+   ]
   },
   "20004": {
    "acquisition": "trade",
@@ -5181,7 +5201,7 @@
    ]
   }
  },
- "phaseReviewed": "2026-12-13",
+ "phaseReviewed": "2026-12-15",
  "profiles": {
   "11326/caster": {
    "1": {
@@ -5484,9 +5504,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -5806,9 +5828,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -6160,9 +6184,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -6564,9 +6590,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Preset"
     }
    },
@@ -6956,9 +6984,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Preset"
     }
    },
@@ -7302,9 +7332,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -7762,9 +7794,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -8152,9 +8186,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -8534,9 +8570,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -8916,9 +8954,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -9270,9 +9310,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -9790,9 +9832,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -10294,9 +10338,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -10732,9 +10778,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -11166,9 +11214,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -11602,9 +11652,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -11956,9 +12008,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -12306,9 +12360,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -12656,9 +12712,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -13010,9 +13068,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -13360,9 +13420,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -13704,9 +13766,11 @@
    },
    "50": {
     "order": [
+     18284,
      21151
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -14044,9 +14108,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -14384,9 +14450,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -14724,9 +14792,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -15092,9 +15162,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -15470,9 +15542,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },
@@ -15860,9 +15934,11 @@
    },
    "50": {
     "order": [
-     21151
+     21151,
+     18284
     ],
     "tiers": {
+     "18284": "Situational",
      "21151": "Situational"
     }
    },

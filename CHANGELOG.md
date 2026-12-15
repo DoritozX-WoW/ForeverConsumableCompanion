@@ -1,3 +1,19 @@
+# v0.2.5
+
+## English
+
+- Open `/fcc` and click **Unlock to move panel** at the top. Drag the text above the icons, then click **Lock panel position**. The minimap shortcut still works.
+- **Hide consumable panel in combat** is off by default in both the addon and ForeverAuras. When enabled, it hides the panel during combat and restores your visibility preference afterward. Manually hidden panels stay hidden.
+- Track **Kreeg's Stout Beatdown** (+25 Spirit, −5 Intellect for 15 minutes). It shares the alcohol slot with Rumsey Rum Black Label and stacks with food and elixirs. Healers and Shadow Priests prefer Kreeg's when both are stocked. Other profiles prefer Black Label. Only the active drink can be refreshed. The timer stays after the last bottle.
+- Find feedback channels and the author's in-game contact in settings. Corrected the guild name to **EoF**. FCC now covers 215 consumables across 28 specialization and form profiles.
+
+## 简体中文
+
+- 独立插件的 `/fcc` 设置页顶部新增「解锁并移动面板」。拖动图标上方的文字后，点击「锁定面板位置」即可。小地图快捷操作保留。
+- 插件和 WA 新增「战斗中隐藏消耗品面板」，默认关闭。勾选后进战隐藏，脱战按当前显隐设置恢复。手动隐藏的面板会继续隐藏。
+- 新增克雷格的烈酒，精神提高 25 点、智力降低 5 点，持续 15 分钟。与黑标美味朗姆酒共用酒类位置，可与食物、药剂叠加。两种酒都有时，治疗和暗牧优先烈酒，其他专精优先黑标。已有酒类增益时只允许续用同一种酒，喝完最后一瓶仍保留倒计时。
+- 设置中新增反馈渠道和游戏内联系方式，公会名更正为 EoF。现收录 215 种消耗品，覆盖 28 种专精与形态。
+
 # v0.2.4
 
 ## English

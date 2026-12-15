@@ -63,7 +63,53 @@ for _,mode in ipairs({1,4}) do
     world.auras={aura(22790,1)}
     world.bag={[21151]=1}
     send("PLAYER_ENTERING_WORLD")
-    assert(not rows[50].show)
+    assert(rows[50].show and rows[50].effect.spell==22790 and not rows[50].first)
+    assert(not rows[50].button:GetAttribute("item1") and not rows[50].recommended)
+    world.auras={}
+    world.bag[18284]=1
+    send("PLAYER_ENTERING_WORLD")
+    assert(rows[50].first==21151 and rows[50].second==18284)
+end
+for _,mode in ipairs({1,2}) do
+    profile("PRIEST",11615,0,{[21151]=1,[18284]=2},mode)
+    local drink=rows[50]
+    assert(drink.first==18284 and drink.second==21151 and drink.stacks==2)
+    assert(drink.button:GetAttribute("item1")=="item:18284" and drink.button:GetAttribute("item2")=="item:21151")
+    local spirit=rows[27].recommended
+    assert(spirit and ns.data.itemAura[spirit])
+    world.auras={aura(22790,1),aura(19705,2),aura(ns.data.itemAura[spirit],3)}
+    send("UNIT_AURA","player",{isFullUpdate=true})
+    assert(drink.effectItem==18284 and drink.effect.expires==GetTime()+75 and drink.first==18284)
+    assert(not drink.second and not drink.button:GetAttribute("item2"))
+    assert(rows[28].effect.spell==19705 and rows[27].effect.spell==ns.data.itemAura[spirit])
+    if states then assert(states[50][""].hasTimer and states[50][""].show) end
+    world.bag[18284]=nil
+    send("BAG_UPDATE_DELAYED")
+    assert(drink.effect and not drink.first and not drink.missing and not drink.recommended)
+    world.auras[3]=aura(1250979,3)
+    send("UNIT_AURA","player",{isFullUpdate=true})
+    assert(drink.effectItem==18284 and rows[27].effect.spell==1250979)
+    assert(not drink.button:GetAttribute("item1") and not drink.button:GetAttribute("item2"))
+    ns.config.hideActiveBuffs=true
+    change();client.drain()
+    assert(not drink.panelVisible and not drink.button:IsShown())
+    world.auras={}
+    send("UNIT_AURA","player",{isFullUpdate=true})
+    assert(drink.panelVisible and drink.first==21151)
+    ns.config.hideActiveBuffs=false
+    change();client.drain()
+    world.bag={[18284]=2}
+    world.auras={aura(25804,1)}
+    send("PLAYER_ENTERING_WORLD")
+    assert(drink.effectItem==21151 and not drink.first and not drink.second)
+    for _,id in ipairs({20875,22789,25037,25722}) do
+        world.auras={aura(id,1)}
+        send("UNIT_AURA","player",{isFullUpdate=true})
+        assert(not drink.show)
+    end
+    world.auras={}
+    send("UNIT_AURA","player",{isFullUpdate=true})
+    assert(drink.first==18284 and rows[27].recommended==spirit)
 end
 profile("PALADIN",11541,0,{[250329]=1,[250335]=1,[13445]=1,[3824]=1})
 assert(rows[20].first==250329 and not rows[21].first and rows[52].first==3824)

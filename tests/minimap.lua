@@ -41,6 +41,13 @@ local function toggle(key,checked)
     w:SetChecked(checked)
     w.scripts.OnClick(w)
 end
+local function lockButton()
+    local L=ns.locale()
+    for _,w in ipairs(world.panel.children) do
+        if w.text==(saved.locked and L.unlockPanel or L.lockPanel) then return w end
+    end
+    error("Missing position button")
+end
 click("LeftButton")
 local category=world.opened
 world.opened=nil
@@ -59,13 +66,15 @@ for _,language in ipairs({2,3}) do
     assert(lines[1]==ns.productName and lines[2]==L.iconsUnlocked and lines[3]==L.minimapOpen
         and lines[4]==L.minimapLock and lines[5]==L.minimapDrag)
     click("RightButton")
-    assert(saved.locked and option("locked"):GetChecked() and client.lines()[2]==L.iconsLocked)
+    assert(saved.locked and lockButton().text==L.unlockPanel and client.lines()[2]==L.iconsLocked)
     assert(messages[#messages]==L.iconsLocked)
-    toggle("locked",false)
-    assert(not saved.locked and client.lines()[2]==L.iconsUnlocked)
+    local control=lockButton()
+    control.scripts.OnClick(control)
+    assert(not saved.locked and control.text==L.lockPanel and client.lines()[2]==L.iconsUnlocked)
+    control.scripts.OnClick(control)
+    assert(saved.locked and control.text==L.unlockPanel and client.lines()[2]==L.iconsLocked)
     click("RightButton")
-    click("RightButton")
-    assert(messages[#messages]==L.iconsUnlocked and not option("locked"):GetChecked())
+    assert(messages[#messages]==L.iconsUnlocked and control.text==L.lockPanel)
 end
 
 world.shift=true
@@ -73,16 +82,24 @@ click("LeftButton")
 client.drain()
 assert(not saved.showPanel and not ns.panelShown and not option("showPanel"):GetChecked())
 assert(button:IsShown() and world.openCount==2)
+local function hasHint(text)
+    for _,s in ipairs(world.panel.strings) do if s.text==text then return true end end
+end
+assert(hasHint(ns.locale().hiddenHint))
 world.shift=false
 SlashCmdList.FOREVERCONSUMABLECOMPANION(" SHOW ")
 client.drain()
-assert(ns.panelShown and option("showPanel"):GetChecked())
+assert(ns.panelShown and option("showPanel"):GetChecked() and hasHint(ns.locale().dragHint))
 local anchor
 for _,frame in ipairs(UIParent.children) do
     if frame.children[1] and frame.children[1].dragButton=="LeftButton" then anchor=frame; break end
 end
 assert(anchor)
 local handle=anchor.children[1]
+lockButton().scripts.OnClick(lockButton())
+assert(saved.locked and not handle:IsShown() and hasHint(ns.locale().lockedHint))
+lockButton().scripts.OnClick(lockButton())
+assert(not saved.locked and handle:IsShown())
 local moving=false
 function anchor:StartMoving() assert(not world.combat); moving=true end
 function anchor:StopMovingOrSizing() assert(not world.combat); moving=false end
@@ -95,7 +112,7 @@ world.combat,world.auraLocked=true,true
 client.fire("PLAYER_REGEN_DISABLED")
 handle.scripts.OnDragStop(handle)
 click("RightButton")
-assert(option("locked"):GetChecked() and handle:IsShown())
+assert(saved.locked and lockButton().text==ns.locale().unlockPanel and handle:IsShown())
 click("LeftButton")
 SlashCmdList.FOREVERCONSUMABLECOMPANION()
 assert(world.openCount==2 and messages[#messages]==ns.locale().settingsAfterCombat)
@@ -156,7 +173,10 @@ client.drain()
 assert(not ns.panelShown)
 assert(not option("hideActiveBuffs"):GetChecked())
 toggle("hideActiveBuffs",true)
+assert(saved.hideInCombat==false and not option("hideInCombat"):GetChecked())
+toggle("hideInCombat",true)
 ns,client,button=boot(saved)
+assert(saved.hideInCombat and option("hideInCombat"):GetChecked())
 assert(saved.hideActiveBuffs and option("hideActiveBuffs"):GetChecked())
 assert(not saved.showPanel and not ns.panelShown)
 SlashCmdList.FOREVERCONSUMABLECOMPANION("toggle")
@@ -166,6 +186,14 @@ assert(not button:IsShown() and saved.minimap.minimapPos==135 and saved.locked a
 SlashCmdList.FOREVERCONSUMABLECOMPANION()
 toggle("showMinimap",true)
 assert(button:IsShown() and math.abs(button.point[5]-95/math.sqrt(2))<.001)
+world.combat=true
+client.fire("PLAYER_REGEN_DISABLED")
+client.drain()
+assert(not ns.panelShown and saved.showPanel and button:IsShown())
+world.combat=false
+client.fire("PLAYER_REGEN_ENABLED")
+client.drain()
+assert(ns.panelShown and saved.locked)
 ns,client,button=boot({minimapAngle=73,showMinimap=false})
 assert(saved.minimap.minimapPos==135 and ns.config.minimap.minimapPos==73 and not button:IsShown())
 ns=boot({showMinimap="broken",minimapAngle=999})

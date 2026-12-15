@@ -24,6 +24,10 @@ Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addon
 
 The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 
+Open `/fcc` and click **Unlock to move panel**. Drag the text above the icons, then click **Lock panel position**. The button stays at the top as you scroll.
+
+**Hide consumable panel in combat** is off by default. Enable it to hide the FCC panel during combat. After combat, FCC follows your current **Show consumable panel** setting, so a manually hidden panel stays hidden. The standalone WA offers the same option under **Custom Options** on the FCC root group.
+
 The minimap potion button opens the same settings as `/fcc` on left-click. Shift-left-click toggles the panel. Right-click locks or unlocks its position. The tooltip and chat show the current lock state. Left-drag to save a new position on the map edge, or turn off **Show minimap potion button** in settings. You can always bring the button back with `/fcc`. During combat, settings open once combat ends.
 
 Use `/fcc toggle`, `/fcc show` or `/fcc hide` even when the minimap icon is hidden. Panel visibility persists between sessions. In the standalone WA select the FCC root in ForeverAuras and open **Custom Options** to restore **Show consumable panel**, choose the grid mode or change spacing. Each edition saves its own display preferences. Protected layout changes take effect after combat.
@@ -39,9 +43,11 @@ On upgrade, FCC retains the old burst and emergency selections individually unti
 
 ## Recommendation data
 
-The December 13 CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 214 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
+The December 15 CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 215 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
 
-The December raid review adds role-specific survival, mana, melee procs and coating identification. The beta candidate covers 3,117 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
+**Defensive & Survival Consumables** controls the alcohol slot. Kreeg's Stout Beatdown (+25 Spirit, −5 Intellect) and Rumsey Rum Black Label (+15 Stamina) each last 15 minutes and stack with food and elixirs. When both are in your bags, left-click uses Kreeg's for healers and Shadow Priests or Black Label for other profiles. Right-click uses the other drink. While a drink is active, only the matching refresh is available. Its timer remains visible after the last bottle.
+
+The current version covers 3,149 item mappings and 52 display categories. [Full profile comparison and client checks](docs/nga-raid-review.md)
 
 Preset and rule picks guide everyday use. Alternative means a compatible substitute. Situational depends on the encounter. BiS requires a complete comparable study, and Budget requires price evidence. This release ships no simulation percentages. Swing Timer's December 13 web results use a particular build, fight length and baseline; permission to redistribute its consumable results has not been established. The four nature flasks share one slot with ordinary flasks. Hunters can shop for Natural Aggression in town; Shadow defaults to Supreme Power. [28-profile matrix and reproducible simulations](docs/nature-flasks.md) Eligible out-of-stock items can carry a quest, crafting, drop or unconfirmed-source hint. Update and reproduce the data with `python scripts/update_consumables.py --latest --report changes.md`. [Sources, review workflow and limitations](docs/consumable-data.md)
 
@@ -51,6 +57,6 @@ For charged consumables such as weapon oils, the icon shows total remaining uses
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.2.4** adds optional hiding of active buff icons and expands Elemental Sharpening Stone coverage. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.2.5** adds Kreeg's Stout Beatdown, optional combat hiding, a fixed position button in addon settings and in-game feedback details. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
-Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EOF工会. The two-row design was adapted from 王政骁’s clickable consumables tracker.
+Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

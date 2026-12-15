@@ -24,6 +24,10 @@ def main(codec):
     native = "return function(data)\n    local growStr"+native+"\nend"
     data=generate()
     root = next(n for n in data.values() if not n.get("parent"))
+    assert all("EoF" in node["author"] for node in data.values())
+    feedback = [opt["text"] for node in data.values() for opt in node.get("authorOptions", {}).values()
+                if opt.get("type") == "description" and "CurseForge" in opt["text"]]
+    assert len(feedback) == 1 and "新手盒子" in feedback[0] and root["author"] in feedback[0]
     assert root["version"] > 5 and all((n["version"], n["semver"]) == (root["version"], root["semver"]) for n in data.values())
     for node in data.values():
         init = node.get("actions", {}).get("init", {}).get("customOnLoad", "")
@@ -120,6 +124,21 @@ def main(codec):
             button("iconSpacing",11)
             button("showPanel",true)
             assert(ns.panelShown)
+            assert(leaf.config.hideInCombat==false and ns.config.hideInCombat==false)
+            button("hideInCombat",true)
+            reloadLeaf()
+            assert(ns.config.hideInCombat)
+            world.combat=true
+            send("PLAYER_REGEN_DISABLED")
+            assert(not ns.panelShown and leaf.config.showPanel)
+            for i,r in ipairs(ns.engine.rows) do
+                assert(not states[i][""] or not states[i][""].show)
+                if r.button then assert(not r.button:IsShown() and not r.button.mouseEnabled) end
+            end
+            world.combat=false
+            send("PLAYER_REGEN_ENABLED")
+            assert(ns.panelShown and leaf.config.showPanel)
+            button("hideInCombat",false)
             local points,count={},0
             for _,d in pairs(defs) do
                 if d.regionType=="dynamicgroup" then

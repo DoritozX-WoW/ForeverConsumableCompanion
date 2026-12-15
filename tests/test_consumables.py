@@ -42,6 +42,17 @@ class CatalogueTests(unittest.TestCase):
             self.assertTrue(rows["6"]["order"])
             self.assertFalse(any(rows.get(str(i), {}).get("order") for i in range(7, 11)))
 
+    def test_alcohol(self):
+        snap = gen.read(gen.SNAPSHOT)
+        drink = snap["items"]["18284"]
+        self.assertEqual((drink["aura"],drink["durationMs"],drink["stats"]), (22790,900000,{"3":-5,"13":25}))
+        self.assertEqual(drink["auraGroup"], snap["items"]["21151"]["auraGroup"])
+        self.assertFalse(drink["auctionVerified"])
+        for key,rows in snap["profiles"].items():
+            order = [18284,21151] if "27" in rows else [21151,18284]
+            self.assertEqual(rows["50"]["order"], order, key)
+            self.assertEqual(rows["50"]["tiers"]["18284"], "Situational")
+
     def test_raid_coverage(self):
         data = gen.base()
         snap = gen.read(gen.SNAPSHOT)

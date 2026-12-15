@@ -13,10 +13,17 @@ local function controlByText(text)
 end
 local function assertLabels()
     local L=ns.locale()
-    assert(stringsByText(body,L.productIntro))
+    local intro=assert(stringsByText(body,L.productIntro))
+    local feedback=assert(stringsByText(body,L.feedback))
+    assert(feedback.wrap and feedback.point[2]==intro and feedback.point[3]=="BOTTOMLEFT")
+    for _,term in ipairs({"CurseForge","新手盒子","蓝皮薄肌黄毛","EoF"}) do
+        assert(feedback.text:find(term,1,true),term)
+    end
+    local panelToggle=stringsByText(body,L.option_showPanel).point[2]
+    assert(panelToggle.point[2]==feedback and panelToggle.point[3]=="BOTTOMLEFT")
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showPanel","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
-        "taintDiagnostics","locked","showMinimap","scale","showCategories","iconSpacing","language"}) do
+        "showPanel","hideInCombat","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "taintDiagnostics","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
     end
@@ -27,8 +34,8 @@ local function assertLabels()
     controlByText(L.statsButton)
 end
 
-assert(ns.config.hideActiveBuffs==false)
-for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs"}) do
+assert(ns.config.hideActiveBuffs==false and ns.config.hideInCombat==false)
+for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideInCombat"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
     for _,child in ipairs(body.children) do
@@ -119,6 +126,30 @@ checkLayout(16,true,2)
 local tracked
 for _,r in ipairs(ns.engine.rows) do if r.visible and r.button then tracked=r;break end end
 local frame=tracked.button.parent
+local combatToggle=stringsByText(body,ns.locale().option_hideInCombat).point[2]
+local function combat(active)
+    world.combat=active
+    client.fire(active and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
+    client.drain()
+end
+combat(true)
+assert(ns.panelShown and frame.parent:IsShown())
+combatToggle:SetChecked(true)
+combatToggle.scripts.OnClick(combatToggle)
+client.drain()
+assert(ns.config.showPanel and not ns.panelShown and not frame.parent:IsShown())
+assert(not tracked.button:IsShown() and not tracked.button.mouseEnabled)
+combat(false)
+assert(ns.panelShown and frame.parent:IsShown() and tracked.button:IsShown() and tracked.button.mouseEnabled)
+combat(true)
+assert(not ns.panelShown and ns.config.showPanel)
+SlashCmdList.FOREVERCONSUMABLECOMPANION("hide")
+combat(false)
+assert(not ns.config.showPanel and not ns.panelShown)
+SlashCmdList.FOREVERCONSUMABLECOMPANION("show")
+combatToggle:SetChecked(false)
+combatToggle.scripts.OnClick(combatToggle)
+client.drain()
 local left,right=tracked.button.attributes.item1,tracked.button.attributes.item2
 frame.protected,world.combat=true,true
 local oldPoint=frame.point
