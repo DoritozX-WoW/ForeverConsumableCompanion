@@ -1,14 +1,16 @@
 local _, ns = ...
 local fields = {
+    {"showPanel"}, {"hideInCombat"}, {"hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
-    {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"}, {"locked"},
-    {"showMinimap"}, {"showPanel"}, {"hideActiveBuffs"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
+    {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"},
+    {"showMinimap"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
 }
 
 local extra = {
     option_showPanel={"显示消耗品面板","Show consumable panel"},
+    option_hideInCombat={"战斗中隐藏消耗品面板","Hide consumable panel in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
     option_layoutMode={"网格排列方式","Grid layout"},
     layoutMode1={"固定列数","Fixed columns"},
@@ -27,7 +29,11 @@ local extra = {
     productIntro={"魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。",
         "Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts."},
     drag={"拖动 FCC 图标组","Drag FCC icons"},
-    option_locked={"锁定图标位置","Lock icon position"},
+    unlockPanel={"解锁并移动面板","Unlock to move panel"},
+    lockPanel={"锁定面板位置","Lock panel position"},
+    lockedHint={"面板位置已锁定","Panel position locked"},
+    dragHint={"已解锁，拖动图标组上方的文字即可移动","Unlocked. Drag the text above the icons to move."},
+    hiddenHint={"勾选「显示消耗品面板」后即可拖动","Enable “Show consumable panel” to move it."},
     option_scale={"图标缩放","Icon scale"},
     option_showCategories={"在图标下方显示分类文字","Show category labels below icons"},
     option_iconSpacing={"图标间距（像素）","Icon spacing (pixels)"},
@@ -38,9 +44,9 @@ local extra = {
 }
 for key, pair in pairs(extra) do ns.zhCN[key], ns.enUS[key] = pair[1], pair[2] end
 
-local function button(parent, width)
+local function button(parent, width, height)
     local b = CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
-    b:SetSize(width,23)
+    b:SetSize(width,height or 23)
     return b
 end
 
@@ -52,18 +58,22 @@ function ns.setLocked(locked)
     ns.refreshMinimapTooltip()
 end
 
-function ns.setPanelShown(shown)
-    ns.config.showPanel=shown
+local function refreshVisibility()
     ns.engine.dirty.effects,ns.engine.dirty.enchant=true,true
     ns.queue()
     ns.refreshSettings()
+end
+
+function ns.setPanelShown(shown)
+    ns.config.showPanel=shown
+    refreshVisibility()
 end
 
 function ns.createSettings()
     local panel = CreateFrame("Frame")
     panel:Hide()
     local scroll = CreateFrame("ScrollFrame",nil,panel,"UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT",12,-12)
+    scroll:SetPoint("TOPLEFT",12,-60)
     scroll:SetPoint("BOTTOMRIGHT",-30,12)
     local body = CreateFrame("Frame",nil,scroll)
     local introHeight = 64
@@ -77,10 +87,10 @@ function ns.createSettings()
         refreshing = false
     end
     local function change(key,value)
-        if key=="locked" then ns.setLocked(value); return end
         if key=="showPanel" then ns.setPanelShown(value); return end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
+        if key=="hideInCombat" then refreshVisibility(); return end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
             or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" then ns.render()
@@ -90,6 +100,20 @@ function ns.createSettings()
     end
     local function caption(parent)
         return parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    end
+    -- Keep the position control in reach while scrolling through the options.
+    local lockButton=button(panel,210,32)
+    lockButton:SetPoint("TOPLEFT",12,-12)
+    lockButton:SetScript("OnClick",function() ns.setLocked(not ns.config.locked) end)
+    local hint=caption(panel)
+    hint:SetPoint("LEFT",lockButton,"RIGHT",12,0)
+    hint:SetWidth(290)
+    hint:SetJustifyH("LEFT")
+    hint:SetWordWrap(true)
+    redraw[#redraw+1]=function()
+        local L=ns.locale()
+        lockButton:SetText(ns.config.locked and L.unlockPanel or L.lockPanel)
+        hint:SetText(ns.config.locked and L.lockedHint or (ns.config.showPanel and L.dragHint or L.hiddenHint))
     end
     local intro=caption(body)
     intro:SetPoint("TOPLEFT",body,"TOPLEFT",0,0)

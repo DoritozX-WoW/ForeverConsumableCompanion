@@ -86,7 +86,7 @@ local function mount(env, index, root, factory)
                         ns.config.combatSubset=legacy.subset
                     end
                 end
-                if ns.config.showPanel~=false and ns.panelShown==false then
+                if ns.panelShown==false and ns.shouldShowPanel(ns.config) then
                     ns.engine.dirty.effects,ns.engine.dirty.enchant=true,true
                 end
                 for key,value in pairs(ns.config) do

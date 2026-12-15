@@ -120,6 +120,21 @@ def main(codec):
             button("iconSpacing",11)
             button("showPanel",true)
             assert(ns.panelShown)
+            assert(leaf.config.hideInCombat==false and ns.config.hideInCombat==false)
+            button("hideInCombat",true)
+            reloadLeaf()
+            assert(ns.config.hideInCombat)
+            world.combat=true
+            send("PLAYER_REGEN_DISABLED")
+            assert(not ns.panelShown and leaf.config.showPanel)
+            for i,r in ipairs(ns.engine.rows) do
+                assert(not states[i][""] or not states[i][""].show)
+                if r.button then assert(not r.button:IsShown() and not r.button.mouseEnabled) end
+            end
+            world.combat=false
+            send("PLAYER_REGEN_ENABLED")
+            assert(ns.panelShown and leaf.config.showPanel)
+            button("hideInCombat",false)
             local points,count={},0
             for _,d in pairs(defs) do
                 if d.regionType=="dynamicgroup" then

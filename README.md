@@ -24,6 +24,10 @@ Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addon
 
 The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 
+Open `/fcc` and click **Unlock to move panel**. Drag the text above the icons, then click **Lock panel position**. The button stays at the top as you scroll.
+
+**Hide consumable panel in combat** is off by default. Enable it to hide the FCC panel during combat. After combat, FCC follows your current **Show consumable panel** setting, so a manually hidden panel stays hidden. The standalone WA offers the same option under **Custom Options** on the FCC root group.
+
 The minimap potion button opens the same settings as `/fcc` on left-click. Shift-left-click toggles the panel. Right-click locks or unlocks its position. The tooltip and chat show the current lock state. Left-drag to save a new position on the map edge, or turn off **Show minimap potion button** in settings. You can always bring the button back with `/fcc`. During combat, settings open once combat ends.
 
 Use `/fcc toggle`, `/fcc show` or `/fcc hide` even when the minimap icon is hidden. Panel visibility persists between sessions. In the standalone WA select the FCC root in ForeverAuras and open **Custom Options** to restore **Show consumable panel**, choose the grid mode or change spacing. Each edition saves its own display preferences. Protected layout changes take effect after combat.
