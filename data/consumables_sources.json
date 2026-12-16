@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/wowsims/forever.git",
   "branch": "master",
-  "revision": "b493565a7fd2627997bb742643b360eb11ef4d6d",
+  "revision": "484de468f8243a6ab54a219d2515521a0103db4e",
   "license": "MIT",
   "database": "assets/database/db.json",
   "profiles": {

@@ -1,5 +1,5 @@
 {
- "dataDate": "2026-12-13",
+ "dataDate": "2026-12-15",
  "foodAuras": [
   19705,
   19710,
@@ -187,9 +187,15 @@
    "acquisition": "quest",
    "auctionVerified": false,
    "aura": 16322,
+   "durationMs": 20000,
    "phase": "unconfirmed",
-   "source": "FCC",
-   "useSpells": []
+   "pseudoStats": {
+    "20": 3
+   },
+   "source": "WoWSims+FCC",
+   "useSpells": [
+    16322
+   ]
   },
   "12451": {
    "acquisition": "quest",
@@ -5239,7 +5245,7 @@
      "250934": "Situational",
      "250935": "Situational",
      "250936": "Situational",
-     "250937": "Situational"
+     "250937": "Preset"
     }
    },
    "12": {
@@ -15684,17 +15690,17 @@
    },
    "15": {
     "order": [
-     3241,
      12643,
      7965,
+     3241,
      3240,
      3239
     ],
     "tiers": {
-     "12643": "Alternative",
+     "12643": "Preset",
      "3239": "Alternative",
      "3240": "Alternative",
-     "3241": "Preset",
+     "3241": "Alternative",
      "7965": "Alternative"
     }
    },
@@ -15960,5 +15966,5 @@
    }
   }
  },
- "revision": "b493565a7fd2627997bb742643b360eb11ef4d6d"
+ "revision": "484de468f8243a6ab54a219d2515521a0103db4e"
 }

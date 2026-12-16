@@ -2,7 +2,7 @@
 local _, ns = ...
 ns.recommendations = {
     phaseReviewed="2026-12-15",
-    revision="b493565a7fd2627997bb742643b360eb11ef4d6d",
+    revision="484de468f8243a6ab54a219d2515521a0103db4e",
     phase = {
         [6373]="available",
         [8410]="available",
@@ -329,7 +329,7 @@ ns.recommendations = {
             [7]={order={},tiers={}},
             [9]={order={},tiers={}},
             [10]={order={},tiers={}},
-            [11]={order={250937,250936,250935,250934,250933,250932},tiers={[250937]="Situational",[250936]="Situational",[250935]="Situational",[250934]="Situational",[250933]="Situational",[250932]="Situational"}},
+            [11]={order={250937,250936,250935,250934,250933,250932},tiers={[250937]="Preset",[250936]="Situational",[250935]="Situational",[250934]="Situational",[250933]="Situational",[250932]="Situational"}},
             [12]={order={13446,3928,1710,929,858,118},tiers={[13446]="Situational",[3928]="Situational",[1710]="Situational",[929]="Situational",[858]="Situational",[118]="Situational"}},
             [17]={order={18262},tiers={}},
             [18]={order={18262},tiers={}},
@@ -1127,7 +1127,7 @@ ns.recommendations = {
             [12]={order={13446,3928,1710,929,858,118},tiers={[13446]="Situational",[3928]="Situational",[1710]="Situational",[929]="Situational",[858]="Situational",[118]="Situational"}},
             [13]={order={12404,7964,2871,2863,2862},tiers={}},
             [14]={order={12404,7964,2871,2863,2862},tiers={}},
-            [15]={order={3241,12643,7965,3240,3239},tiers={[3241]="Preset"}},
+            [15]={order={12643,7965,3241,3240,3239},tiers={[12643]="Preset"}},
             [16]={order={12643,7965,3241,3240,3239},tiers={}},
             [17]={order={18262},tiers={}},
             [18]={order={18262},tiers={}},
