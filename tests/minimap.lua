@@ -19,6 +19,18 @@ local function boot(saved)
     return ns,client,collected
 end
 
+local function panelAnchor()
+    for _,frame in ipairs(UIParent.children) do
+        if frame.children[1] and frame.children[1].dragButton=="LeftButton" then return frame end
+    end
+    error("Missing drag handle")
+end
+
+local fresh=boot(nil)
+local grip=panelAnchor().children[1]
+assert(fresh.config.locked==false and fresh.panelShown)
+assert(grip:IsShown() and grip.strings[1].text==fresh.locale().drag)
+
 local saved={locked=false,x=15,scale=1.25,extra="keep"}
 local ns,client,button=boot(saved)
 assert(ns.config==saved and saved.showMinimap and saved.minimapAngle==225)
@@ -90,11 +102,7 @@ world.shift=false
 SlashCmdList.FOREVERCONSUMABLECOMPANION(" SHOW ")
 client.drain()
 assert(ns.panelShown and option("showPanel"):GetChecked() and hasHint(ns.locale().dragHint))
-local anchor
-for _,frame in ipairs(UIParent.children) do
-    if frame.children[1] and frame.children[1].dragButton=="LeftButton" then anchor=frame; break end
-end
-assert(anchor)
+local anchor=panelAnchor()
 local handle=anchor.children[1]
 lockButton().scripts.OnClick(lockButton())
 assert(saved.locked and not handle:IsShown() and hasHint(ns.locale().lockedHint))
@@ -196,6 +204,7 @@ client.drain()
 assert(ns.panelShown and saved.locked)
 ns,client,button=boot({minimapAngle=73,showMinimap=false})
 assert(saved.minimap.minimapPos==135 and ns.config.minimap.minimapPos==73 and not button:IsShown())
+assert(ns.config.locked==false and panelAnchor().children[1]:IsShown())
 ns=boot({showMinimap="broken",minimapAngle=999})
 assert(ns.config.showMinimap==true and ns.config.minimapAngle==225)
 print=output

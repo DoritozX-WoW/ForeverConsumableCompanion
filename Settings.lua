@@ -33,7 +33,7 @@ local extra = {
         "欢迎在 CurseForge 或新手盒子的 FCC 页面留言，也可以在游戏内联系我。每条反馈我都会认真看，并及时更新插件。\n|cffffd100游戏内联系  "..author.."（PVP 部落 · EoF 公会）|r",
         "Leave a comment on FCC’s CurseForge or 新手盒子 (WCLBox) page, or message me in game. I read every comment and update FCC promptly.\n|cffffd100In game  "..author.." (PvP Horde · EoF)|r",
     },
-    drag={"拖动 FCC 图标组","Drag FCC icons"},
+    drag={"按住左键拖动这里","Drag here to move FCC"},
     unlockPanel={"解锁并移动面板","Unlock to move panel"},
     lockPanel={"锁定面板位置","Lock panel position"},
     lockedHint={"面板位置已锁定","Panel position locked"},

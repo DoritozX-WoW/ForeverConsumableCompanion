@@ -24,7 +24,7 @@ Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addon
 
 The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client handles combat clicks and asks you to confirm replacements.
 
-Open `/fcc` and click **Unlock to move panel**. Drag the text above the icons, then click **Lock panel position**. The button stays at the top as you scroll.
+The addon panel starts unlocked. Use the left mouse button to drag the **Drag here to move FCC** label above the icons. Once the panel is in place, open `/fcc` and click **Lock panel position** at the top. Updates preserve your lock setting. Click **Unlock to move panel** to move it again.
 
 **Hide consumable panel in combat** is off by default. Enable it to hide the FCC panel during combat. After combat, FCC follows your current **Show consumable panel** setting, so a manually hidden panel stays hidden. The standalone WA offers the same option under **Custom Options** on the FCC root group.
 
@@ -57,6 +57,6 @@ For charged consumables such as weapon oils, the icon shows total remaining uses
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.2.5** adds Kreeg's Stout Beatdown, optional combat hiding, a fixed position button in addon settings and in-game feedback details. FCC targets Forever 1.60.1 (interface 16001). Upgrading preserves existing settings and enables the minimap button by default. [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.2.6** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

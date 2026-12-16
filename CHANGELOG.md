@@ -1,3 +1,17 @@
+# v0.2.6
+
+## English
+
+- The standalone addon now starts unlocked on a fresh install. Hold the left mouse button on **Drag here to move FCC** above the icons and drag the panel into place.
+- Open `/fcc` and click **Lock panel position** when you are done. If the panel is already locked, click **Unlock to move panel** first. Right-clicking the minimap potion also toggles the lock.
+- Upgrades keep your saved position and lock setting. The ForeverAuras import advances to 0.2.6 with the same display IDs, settings and behavior. Move the aura group in `/fa`.
+
+## 简体中文
+
+- 独立插件首次安装时默认解锁。按住图标上方「按住左键拖动这里」这行文字，用鼠标左键拖动面板。
+- 摆好后输入 `/fcc`，点击顶部的「锁定面板位置」。如果面板已锁定，先点击「解锁并移动面板」。右键点击小地图药剂图标也能切换锁定状态。
+- 升级保留已保存的位置和锁定状态。ForeverAuras 光环同步至 0.2.6，光环标识、设置和功能保持不变。光环版仍在 `/fa` 中移动整组。
+
 # v0.2.5
 
 ## English
