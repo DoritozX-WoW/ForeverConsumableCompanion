@@ -20,7 +20,7 @@ end
 local function count(t) local n=0;for _ in pairs(t) do n=n+1 end;return n end
 local original={}
 for index=1,84 do for _,item in ipairs(ns.data.lists[index]) do original[item]=true end end
-assert(count(original)==205 and count(ids)==215 and count(ns.data.profileIDs)==28)
+assert(count(original)==205 and count(ids)==250 and count(ns.data.profileIDs)==28)
 local oldConfig={scale=1.25, x=17, y=-8, customValue="keep"}
 ForeverConsumableCompanionDB=oldConfig
 world.shadow=false

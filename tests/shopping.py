@@ -133,7 +133,7 @@ def main(atlas=None):
         assert set(checked)==set(entries)
         for key,(_,rows) in entries.items():
             assert checked[key]==[[r[2] for r in rows if r[1]==c] for c in CATEGORIES], key
-    print(f"PASS {len(entries)} profiles; {scenarios} paired scenarios, {scenarios*52} row visibility checks")
+    print(f"PASS {len(entries)} profiles; {scenarios} paired scenarios, {scenarios*len(a.ns.engine.rows)} row visibility checks")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

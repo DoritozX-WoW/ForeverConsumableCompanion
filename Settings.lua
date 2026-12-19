@@ -1,8 +1,8 @@
 local _, ns = ...
 local fields = {
-    {"showPanel"}, {"hideInCombat"}, {"hideActiveBuffs"},
+    {"showPanel"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
-    {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
+    {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"},
     {"showMinimap"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
     {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
@@ -11,7 +11,8 @@ local fields = {
 local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
     option_showPanel={"显示消耗品面板","Show consumable panel"},
-    option_hideInCombat={"战斗中隐藏消耗品面板","Hide consumable panel in combat"},
+    option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
+    option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
     option_layoutMode={"网格排列方式","Grid layout"},
     layoutMode1={"固定列数","Fixed columns"},
@@ -70,6 +71,9 @@ local function refreshVisibility()
 end
 
 function ns.setPanelShown(shown)
+    if InCombatLockdown() and ns.config.showPanel~=shown and (ns.combatBarShown or (shown and ns.config.showCombat)) then
+        print(ns.locale().panelDeferred)
+    end
     ns.config.showPanel=shown
     refreshVisibility()
 end

@@ -35,7 +35,9 @@ def main(codec):
             assert node["triggers"]["activeTriggerMode"] == 2 and node["iconSource"] == -1
             assert node["progressSource"]["1"] == -1 and node["subRegions"]["2"]["text_text"] == "%2.p"
             assert all(c["check"]["trigger"] == 2 for c in node["conditions"].values())
-    shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values())
+    additions={n["uid"] for n in data.values() if any("factory(env,"+str(i)+"," in n.get("actions",{}).get("init",{}).get("customOnLoad","") for i in range(53,61))}
+    assert len(additions)==8 and len({n["uid"] for n in data.values()})==len(data)
+    shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values() if node["uid"] not in additions)
     signature=hashlib.sha256(json.dumps(shape,ensure_ascii=False).encode()).hexdigest()
     assert signature=="8ea698e85fae2e49ef277d1ca2df1ffc4a2607663320c84d46efc6ecfb37fcd9", "Existing beta.1 display IDs, UIDs or parents changed"
     for burst,emergency in itertools.product((False,True),repeat=2):
@@ -125,6 +127,11 @@ def main(codec):
             button("showPanel",true)
             assert(ns.panelShown)
             assert(leaf.config.hideInCombat==false and ns.config.hideInCombat==false)
+            assert(leaf.config.hideCombatBarInCombat==false)
+            button("hideCombatBarInCombat",true)
+            reloadLeaf()
+            assert(ns.config.hideCombatBarInCombat and not ns.config.hideInCombat)
+            button("hideCombatBarInCombat",false)
             button("hideInCombat",true)
             reloadLeaf()
             assert(ns.config.hideInCombat)

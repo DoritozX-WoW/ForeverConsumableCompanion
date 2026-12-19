@@ -4,6 +4,14 @@ strmatch = string.match
 securecallfunction = function(fn,...) return fn(...) end
 
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
+function RegisterStateDriver(frame,key,rule)
+    assert(not world.combat and key=="visibility" and rule=="[combat] hide; show")
+    frame.hideCombat=true
+end
+function UnregisterStateDriver(frame,key)
+    assert(not world.combat and key=="visibility")
+    frame.hideCombat=nil
+end
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
     for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
@@ -101,6 +109,10 @@ function CreateFrame(kind,name,parent,template)
     if name then assert(not _G[name]); _G[name]=f end
     if parent then parent.children[#parent.children+1]=f end
     f.kind,f.template,f.name=kind,template,name
+    if template=="SecureActionButtonTemplate" then
+        assert(not world.combat)
+        f.protected,parent.protected=true,true
+    end
     frames[#frames+1]=f
     if kind=="Cooldown" then parent.cooldown=f end
     return f
@@ -151,6 +163,7 @@ function GameTooltip:ProcessInfo(info)
 end
 local function fire(event,...)
     for _,f in ipairs(frames) do
+        if f.hideCombat then f.shown=not world.combat end
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then
             if f.scripts.OnEvent then f.scripts.OnEvent(f,event,...) end
         end

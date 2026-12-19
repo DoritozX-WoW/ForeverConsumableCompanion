@@ -221,6 +221,11 @@ def build(upstream, src, overrides):
                               "Situational" if (guide_row and guide_row[i]) or cfg.kind in ("burst","emergency","special") else "Alternative")
                      for i in ids if i not in blocked}
             order = list(dict.fromkeys(manual + [i for i in ids if i in relevant] + ids))
+            # Keep the reviewed alcohol priorities when a preset carries the weaker stamina drink.
+            if row == 50 and 18269 in order:
+                order.remove(18269)
+                order.append(18269)
+                ranks["18269"] = "Alternative"
             if row == 6:
                 order = overrides["flaskOrders"][key]
                 if set(fields.get("flaskId", [])) - set(order) - {0}:

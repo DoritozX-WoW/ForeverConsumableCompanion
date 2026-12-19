@@ -25,7 +25,15 @@ def generate():
                                    (49, "FCC | 初级威力", "fccForce021", 134400),
                                    (50, "FCC | 黑标美味朗姆酒", "fccRum021", 134400),
                                    (51, "FCC | 龙息红椒", "fccChili021", 134400),
-                                   (52, "FCC | 暗影之油", "fccShadowOil021", 134400)):
+                                   (52, "FCC | 暗影之油", "fccShadowOil021", 134400),
+                                   (53, "FCC | 工兵炸药", "fccSapper01", 132788),
+                                   (54, "FCC | 手榴弹", "fccGrenad01", 132788),
+                                   (55, "FCC | 炸弹", "fccBomb0001", 132788),
+                                   (56, "FCC | 炸药", "fccDynami01", 132788),
+                                   (57, "FCC | 简易投掷手雷", "fccEZGren01", 132788),
+                                   (58, "FCC | 简易投掷炸弹", "fccEZBomb01", 132788),
+                                   (59, "FCC | 简易投掷炸药", "fccEZDyna01", 132788),
+                                   (60, "FCC | 奥术炸弹", "fccArcBmb01", 132788)):
         source_row = 32 if index in (47,48,52) else 1 if index in (49,50,51) else 29
         template = next(n for n in nodes if n.get("_row") == source_row)
         parent = next(n for n in nodes if n["id"] == template["parent"])
@@ -51,7 +59,8 @@ def generate():
     controls["config"] = {key: root["config"][key] for key in keys}
     panel_options = [
         dict(key="showPanel", type="toggle", default=True, name="显示消耗品面板 / Show consumable panel"),
-        dict(key="hideInCombat", type="toggle", default=False, name="战斗中隐藏消耗品面板 / Hide consumable panel in combat"),
+        dict(key="hideInCombat", type="toggle", default=False, name="战斗中隐藏上方消耗品栏 / Hide main rows in combat"),
+        dict(key="hideCombatBarInCombat", type="toggle", default=False, name="战斗中隐藏下方战斗快捷栏 / Hide lower combat bar in combat"),
         dict(key="hideActiveBuffs", type="toggle", default=False, name="隐藏已生效的增益图标 / Hide active buff icons"),
         dict(key="layoutMode", type="select", default=1, name="网格排列方式 / Grid layout",
              values={"1":"固定列数 / Fixed columns", "2":"固定行数 / Fixed rows"}),

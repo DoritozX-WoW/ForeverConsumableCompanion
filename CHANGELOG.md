@@ -1,3 +1,17 @@
+# v0.3.0-dev.1 (review candidate)
+
+## English
+
+- Enable the lower combat bar to keep potions, runes and explosives attached to the main panel. Each section has its own combat visibility switch.
+- The standalone addon pre-binds item clicks before combat and shows stock and available cooldown data. The standalone aura provides combat reminders only.
+- Added Gordok Green Grog to the alcohol slot and 34 carried explosives. Sapper charges have a separate slot and a self-damage warning.
+
+## 简体中文
+
+- 战斗快捷栏接在原面板下方，随面板一起拖动。上下两栏可分别设置战斗中隐藏。
+- 独立插件在脱战时绑定物品，战斗中可手动点击，显示库存和可读取的物品冷却。独立 WA 在战斗中仅作提示。
+- 酒类增加戈多克绿酒。新增 34 种爆炸物，仅显示背包中携带的种类。工兵炸药单独占位，并提醒自身伤害。
+
 # v0.2.6
 
 ## English

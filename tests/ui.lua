@@ -22,7 +22,7 @@ local function assertLabels()
     local panelToggle=stringsByText(body,L.option_showPanel).point[2]
     assert(panelToggle.point[2]==feedback and panelToggle.point[3]=="BOTTOMLEFT")
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showPanel","hideInCombat","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "showPanel","hideInCombat","hideCombatBarInCombat","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -35,7 +35,7 @@ local function assertLabels()
 end
 
 assert(ns.config.hideActiveBuffs==false and ns.config.hideInCombat==false)
-for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideInCombat"}) do
+for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideInCombat","hideCombatBarInCombat"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
     for _,child in ipairs(body.children) do
