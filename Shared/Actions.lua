@@ -264,7 +264,7 @@ local function tooltip(button)
             line(L.mightNote,.9,.8,.4,true)
         end
     end
-    if InCombatLockdown() then line(L.combat,1,.7,.2,true) end
+    if InCombatLockdown() then line(button.fixedCombat and L.combatFixed or L.combat,1,.7,.2,true) end
     if cfg.slot then
         local hand = cfg.slot == 16 and L.main or L.off
         local mode = options.coatingClickMode
@@ -336,6 +336,8 @@ function ns.bind(row, region)
     local options = ns.config
     if row.cfg.mode == "buff" then return end
     local b=row.button
+    local secure=ns.secureCombat and row.cfg.combat
+    if secure and InCombatLockdown() then return end
     local hidden=ns.panelShown==false or (row.show and row.panelVisible==false)
     local shown=not hidden and row.show
     if not shown and not b then return end
@@ -349,7 +351,8 @@ function ns.bind(row, region)
     if hidden then
         if b and not (combat and (region:IsProtected() or b:IsProtected())) then
             if not b.panelHidden then b:EnableMouse(false); b:Hide(); b.panelHidden=true end
-            -- Retain only current bindings while hidden so a legal combat click can resume.
+            -- Never leave a hidden quick slot armed.
+            if secure then first,second=nil,nil end
             applyAction(b,1,first,target,combat)
             applyAction(b,2,second,target,combat)
         end
@@ -367,9 +370,10 @@ function ns.bind(row, region)
         end
         return
     end
-    if region:IsProtected() then return end
+    if not secure and region:IsProtected() then return end
     if not b then
-        b = CreateFrame("Button", nil, region, "InsecureActionButtonTemplate")
+        b = CreateFrame("Button", nil, region, secure and "SecureActionButtonTemplate" or "InsecureActionButtonTemplate")
+        b.fixedCombat=secure
         b.values = {}
         b:SetAttribute("useOnKeyDown",false)
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")

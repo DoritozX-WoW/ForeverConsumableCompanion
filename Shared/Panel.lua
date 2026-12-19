@@ -20,10 +20,11 @@ function ns.newPanelLayout(rows)
         if x==y then return a.cfg.index<b.cfg.index end
         return x<y
     end)
-    local sections={{},{}}
+    local sections={{},{},{}}
     local covered={[16]={},[17]={}}
     function grid:update(config,caption,mounted,blocked)
         local show=ns.shouldShowPanel(config)
+        local combatShow=(ns.preview~=nil or config.showPanel~=false) and not (config.hideCombatBarInCombat and InCombatLockdown())
         local columns=limit(config.maxColumns,8,1,30)
         local rowsMax=limit(config.maxRows,2,1,30)
         local gap=limit(config.iconSpacing,6,0,24)
@@ -32,10 +33,12 @@ function ns.newPanelLayout(rows)
         local lines,width=0,0
         local now=config.hideActiveBuffs and GetTime()
         self.hiddenExpiry=nil
-        wipe(sections[1]); wipe(sections[2])
+        for _,section in ipairs(sections) do wipe(section) end
         wipe(covered[16]); wipe(covered[17])
         for _,r in ipairs(self.order) do
-            r.nextVisible=show and r.show and (not mounted or mounted[r.cfg.index]~=nil) or false
+            local visible=show
+            if r.cfg.combat then visible=combatShow end
+            r.nextVisible=visible and r.show and (not mounted or mounted[r.cfg.index]~=nil) or false
             local coat=r.activeCoat
             if r.nextVisible and coat then covered[r.cfg.slot][coat.kind]=coat.id end
         end
@@ -57,10 +60,12 @@ function ns.newPanelLayout(rows)
                 end
             end
             if r.nextVisible then
-                local section=sections[config.separateWeapons~=false and r.cfg.slot and 2 or 1]
+                local section=sections[r.cfg.combat and 3 or config.separateWeapons~=false and r.cfg.slot and 2 or 1]
                 section[#section+1]=r
             end
         end
+        local mainShown=show
+        show=show or #sections[3]>0
         for _,section in ipairs(sections) do
             local n=#section
             local count=fixedRows and math.min(rowsMax,n) or math.ceil(n/columns)
@@ -96,6 +101,8 @@ function ns.newPanelLayout(rows)
             return
         end
         self.pending=false
+        self.mainShown=mainShown
+        self.combatTop=sections[3][1] and sections[3][1].nextY+size/2
         self.width,self.height,self.caption,self.shown=width,height,caption,show
         for _,r in ipairs(self.order) do
             r.panelVisible=r.nextVisible
