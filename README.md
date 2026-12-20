@@ -12,6 +12,8 @@ A druid can heal one pull in Restoration and switch to Feral for the next. With 
 
 To see only effects that still need attention, enable **Hide active buff icons** in `/fcc` or in the FCC root group's **Custom Options** in ForeverAuras. This setting is off by default. Active food buffs, elixirs, flasks and weapon coatings disappear from the grid along with their countdowns and warning glows. The remaining icons close the gaps. When an effect ends, its icon returns if it still qualifies.
 
+With hiding enabled, select **Show icons again with 5 minutes or less remaining** to bring icons back at 5:00. Refreshing the buff hides its icon again if more than five minutes remain. This option defaults to off and leaves the warning glow timing unchanged. Active effects with unreadable times stay hidden.
+
 Melee and tank profiles include **Elemental Sharpening Stone** for each eligible hand. If it is the only coating in your bags, its own icon appears. If another coating takes priority, an available right-click slot offers the stone. When both clicks are assigned, hover to check stock. Enable out-of-stock hints to see it as a shopping option.
 
 ## Developer preview
@@ -59,6 +61,6 @@ For charged consumables such as weapon oils, the icon shows total remaining uses
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.3.0-dev.1** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.3.0-dev.2** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

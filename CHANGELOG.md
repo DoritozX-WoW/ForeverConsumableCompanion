@@ -1,3 +1,13 @@
+# v0.3.0-dev.2 (review candidate)
+
+## English
+
+- With active buff icons hidden, you can now show them again when five minutes or less remain. The new option defaults to off and keeps your warning glow timing unchanged.
+
+## 简体中文
+
+- 勾选「隐藏已生效的增益图标」后，可让图标在剩余 5 分钟或更少时重新显示。新选项默认关闭，不影响原有的临期发光时间。
+
 # v0.3.0-dev.1 (review candidate)
 
 ## English

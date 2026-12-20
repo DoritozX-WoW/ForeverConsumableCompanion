@@ -1,6 +1,7 @@
 local _, ns = ...
 local fields = {
     {"showPanel"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
+    {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"},
@@ -14,6 +15,7 @@ local extra = {
     option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
     option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
+    option_showLastFiveMinutes={"剩余 5 分钟或更少时重新显示图标","Show icons again with 5 minutes or less remaining"},
     option_layoutMode={"网格排列方式","Grid layout"},
     layoutMode1={"固定列数","Fixed columns"},
     layoutMode2={"固定行数","Fixed rows"},
@@ -88,6 +90,7 @@ function ns.createSettings()
     body:SetWidth(550)
     scroll:SetScrollChild(body)
     local redraw = {}
+    local y
     local refreshing = false
     local function refresh()
         refreshing = true
@@ -101,7 +104,7 @@ function ns.createSettings()
         if key=="hideInCombat" then refreshVisibility(); return end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
-            or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" then ns.render()
+            or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" or key=="showLastFiveMinutes" then ns.render()
         else ns.configure() end
         if key=="language" then ns.refreshMinimapTooltip() end
         refresh()
@@ -137,17 +140,14 @@ function ns.createSettings()
         local L=ns.locale()
         intro:SetText(L.productIntro)
         feedback:SetText(L.feedback)
-        body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()+20+#fields*44+72)
+        y=-20
     end
-    for i, field in ipairs(fields) do
-        local key = field[1]
-        local y = -20-(i-1)*44
+    for _,field in ipairs(fields) do
+        local key,parent = field[1],field.parent
         local title = caption(body)
-        title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
         local show
         if field[4] then
             local slider = CreateFrame("Slider",nil,body,"OptionsSliderTemplate")
-            slider:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",4,y-18)
             slider:SetWidth(235)
             slider:SetMinMaxValues(field[2],field[3])
             slider:SetValueStep(field[4])
@@ -160,27 +160,39 @@ function ns.createSettings()
                 if math.abs(ns.config[key]-v)>.00001 then change(key,v) end
             end)
             show=function()
+                title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
+                slider:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",4,y-18)
                 slider:SetValue(ns.config[key])
                 value:SetText(key=="scale" and ("%.0f%%"):format(ns.config[key]*100) or tostring(ns.config[key]))
             end
         elseif field[2] then
             local selector = button(body,380)
-            selector:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y-16)
             selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
-            show=function() selector:SetText(ns.locale()[key..ns.config[key]]) end
+            show=function()
+                title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
+                selector:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y-16)
+                selector:SetText(ns.locale()[key..ns.config[key]])
+            end
         else
             local toggle = CreateFrame("CheckButton",nil,body,"UICheckButtonTemplate")
             toggle:SetSize(24,24)
-            toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y+4)
-            title:ClearAllPoints()
             title:SetPoint("LEFT",toggle,"RIGHT",4,0)
             toggle:SetScript("OnClick",function(self) change(key,self:GetChecked()==true) end)
-            show=function() toggle:SetChecked(ns.config[key]) end
+            show=function(visible)
+                toggle:SetShown(visible)
+                toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",parent and 24 or 0,y+4)
+                toggle:SetChecked(ns.config[key])
+            end
         end
-        redraw[#redraw+1]=function() title:SetText(ns.locale()["option_"..key]); show() end
+        redraw[#redraw+1]=function()
+            local visible=not parent or ns.config[parent]==true
+            title:SetText(ns.locale()["option_"..key])
+            title:SetShown(visible)
+            show(visible)
+            if visible then y=y-44 end
+        end
     end
     local reset = button(body,160)
-    reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,-20-#fields*44)
     reset:SetScript("OnClick",function()
         ns.config.x,ns.config.y=0,0
         ns.position()
@@ -192,6 +204,8 @@ function ns.createSettings()
         print(ns.locale().stats:format(s.refresh,s.broadcasts,s.evaluations,s.items,s.talents,s.cpuMs))
     end)
     redraw[#redraw+1]=function()
+        body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()-y+72)
+        reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
         reset:SetText(ns.locale().resetPosition)
         stats:SetText(ns.locale().statsButton)
     end

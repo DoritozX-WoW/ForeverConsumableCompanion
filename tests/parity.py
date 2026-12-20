@@ -231,6 +231,8 @@ def main():
         host.loadfile("tests/raid_consumables.lua")(host.ns, host.client)
     for is_wa in (False, True):
         host = client(is_wa)
+        host.loadfile("tests/last_five_minutes.lua")(host.ns, host.client)
+        host = client(is_wa)
         host.loadfile("tests/combat_bar.lua")(host.ns, host.client)
         host = client(is_wa)
         host.loadfile("tests/enchant_display.lua")(host.ns, host.client)

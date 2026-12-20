@@ -22,7 +22,7 @@ local function assertLabels()
     local panelToggle=stringsByText(body,L.option_showPanel).point[2]
     assert(panelToggle.point[2]==feedback and panelToggle.point[3]=="BOTTOMLEFT")
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showPanel","hideInCombat","hideCombatBarInCombat","hideActiveBuffs","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "showPanel","hideInCombat","hideCombatBarInCombat","hideActiveBuffs","showLastFiveMinutes","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -35,6 +35,11 @@ local function assertLabels()
 end
 
 assert(ns.config.hideActiveBuffs==false and ns.config.hideInCombat==false)
+local childLabel=stringsByText(body,ns.locale().option_showLastFiveMinutes)
+local child=childLabel.point[2]
+local nextField=stringsByText(body,ns.locale().option_roleMode)
+local collapsedY,collapsedHeight=nextField.point[5],body.height
+assert(ns.config.showLastFiveMinutes==false and not child:IsShown() and not childLabel:IsShown())
 for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideInCombat","hideCombatBarInCombat"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
@@ -47,10 +52,21 @@ for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs
     toggle.scripts.OnClick(toggle)
     client.drain()
     assert(ns.config[key]==not before)
+    if key=="hideActiveBuffs" then
+        assert(child:IsShown() and childLabel:IsShown() and child.point[4]>toggle.point[4])
+        assert(nextField.point[5]==collapsedY-44 and body.height==collapsedHeight+44)
+        child:SetChecked(true)
+        child.scripts.OnClick(child)
+        assert(ns.config.showLastFiveMinutes and child:GetChecked())
+        child:SetChecked(false)
+        child.scripts.OnClick(child)
+    end
     toggle:SetChecked(before)
     toggle.scripts.OnClick(toggle)
     client.drain()
 end
+
+assert(not child:IsShown() and not childLabel:IsShown() and nextField.point[5]==collapsedY and body.height==collapsedHeight)
 
 -- Exercise initialization without OnShow and refresh an already visible canvas.
 assertLabels()

@@ -4,7 +4,8 @@ local defaults = {
     showDefensive=true, showSpecial=true, showCombat=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
     language=1, x=0, y=0, scale=1, locked=false, showCategories=false, iconSpacing=6,
-    showPanel=true, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
+    showPanel=true, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, showLastFiveMinutes=false,
+    layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
     showMinimap=true, minimapAngle=225,
 }
 ns.config = defaults

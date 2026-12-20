@@ -44,6 +44,7 @@ def main(codec):
         old={"showBurst":burst,"showEmergency":emergency,"language":3,"expiryWarning":17,"x":37,"scale":1.25}
         addon=client(False,old)
         assert addon.ns.config.hideActiveBuffs is False
+        assert addon.ns.config.showLastFiveMinutes is False
         assert addon.ns.config.showCombat==(burst or emergency)
         assert addon.ns.config.x==37 and addon.ns.config.scale==1.25
         w=client(True)
@@ -98,9 +99,12 @@ def main(codec):
             send("PLAYER_ENTERING_WORLD")
             assert(ns.config.language==3 and ns.config.expiryWarning==17 and root.xOffset==37 and root.scale==1.25)
             assert(leaf.config.hideActiveBuffs==false and ns.config.hideActiveBuffs==false)
+            assert(leaf.config.showLastFiveMinutes==false and ns.config.showLastFiveMinutes==false)
             button("hideActiveBuffs",true)
+            button("showLastFiveMinutes",true)
             reloadLeaf()
             assert(leaf.config.hideActiveBuffs and ns.config.hideActiveBuffs)
+            assert(leaf.config.showLastFiveMinutes and ns.config.showLastFiveMinutes)
             button("hideActiveBuffs",false)
             assert((not not ns.engine.rows[11].show)==burst)
             assert((not not ns.engine.rows[29].show)==emergency)

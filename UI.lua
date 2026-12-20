@@ -250,7 +250,7 @@ function ns.render()
     local blocked=layoutBlocked()
     local caption=ns.config.showCategories and labelHeight+labelGap or 0
     grid:update(ns.config,caption,nil,blocked)
-    local nextTime=grid.hiddenExpiry
+    local nextTime=grid.filterDeadline
     local shift=0
     if not inCombat and not blocked then
         barTop=grid.combatTop
