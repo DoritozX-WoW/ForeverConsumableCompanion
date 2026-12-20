@@ -1,3 +1,15 @@
+# v0.3.0-dev.4 (review candidate)
+
+## English
+
+- The standalone settings page now spaces controls according to their actual height. Slider limits appear beside each title and the selected value is highlighted.
+- Only the active grid dimension is shown. Switching between fixed columns and fixed rows keeps both values.
+
+## 简体中文
+
+- 独立插件设置页按控件实际高度排版。滑条范围移至标题旁，当前数值高亮，底部按钮间距加大。
+- 固定列数和固定行数只显示当前使用的滑条，切换时分别保留两组数值。
+
 # v0.3.0-dev.3 (review candidate)
 
 ## English

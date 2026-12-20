@@ -1,7 +1,9 @@
 local ns,client=...
 local body=world.panel.children[1].children[1]
 local function stringsByText(parent,text)
-    for _,s in ipairs(parent.strings) do if s.text==text then return s end end
+    for _,s in ipairs(parent.strings) do
+        if s.text==text or (s.text and s.text:match("^(.-)  |cff9da9b5")==text) then return s end
+    end
     for _,w in ipairs(parent.children) do
         local found=stringsByText(w,text)
         if found then return found end
@@ -54,7 +56,8 @@ for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs
     assert(ns.config[key]==not before)
     if key=="hideActiveBuffs" then
         assert(child:IsShown() and childLabel:IsShown() and child.point[4]>toggle.point[4])
-        assert(nextField.point[5]==collapsedY-44 and body.height==collapsedHeight+44)
+        local extra=collapsedY-nextField.point[5]
+        assert(extra>=child.height+10 and body.height==collapsedHeight+extra)
         child:SetChecked(true)
         child.scripts.OnClick(child)
         assert(ns.config.showLastFiveMinutes and child:GetChecked())
@@ -67,6 +70,53 @@ for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs
 end
 
 assert(not child:IsShown() and not childLabel:IsShown() and nextField.point[5]==collapsedY and body.height==collapsedHeight)
+
+-- A title and its slider share a row. Hidden modes must consume no vertical space.
+local function checkRows()
+    local L=ns.locale()
+    local sliders={}
+    for _,w in ipairs(body.children) do
+        if w.kind=="Slider" then
+            assert(not w.Low:IsShown() and not w.High:IsShown())
+            sliders[#sliders+1]=w
+        end
+    end
+    local expiry,columns,rows,scale,gap=unpack(sliders)
+    assert(expiry:IsShown() and scale:IsShown() and gap:IsShown())
+    local fixed=ns.config.layoutMode==1
+    assert(columns:IsShown()==fixed and rows:IsShown()==not fixed)
+    assert(stringsByText(body,L.option_maxColumns):IsShown()==fixed)
+    assert(stringsByText(body,L.option_maxRows):IsShown()==not fixed)
+    local layout=controlByText(L["layoutMode"..ns.config.layoutMode])
+    local active=fixed and columns or rows
+    local function clearance(above,below)
+        local space=above.point[5]-above.height-below.point[5]
+        assert(space>=12,"Crowded settings controls: "..space)
+    end
+    clearance(layout,stringsByText(body,fixed and L.option_maxColumns or L.option_maxRows))
+    clearance(active,stringsByText(body,L.option_scale))
+    clearance(scale,stringsByText(body,L.option_iconSpacing))
+    clearance(gap,stringsByText(body,L.option_separateWeapons).point[2])
+    clearance(controlByText(L["language"..ns.config.language]),controlByText(L.resetPosition))
+    assert(stringsByText(body,L.option_scale).text:find("50%%–200%%"))
+    assert(stringsByText(body,L.option_iconSpacing).text:find("0–24",1,true))
+    return active,layout
+end
+local columns,mode=checkRows()
+local initialHeight=body.height
+columns:SetValue(5)
+mode.scripts.OnClick(mode)
+local rows=checkRows()
+assert(rows~=columns and initialHeight==body.height)
+rows:SetValue(9)
+mode.scripts.OnClick(mode)
+assert(checkRows()==columns and columns.value==5 and ns.config.maxRows==9)
+columns:SetValue(8)
+mode.scripts.OnClick(mode)
+assert(checkRows()==rows and rows.value==9)
+rows:SetValue(2)
+mode.scripts.OnClick(mode)
+client.drain()
 
 -- Exercise initialization without OnShow and refresh an already visible canvas.
 assertLabels()
@@ -84,6 +134,7 @@ assert(ns.config.language==1 and ns.locale()==ns.zhCN)
 world.locale="enUS"
 world.panel:OnRefresh()
 assertLabels()
+checkRows()
 assert(ns.locale()==ns.enUS)
 world.locale="zhCN"
 world.panel:OnRefresh()

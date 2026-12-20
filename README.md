@@ -24,7 +24,7 @@ Open `/fcc test` out of combat. Choose a class and specialization, inventory, bu
 
 Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addons/consumable-companion). The same ZIP is available from [GitHub Releases](https://github.com/DoritozX-WoW/ForeverConsumableCompanion/releases). For a manual install, extract the ZIP under `_forever_/Interface/AddOns`, with the TOC directly inside `ForeverConsumableCompanion/`. Open `/fcc` for role overrides, alerts, layout, language and diagnostics. Starting with v0.1.0, ForeverAuras users can copy the separate WA import from `ForeverConsumableCompanion/import.txt` inside the same ZIP.
 
-The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client asks you to confirm replacements.
+The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Settings display the active slider and remember both values. Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client asks you to confirm replacements.
 
 The standalone addon starts unlocked. Drag the left side of the FCC menu to move the panel. **Fold** keeps the menu on screen. **Hide** hides the whole panel. Use `/fcc show` to restore it. The quick menu and the short effect labels above the icons are enabled by default and can be switched off separately in `/fcc`. With the menu off, the drag handle remains available when unlocked. Hover an icon for its complete effects.
 
@@ -63,6 +63,6 @@ For charged consumables such as weapon oils, the icon shows total remaining uses
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.3.0-dev.3** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.3.0-dev.4** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

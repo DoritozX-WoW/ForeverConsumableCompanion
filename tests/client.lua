@@ -83,10 +83,12 @@ local function widget(parent)
     function w:CreateTexture() return widget(self) end
     function w:CreateFontString(_,layer,font)
         local child=widget(self)
-        child.layer,child.font=layer,font
+        child.layer,child.font,child.kind=layer,font,"FontString"
         self.strings[#self.strings+1]=child
         return child
     end
+    function w:GetRegions() return unpack(self.strings) end
+    function w:IsObjectType(kind) return self.kind==kind end
     function w:SetText(t) self.text=t end
     function w:SetValue(v)
         if self.value==v then return end
@@ -110,6 +112,12 @@ function CreateFrame(kind,name,parent,template)
     if name then assert(not _G[name]); _G[name]=f end
     if parent then parent.children[#parent.children+1]=f end
     f.kind,f.template,f.name=kind,template,name
+    if template=="OptionsSliderTemplate" then
+        f.Low=f:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall")
+        f.High=f:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall")
+        f.Low:SetText("Low")
+        f.High:SetText("High")
+    end
     if template=="SecureActionButtonTemplate" then
         assert(not world.combat)
         f.protected,parent.protected=true,true
