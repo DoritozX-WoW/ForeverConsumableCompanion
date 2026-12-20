@@ -100,7 +100,9 @@ function ns.createQuickMenu(anchor,handle,grip)
     end)
     local settings=menuButton(menu,function() ns.openSettings() end)
     local lock=menuButton(menu,function() ns.setLocked(not ns.config.locked) end)
-    local controls={lock,settings,hide,sort,fold}
+    local fit=menuButton(menu)
+    ns.setupFitButton(fit)
+    local controls={lock,settings,hide,fit,sort,fold}
     -- Keep the instructions and exit control accessible even with the menu disabled.
     local guide=CreateFrame("Frame",nil,anchor)
     fill(guide,"BACKGROUND",.025,.03,.055,.96)
@@ -113,6 +115,16 @@ function ns.createQuickMenu(anchor,handle,grip)
     local done=menuButton(guide,function() ns.setSorting(false) end)
     guide:Hide()
     handle:SetFrameLevel(menu:GetFrameLevel()+1)
+    -- Normal header footprint, excluding the temporary sorting guide.
+    function menu.headerSize()
+        local cn=ns.locale()==ns.zhCN
+        local step=cn and 37 or 55
+        if not ns.config.showQuickMenu then
+            if ns.config.locked then return 0,0,step end
+            return 180,24,step
+        end
+        return step*#controls+(cn and 142 or 166),26,step
+    end
     local previous={}
     function menu:refresh(width,shift)
         local L,cfg=ns.locale(),ns.config
@@ -124,16 +136,16 @@ function ns.createQuickMenu(anchor,handle,grip)
         previous.locked,previous.shown=cfg.locked,cfg.showQuickMenu
         previous.folded,previous.sorting=ns.collapsed,ns.sorting
         local shown=cfg.showQuickMenu
-        local step=L==ns.zhCN and 37 or 55
-        local total=math.max(width or 0,step*#controls+(L==ns.zhCN and 142 or 166))
+        local headerWidth,inset,step=self.headerSize()
+        headerWidth=math.max(headerWidth,width or 0)
         self:SetShown(shown)
         grip:SetShown(not shown)
         local top=2+(shift or 0)
         handle:ClearAllPoints()
         if shown then
-            self:SetSize(total,24)
+            self:SetSize(headerWidth,24)
             self:SetPoint("BOTTOM",anchor,"TOP",0,top)
-            local left=total-step*#controls-4
+            local left=headerWidth-step*#controls-4
             handle:SetSize(left,24)
             handle:SetPoint("LEFT",self,"LEFT",0,0)
             local drag=not cfg.locked and ("  |cff83cfc7"..L.menuDrag.."|r") or ""
@@ -146,6 +158,7 @@ function ns.createQuickMenu(anchor,handle,grip)
             fold.caption:SetText(ns.collapsed and L.menuExpand or L.menuFold)
             sort.caption:SetText(ns.sorting and L.menuDone or L.menuSort)
             sort.caption:SetTextColor(ns.sorting and 1 or .49,ns.sorting and .81 or .93,ns.sorting and .35 or .83)
+            fit.caption:SetText(L.menuFit)
             hide.caption:SetText(L.menuHide)
             settings.caption:SetText(L.menuSettings)
             lock.caption:SetText(cfg.locked and L.menuUnlock or L.menuLock)
@@ -153,8 +166,6 @@ function ns.createQuickMenu(anchor,handle,grip)
             handle:SetSize(180,22)
             handle:SetPoint("BOTTOM",anchor,"TOP",0,top)
         end
-        local headerWidth=shown and total or (cfg.locked and 0 or 180)
-        local inset=shown and 26 or (cfg.locked and 0 or 24)
         guide:SetShown(ns.sorting==true)
         if ns.sorting then
             hint:SetText(L.sortHint)

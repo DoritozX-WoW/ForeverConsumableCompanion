@@ -32,6 +32,9 @@ local function assertLabels()
     for _,key in ipairs({"roleMode","regionalMode","coatingClickMode","language"}) do
         controlByText(L[key..ns.config[key]])
     end
+    local fit=controlByText(L.fitColumns)
+    local mode=controlByText(L["layoutMode"..ns.config.layoutMode])
+    assert(fit.point[2]==mode and fit.point[4]>=10 and mode.width+fit.point[4]+fit.width<=510)
     controlByText(L.resetPosition)
     controlByText(L.statsButton)
 end

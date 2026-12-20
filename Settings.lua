@@ -20,6 +20,14 @@ local extra = {
     menuHide={"隐藏","Hide"}, menuSettings={"设置","Settings"},
     menuLock={"锁定","Lock"}, menuUnlock={"解锁","Unlock"},
     menuDrag={"拖动","Drag"},
+    menuFit={"优化","Fit"},
+    fitColumns={"自动优化列数","Fit columns"},
+    fitHint={"按当前可见图标选择占用面积最小的固定列数。保留排序、缩放和间距。",
+        "Choose fixed columns for the smallest panel using visible icons. Keeps order, scale and spacing."},
+    fitApplied={"FCC：共 %d 个图标，已设为每组最多 %d 列。","FCC: %d icons, up to %d columns per group."},
+    fitEmpty={"FCC：当前没有可显示的图标，已保留原布局。","FCC: No visible icons. Layout unchanged."},
+    fitCombat={"FCC：请脱离战斗后再优化列数。","FCC: Fit columns outside combat."},
+    fitTooLarge={"FCC：当前面板超出屏幕，请先调小图标缩放或间距。","FCC: Reduce scale or spacing to fit the panel on screen."},
     menuRestore={"FCC：输入 /fcc show 或 Shift + 左键点击小地图药剂图标可恢复面板。",
         "FCC: Type /fcc show or Shift-left-click the minimap potion to restore the panel."},
     sortHint={"左键拖动换位，右键隐藏，再次右键恢复","Drag to swap. Right-click to hide or restore."},
@@ -69,6 +77,22 @@ local extra = {
     statsButton={"查看性能统计","Show performance counters"},
 }
 for key, pair in pairs(extra) do ns.zhCN[key], ns.enUS[key] = pair[1], pair[2] end
+
+function ns.setupFitButton(b)
+    b:SetScript("OnClick",ns.optimizeColumns)
+    b:SetScript("OnEnter",function(self)
+        local L=ns.locale()
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:SetText(L.fitColumns)
+        GameTooltip:AddLine(L.fitHint,.8,.9,1,true)
+        GameTooltip:Show()
+    end)
+    local function leave(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    b:SetScript("OnLeave",leave)
+    b:SetScript("OnHide",leave)
+end
 
 local function button(parent, width, height)
     local b = CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
@@ -206,6 +230,12 @@ function ns.createSettings()
             end
         elseif field[2] then
             local selector = button(body,380,26)
+            if key=="layoutMode" then
+                local fit=button(body,120,26)
+                fit:SetPoint("LEFT",selector,"RIGHT",10,0)
+                ns.setupFitButton(fit)
+                redraw[#redraw+1]=function() fit:SetText(ns.locale().fitColumns) end
+            end
             selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
             show=function()
                 title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)

@@ -1,3 +1,13 @@
+# v0.3.1-dev.2 (review candidate)
+
+## English
+
+- Choose Fit from the addon menu or Fit columns in settings to minimize the panel area for the visible items. The addon saves the selected column count. Click again to recalculate when needed.
+
+## 简体中文
+
+- 独立插件顶部菜单新增「优化」，设置页新增「自动优化列数」。根据当前可见图标、分栏、文字和间距计算并保存占用屏幕面积最小的固定列数。需要时可再次点击重新计算。
+
 # v0.3.1-dev.1 (review candidate)
 
 ## English

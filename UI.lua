@@ -281,6 +281,56 @@ local function wake()
     ns.queue()
 end
 
+local fitPending
+function ns.optimizeColumns()
+    if InCombatLockdown() then print(ns.locale().fitCombat); return end
+    -- Run after any pending inventory, talent and category changes.
+    fitPending=true
+    ns.queue()
+end
+
+local function fitColumns(caption,L)
+    local cfg=ns.config
+    -- Measure with the real layout code, without moving live frames or counting
+    -- the editor's hidden placeholders. Only a button press creates this grid.
+    local rows={}
+    for i,row in ipairs(grid.order) do
+        local copy={}
+        for k,v in pairs(row) do copy[k]=v end
+        rows[i]=copy
+    end
+    local trial=ns.newPanelLayout(rows)
+    trial.hideIcon=grid.hideIcon
+    local options=setmetatable({layoutMode=1,showPanel=true},{__index=cfg})
+    local headerWidth,headerHeight=menu.headerSize()
+    local screenWidth=(UIParent:GetWidth() or math.huge)/cfg.scale
+    local screenHeight=(UIParent:GetHeight() or math.huge)/cfg.scale
+    local best,area,longSide,count
+    for columns=1,30 do
+        options.maxColumns=columns
+        trial:update(options,caption)
+        if columns==1 then
+            count=0
+            for _,row in ipairs(rows) do
+                if row.panelVisible then count=count+1 end
+            end
+            if count==0 then print(L.fitEmpty); return end
+        end
+        local w=math.max(headerWidth,trial.width)
+        local h=headerHeight+trial.height
+        local a,side=w*h,math.max(w,h)
+        if w<=screenWidth and h<=screenHeight and
+            (not best or a<area or (a==area and side<longSide)) then
+            best,area,longSide=columns,a,side
+        end
+        if columns>=count then break end
+    end
+    if not best then print(L.fitTooLarge); return end
+    cfg.layoutMode,cfg.maxColumns=1,best
+    ns.refreshSettings()
+    print(L.fitApplied:format(count,best))
+end
+
 function ns.render()
     local now,L=GetTime(),ns.locale()
     local inCombat=InCombatLockdown()
@@ -297,6 +347,10 @@ function ns.render()
     local folded=ns.collapsed
     local caption=(ns.config.showCategories and labelHeight+labelGap or 0)
         +(ns.config.showEffectText and topTextHeight or 0)
+    if fitPending then
+        fitPending=false
+        if inCombat then print(L.fitCombat) else fitColumns(caption,L) end
+    end
     grid.editing=ns.sorting
     grid:update(ns.config,caption,nil,blocked)
     if not grid.pending then
