@@ -1,6 +1,7 @@
 -- Presentation only. The host supplies the mounted rows and applies the resulting positions.
 local _,ns=...
 local size=40
+local lastFiveMinutes=5*60
 local function limit(value,default,lo,hi)
     if type(value)~="number" or value~=value then return default end
     return math.max(lo,math.min(hi,math.floor(value)))
@@ -32,7 +33,7 @@ function ns.newPanelLayout(rows)
         local heightPerRow=size+caption
         local lines,width=0,0
         local now=config.hideActiveBuffs and GetTime()
-        self.hiddenExpiry=nil
+        self.filterDeadline=nil
         for _,section in ipairs(sections) do wipe(section) end
         wipe(covered[16]); wipe(covered[17])
         for _,r in ipairs(self.order) do
@@ -52,10 +53,15 @@ function ns.newPanelLayout(rows)
             if r.nextVisible and config.hideActiveBuffs then
                 local active=r.effect or r.activeCoat or (r.nextCoat and r.nextCoat.active and r.nextCoat)
                 if active then
-                    r.nextVisible=false
                     local expires=active.expires
-                    if not ns.preview and expires and expires>now and (not self.hiddenExpiry or expires<self.hiddenExpiry) then
-                        self.hiddenExpiry=expires
+                    -- Unknown timers stay hidden. Wake at the reveal boundary, then at expiry.
+                    r.nextVisible=config.showLastFiveMinutes==true and expires~=nil and expires<=now+lastFiveMinutes
+                    local wake=not ns.preview and expires
+                    if config.showLastFiveMinutes and expires and not r.nextVisible then
+                        wake=expires-lastFiveMinutes
+                    end
+                    if wake and wake>now and (not self.filterDeadline or wake<self.filterDeadline) then
+                        self.filterDeadline=wake
                     end
                 end
             end
