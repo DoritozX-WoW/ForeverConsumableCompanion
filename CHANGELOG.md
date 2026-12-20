@@ -1,52 +1,22 @@
-# v0.3.0-dev.4 (review candidate)
+# v0.3.0
 
 ## English
 
-- The standalone settings page now spaces controls according to their actual height. Slider limits appear beside each title and the selected value is highlighted.
-- Only the active grid dimension is shown. Switching between fixed columns and fixed rows keeps both values.
+- Enable the optional combat bar to keep potions, runes and explosives directly below your buffs. Both sections move together and have separate combat visibility settings. The addon binds items before combat for manual clicks and shows stock and readable cooldowns. The standalone aura provides reminders only in combat.
+- Added Gordok Green Grog and 34 explosives. Only carried explosives appear. Sapper charges have a separate slot with a self-damage warning.
+- When hiding active buffs, you can now bring their icons back with five minutes or less remaining on a readable timer. This option starts off and leaves the warning glow timing unchanged.
+- The addon shows short effect labels and a quick menu by default. Hide either in /fcc. Fold, hide, lock or open settings from the menu. Use /fcc show to restore the panel.
+- Choose Sort and drag one icon onto another to swap them. Weapon coatings join the main grid. Combat shortcuts sort within their own bar. The addon remembers your order and lets you reset it.
+- The addon settings page has clearer spacing and shows only the active row or column slider. Switching modes preserves both values.
 
 ## 简体中文
 
-- 独立插件设置页按控件实际高度排版。滑条范围移至标题旁，当前数值高亮，底部按钮间距加大。
-- 固定列数和固定行数只显示当前使用的滑条，切换时分别保留两组数值。
-
-# v0.3.0-dev.3 (review candidate)
-
-## English
-
-- The standalone addon now shows short effect labels and a quick menu above the icons. Both options default to on and can be hidden independently.
-- Choose Sort or use the setting in `/fcc`. Drag icons to swap positions. Coatings join the main grid, and combat shortcuts sort within their own bar. Edits persist across reloads.
-- Fold, hide, open settings or lock the panel from the menu. Type `/fcc show` to restore a hidden panel.
-
-## 简体中文
-
-- 独立插件增加图标上方效果文字和顶部快捷菜单。两项默认开启，可分别隐藏。
-- 通过「排序」或 `/fcc` 中的「自由排序」拖动图标交换位置。武器涂层并入主栏，战斗快捷栏内部单独排序，重载后保留顺序。
-- 快捷菜单支持折叠、隐藏、打开设置和锁定位置。输入 `/fcc show` 可恢复隐藏的面板。
-
-# v0.3.0-dev.2 (review candidate)
-
-## English
-
-- With active buff icons hidden, you can now show them again when five minutes or less remain. The new option defaults to off and keeps your warning glow timing unchanged.
-
-## 简体中文
-
-- 勾选「隐藏已生效的增益图标」后，可让图标在剩余 5 分钟或更少时重新显示。新选项默认关闭，不影响原有的临期发光时间。
-
-# v0.3.0-dev.1 (review candidate)
-
-## English
-
-- Enable the lower combat bar to keep potions, runes and explosives attached to the main panel. Each section has its own combat visibility switch.
-- The standalone addon pre-binds item clicks before combat and shows stock and available cooldown data. The standalone aura provides combat reminders only.
-- Added Gordok Green Grog to the alcohol slot and 34 carried explosives. Sapper charges have a separate slot and a self-damage warning.
-
-## 简体中文
-
-- 战斗快捷栏接在原面板下方，随面板一起拖动。上下两栏可分别设置战斗中隐藏。
-- 独立插件在脱战时绑定物品，战斗中可手动点击，显示库存和可读取的物品冷却。独立 WA 在战斗中仅作提示。
-- 酒类增加戈多克绿酒。新增 34 种爆炸物，仅显示背包中携带的种类。工兵炸药单独占位，并提醒自身伤害。
+- 可选的战斗快捷栏紧接主栏下方，集中显示药水、符文和爆炸物。两栏一起移动，可分别设置战斗中隐藏。独立插件在脱战时绑定物品，战斗中可手动点击，显示库存和可读取的冷却时间。独立 WA 在战斗中仅作提示。
+- 酒类新增戈多克绿酒。新增 34 种爆炸物，仅显示背包中携带的种类。工兵炸药单独占位，并提示自身伤害。
+- 隐藏已生效的增益后，可选择在可读取的剩余时间不超过 5 分钟时重新显示图标。子选项默认关闭，原有临期发光时间不变。
+- 独立插件默认显示图标上方的效果文字和快捷菜单，可在 /fcc 中分别关闭。菜单可折叠、隐藏、锁定面板或打开设置。隐藏后输入 /fcc show 恢复。
+- 点击「排序」后，拖动两个图标即可交换位置。武器涂层并入主栏，战斗快捷栏内部单独排序。顺序自动保存，也可一键恢复。
+- 独立插件设置页加大控件间距，仅显示当前使用的行数或列数滑条，切换模式时分别保留数值。
 
 # v0.2.6
 
