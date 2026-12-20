@@ -14,32 +14,22 @@ Automatically recommends and tracks consumable buffs based on your active specia
 
 ## Description
 
-**Forever Consumable Companion – Spec-Aware** (FCC) reads your active talent build and recommends consumable buffs for the job you are doing now. Leave role selection on Automatic to have recommendations follow your dual spec.
+Forever Consumable Companion (FCC) - WoW Forever
 
-**One druid, two specs.** A druid can heal one pull in Restoration and switch to Feral for the next. With automatic role selection enabled, FCC reads the new talent allocation as soon as you switch. With suitable items in the same bags, healing power and healer food can give way to a Strength elixir and physical food in Cat Form. Changing to Bear Form can change the food choice again.
+FCC follows your talents and form automatically. It covers 250 consumable items across 28 specializations and forms, with English and Simplified Chinese support.
 
-- **Stat gains.** FCC compares supported elixirs against the stats already supplied by readable buffs. A mixed-stat elixir can still be useful if one of its bonuses adds value. Hover to inspect the gain.
-- **What you can use now.** FCC filters candidates by level and stock. When you use the last of a preferred item, an eligible alternative in your bags can take its place. Enable out-of-stock hints to see what to replenish.
-- **When to refresh.** Active buffs dim their icons. A readable timed buff glows in its last 60 seconds by default. If the client restricts buff data, including in PvP, a question mark indicates unknown status or time.
+- Check missing buffs, stock and shopping suggestions at a glance. Hover for alternatives and sources. Track temporary weapon enchants and four nature flasks. Flask choices depend on your role, zone and available hit data.
+- Toggle categories, set rows or columns, and adjust scale and spacing. Hide active buffs and optionally bring them back in the last five minutes.
+- Drag the menu to move the panel. Choose Sort to swap icons, including weapon coatings. Use /fcc for settings or /fcc show to restore the panel. The menu and effect labels can be hidden separately.
+- Enable the attached combat bar for potions, runes and carried explosives. Choose each bar’s combat visibility separately. Items are bound before combat for manual clicks. Sapper charges also damage you.
 
-Open `/fcc` to set the warning time, choose a role manually or adjust the two-row layout. Hover an icon to see the current buff, stock, estimated gain and actual click binding. You choose when to use an item.
+Install through CurseForge or extract the ZIP into _forever_/Interface/AddOns. The included import.txt is an alternative for ForeverAuras users. Choose one edition to avoid duplicate panels.
 
-The minimap potion button gives you quick access to FCC. Left-click for settings, right-click to lock or unlock the icon rows, or left-drag to save its position around the map. Hover to see the lock state and controls. The button is visible by default and can be hidden or restored under `/fcc`.
+简体中文
 
-Install or update FCC in the CurseForge app, or get the ZIP from this project's Files tab. Starting with v0.1.0, ForeverAuras users can also find the WA import in `ForeverConsumableCompanion/import.txt` inside the ZIP.
+FCC 适用于魔兽世界无限服，自动识别天赋和形态，覆盖 28 种专精及形态、250 种消耗品，支持简体中文和英文。
 
-### 简体中文
-
-魔兽世界无限服智能消耗品助手。自动识别当前天赋专精，根据属性收益、已有Buff及背包库存，动态推荐最适合当前专精的消耗品。
-
-**双天赋实用场景。** 德鲁伊可以在上一场战斗用恢复天赋治疗，下一场切到野性天赋，用猫形态输出。开启自动角色预设后，切天赋就会触发重新推荐：即使背包一件物品都没换，只要有合适的候选，原先的治疗强度药剂和治疗餐食也会让位给力量药剂和物理餐食。再切熊形态时，餐食选择也可能随之改变。
-
-- **看实际收益。** FCC 会对照可读取的已有 Buff，比较候选药剂还能增加哪些属性。复合药剂即使有一项属性已被覆盖，另一项仍可能有收益；悬停可查看详情。
-- **看现在能用什么。** FCC 按等级和背包库存筛选物品。首选用完后，背包里符合条件的备选可以接替；开启缺货提示，还能看到该补哪些消耗品。
-- **看到期时间。** 已有 Buff 的图标会淡化，可读取的限时 Buff 默认在最后 60 秒发光。遇到 PvP 等客户端限制读取的情况，问号表示状态或时间未知。
-
-输入 `/fcc` 可调整提醒时间、手动选择角色或设置两行图标的布局。悬停图标可查看当前 Buff、库存、预计收益和实际点击绑定，使用时机由你决定。
-
-小地图药剂按钮默认显示。左键打开 FCC 设置，右键锁定或解锁两行图标，按住左键沿小地图边缘拖动可保存位置。悬停可查看锁定状态和操作说明，输入 `/fcc` 可隐藏或恢复按钮。
-
-在 CurseForge 客户端中安装或更新 FCC，也可以从本项目的 Files 页下载 ZIP。从 v0.1.0 起，ForeverAuras 玩家还可以在 ZIP 的 `ForeverConsumableCompanion/import.txt` 中找到独立 WA 导入串。
+- 提供缺货和采购提醒，悬停查看备选和来源。监控武器临时附魔和四种自然系列合剂，根据专精、区域及可读取的命中属性推荐合剂。
+- 可开关消耗品分类、自定义行列、缩放和间距。隐藏已生效增益后，可在剩余 5 分钟内重新显示。
+- 拖动菜单移动面板，点击「排序」交换图标，武器涂层也可参与。输入 /fcc 打开设置，/fcc show 恢复隐藏的面板。快捷菜单与效果文字可分别关闭。
+- 可开启下方战斗快捷栏，显示药水、符文及随身爆炸物。两栏可单独设置战斗中隐藏。独立插件脱战时绑定物品，战斗中手动点击。工兵炸药也会伤害自己。

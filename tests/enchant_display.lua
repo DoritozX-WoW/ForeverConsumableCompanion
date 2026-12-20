@@ -52,6 +52,19 @@ ns.config.hideActiveBuffs=true
 change();client.drain()
 visible({})
 assert(not ns.engine.rows[52].button:IsShown())
+ns.config.showLastFiveMinutes=true
+change();client.drain()
+visible({[52]=90})
+apply({layer(temporary,25,302)})
+visible({})
+assert(client.alarm().time==GetTime()+2)
+world.enchant[0][1].timeLeft=300000
+client.advance()
+visible({[52]=300})
+apply({layer(temporary,99999,170)})
+visible({[43]=170,[52]=false})
+ns.config.showLastFiveMinutes=false
+change();client.drain()
 apply({layer(temporary,99999,45)})
 visible({[52]=false}) -- Hide the active status, not an unrelated recommendation.
 apply(SECRET)

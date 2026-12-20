@@ -631,8 +631,28 @@ data.statNames[49],data.statNames[50],data.statNames[53]="minorForce","stamina",
 data.recommendationStats[12460][53]=40
 data.auraIndex[16329].stats[53]=40
 -- Other members of the Forever Rum group occupy the slot without becoming shopping suggestions.
-for _,spell in ipairs({20875,22789,25037,25722}) do
+for _,spell in ipairs({20875,25037,25722}) do
     data.auraIndex[spell]={nodes={},stats={},group="rum"}
+end
+-- Separate self-damaging charges from ground-targeted explosives. Keep non-engineering
+-- alternatives accessible even if an unusable engineering item is in the bags.
+local explosives={
+    {"sapper",10646},
+    {"grenade",15993,4390},
+    {"bomb",16005,10562,10586,10514,4394,4380,4374,4370,4360},
+    {"dynamite",18641,10507,4378,4365,4358},
+    {"easyGrenade",260816,260803,10830,284868},
+    {"easyBomb",260817,260809,260805,260797,260795,260793,11566},
+    {"easyDynamite",260814,18588,260798,6714,260792},
+    {"arcaneBomb",16040},
+}
+for offset,items in ipairs(explosives) do
+    local index=52+offset
+    data.database[index]={index=index,label=table.remove(items,1),kind="burst",order=150+offset,
+        carriedOnly=true,note=offset==1 and "sapperNote" or "bombNote"}
+end
+for _,cfg in ipairs(data.database) do
+    cfg.combat=cfg.kind=="burst" or cfg.kind=="emergency"
 end
 data.reviewRows={}
 data.chiliSupport={}
@@ -671,13 +691,14 @@ local function extendPlan(id,row,ids,priority)
 end
 for id,plan in ipairs(data.plans) do
     data.reviewRows[id]={}
+    for offset,items in ipairs(explosives) do extendPlan(id,52+offset,items,115+offset) end
     local tank=id==2 or id==4 or id==22
     local physical=tank or id==1 or id==5 or id==7 or id==8 or id==12 or id==21
     if not plan[20] then extendPlan(id,20,data.lists[17],105) end
     if not plan[21] then extendPlan(id,21,data.lists[18],107) end
     if not plan[22] then extendPlan(id,22,data.lists[19],106) end
     -- Only profiles that already seek Spirit prefer Kreeg's over Stamina.
-    extendPlan(id,50,plan[27] and {18284,21151} or {21151,18284},112)
+    extendPlan(id,50,plan[27] and {18284,21151,18269} or {21151,18284,18269},112)
     if physical then extendPlan(id,49,{247755},110) end
     if (physical and id~=2 and id~=22) or id==10 then extendPlan(id,51,{12217},113) end
     if (physical and not tank) or id==10 then
@@ -722,7 +743,7 @@ end
 function ns.displayClass(cfg, role, rules, item, profileID)
     local chili=data.chiliSupport[profileID]
     if chili and chili[cfg.index] then return "showSpecial" end
-    if cfg.kind=="burst" or cfg.kind=="emergency" then return "showCombat" end
+    if cfg.combat then return "showCombat" end
     if cfg.index==50 then return "showDefensive" end
     if cfg.index==20 or cfg.index==21 or cfg.index==22 then
         if role~="tank" and role~="tankcaster" then return "showDefensive" end

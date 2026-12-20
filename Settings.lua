@@ -1,23 +1,41 @@
 local _, ns = ...
 local fields = {
-    {"showPanel"}, {"hideInCombat"}, {"hideActiveBuffs"},
+    {"showPanel"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
+    {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
-    {"showDefensive"}, {"showSpecial"}, {"showCombat"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
+    {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
     {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"},
-    {"showMinimap"}, {"layoutMode",2}, {"maxColumns",1,30,1}, {"maxRows",1,30,1}, {"separateWeapons"},
-    {"scale",0.5,2,0.05}, {"showCategories"}, {"iconSpacing",0,24,1}, {"language",3},
+    {"showMinimap"}, {"layoutMode",2}, {"maxColumns",1,30,1,mode=1}, {"maxRows",1,30,1,mode=2},
+    {"scale",0.5,2,0.05}, {"iconSpacing",0,24,1}, {"separateWeapons"}, {"showCategories"}, {"language",3},
 }
 
 local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
+    option_showQuickMenu={"显示顶部快捷菜单","Show the quick menu above the icons"},
+    option_showEffectText={"在图标上方显示效果文字","Show effect text above icons"},
+    option_freeSort={"自由排序（拖动图标交换位置，武器涂层并入主栏）","Reorder by dragging icons (merges coatings into the main grid)"},
+    resetOrder={"恢复默认排序","Reset icon order"},
+    menuFold={"折叠","Fold"}, menuExpand={"展开","Expand"},
+    menuSort={"排序","Sort"}, menuDone={"完成","Done"},
+    menuHide={"隐藏","Hide"}, menuSettings={"设置","Settings"},
+    menuLock={"锁定","Lock"}, menuUnlock={"解锁","Unlock"},
+    menuDrag={"拖动","Drag"},
+    menuRestore={"FCC：输入 /fcc show 或 Shift + 左键点击小地图药剂图标可恢复面板。",
+        "FCC: Type /fcc show or Shift-left-click the minimap potion to restore the panel."},
+    sortHint={"FCC：拖动图标交换位置，点击「完成」保存退出。战斗快捷栏内部单独排序。",
+        "FCC: Drag one icon onto another to swap. Select Done to finish. Combat shortcuts sort within their own bar."},
+    sortSeparate={"FCC：战斗快捷栏单独排序，请在同一栏内交换。","FCC: Swap within the same bar. Combat shortcuts stay together."},
+    sortCombat={"FCC：请在脱战后调整图标顺序。","FCC: Reorder icons outside combat."},
     option_showPanel={"显示消耗品面板","Show consumable panel"},
-    option_hideInCombat={"战斗中隐藏消耗品面板","Hide consumable panel in combat"},
+    option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
+    option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
+    option_showLastFiveMinutes={"剩余 5 分钟或更少时重新显示图标","Show icons again with 5 minutes or less remaining"},
     option_layoutMode={"网格排列方式","Grid layout"},
     layoutMode1={"固定列数","Fixed columns"},
     layoutMode2={"固定行数","Fixed rows"},
-    option_maxColumns={"每组列数（固定列数模式）","Columns per group (fixed columns)"},
-    option_maxRows={"每组行数（固定行数模式）","Rows per group (fixed rows)"},
+    option_maxColumns={"每组列数","Columns per group"},
+    option_maxRows={"每组行数","Rows per group"},
     option_separateWeapons={"武器涂层在下方独立排列","Place weapon coatings in a separate grid below"},
     minimapPanel={"Shift + 左键：显示或隐藏面板","Shift-left-click to show or hide the panel"},
     option_showMinimap={"显示小地图药剂图标","Show minimap potion button"},
@@ -70,6 +88,10 @@ local function refreshVisibility()
 end
 
 function ns.setPanelShown(shown)
+    if InCombatLockdown() and ns.config.showPanel~=shown and (ns.combatBarShown or (shown and ns.config.showCombat)) then
+        print(ns.locale().panelDeferred)
+    end
+    if shown then ns.expandPanel() else ns.stopSorting() end
     ns.config.showPanel=shown
     refreshVisibility()
 end
@@ -84,6 +106,7 @@ function ns.createSettings()
     body:SetWidth(550)
     scroll:SetScrollChild(body)
     local redraw = {}
+    local y
     local refreshing = false
     local function refresh()
         refreshing = true
@@ -92,12 +115,15 @@ function ns.createSettings()
     end
     local function change(key,value)
         if key=="showPanel" then ns.setPanelShown(value); return end
+        if key=="freeSort" then ns.setSorting(value); return end
+        if key=="showQuickMenu" and not value then ns.expandPanel() end
+        if key=="separateWeapons" and value then ns.stopSorting() end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
         if key=="hideInCombat" then refreshVisibility(); return end
         if key=="showMinimap" then ns.refreshMinimap()
-        elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
-            or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" then ns.render()
+        elseif key=="showCategories" or key=="showQuickMenu" or key=="showEffectText" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
+            or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" or key=="showLastFiveMinutes" then ns.render()
         else ns.configure() end
         if key=="language" then ns.refreshMinimapTooltip() end
         refresh()
@@ -133,62 +159,99 @@ function ns.createSettings()
         local L=ns.locale()
         intro:SetText(L.productIntro)
         feedback:SetText(L.feedback)
-        body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()+20+#fields*44+72)
+        y=-20
     end
-    for i, field in ipairs(fields) do
-        local key = field[1]
-        local y = -20-(i-1)*44
+    for _,field in ipairs(fields) do
+        local key,parent = field[1],field.parent
         local title = caption(body)
-        title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
-        local show
+        title:SetJustifyH("LEFT")
+        title:SetWordWrap(true)
+        title:SetWidth(field[2] and 510 or (parent and 458 or 482))
+        local show,range
         if field[4] then
             local slider = CreateFrame("Slider",nil,body,"OptionsSliderTemplate")
-            slider:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",4,y-18)
-            slider:SetWidth(235)
+            -- The template's Low/High labels extend below the slider's own bounds.
+            -- Show the actual limits alongside the title instead.
+            for _,region in ipairs({slider:GetRegions()}) do
+                if region:IsObjectType("FontString") then region:Hide() end
+            end
+            slider:SetSize(310,20)
+            local function formatValue(v)
+                return key=="scale" and ("%.0f%%"):format(v*100) or tostring(v)
+            end
+            range="  |cff9da9b5"..formatValue(field[2]).."–"..formatValue(field[3]).."|r"
             slider:SetMinMaxValues(field[2],field[3])
             slider:SetValueStep(field[4])
             slider:SetObeyStepOnDrag(true)
             local value = caption(slider)
-            value:SetPoint("LEFT",slider,"RIGHT",10,0)
+            value:SetPoint("LEFT",slider,"RIGHT",16,0)
+            value:SetTextColor(1,.82,.35)
             slider:SetScript("OnValueChanged",function(_,v)
                 if refreshing then return end
                 v=math.floor(v/field[4]+.5)*field[4]
                 if math.abs(ns.config[key]-v)>.00001 then change(key,v) end
             end)
-            show=function()
+            show=function(visible)
+                slider:SetShown(visible)
+                if not visible then return end
+                title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
+                y=y-title:GetStringHeight()-6
+                slider:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",4,y)
                 slider:SetValue(ns.config[key])
-                value:SetText(key=="scale" and ("%.0f%%"):format(ns.config[key]*100) or tostring(ns.config[key]))
+                value:SetText(formatValue(ns.config[key]))
+                y=y-slider:GetHeight()-18
             end
         elseif field[2] then
-            local selector = button(body,380)
-            selector:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y-16)
+            local selector = button(body,380,26)
             selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
-            show=function() selector:SetText(ns.locale()[key..ns.config[key]]) end
+            show=function()
+                title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
+                y=y-title:GetStringHeight()-6
+                selector:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
+                selector:SetText(ns.locale()[key..ns.config[key]])
+                y=y-selector:GetHeight()-18
+            end
         else
             local toggle = CreateFrame("CheckButton",nil,body,"UICheckButtonTemplate")
             toggle:SetSize(24,24)
-            toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y+4)
-            title:ClearAllPoints()
             title:SetPoint("LEFT",toggle,"RIGHT",4,0)
             toggle:SetScript("OnClick",function(self) change(key,self:GetChecked()==true) end)
-            show=function() toggle:SetChecked(ns.config[key]) end
+            show=function(visible)
+                toggle:SetShown(visible)
+                if key=="freeSort" then toggle:SetChecked(ns.sorting==true) else toggle:SetChecked(ns.config[key]) end
+                if not visible then return end
+                local height=math.max(toggle:GetHeight(),title:GetStringHeight())
+                toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",parent and 24 or 0,y-(height-toggle:GetHeight())/2)
+                y=y-height-14
+            end
         end
-        redraw[#redraw+1]=function() title:SetText(ns.locale()["option_"..key]); show() end
+        redraw[#redraw+1]=function()
+            local visible=(not parent or ns.config[parent]==true) and (not field.mode or ns.config.layoutMode==field.mode)
+            title:SetText(ns.locale()["option_"..key]..(range or ""))
+            title:SetShown(visible)
+            show(visible)
+        end
     end
-    local reset = button(body,160)
-    reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,-20-#fields*44)
+    local reset = button(body,150,28)
     reset:SetScript("OnClick",function()
         ns.config.x,ns.config.y=0,0
         ns.position()
     end)
-    local stats = button(body,200)
-    stats:SetPoint("LEFT",reset,"RIGHT",8,0)
+    local restore=button(body,150,28)
+    restore:SetPoint("LEFT",reset,"RIGHT",12,0)
+    restore:SetScript("OnClick",ns.resetOrder)
+    local stats = button(body,182,28)
+    stats:SetPoint("LEFT",restore,"RIGHT",12,0)
     stats:SetScript("OnClick",function()
         local s=ns.engine.stats
         print(ns.locale().stats:format(s.refresh,s.broadcasts,s.evaluations,s.items,s.talents,s.cpuMs))
     end)
     redraw[#redraw+1]=function()
+        local footerY=y-10
+        body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()-footerY+reset:GetHeight()+24)
+        reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,footerY)
         reset:SetText(ns.locale().resetPosition)
+        restore:SetText(ns.locale().resetOrder)
         stats:SetText(ns.locale().statsButton)
     end
     -- Populate captions at creation and when the native canvas refreshes an already visible panel.

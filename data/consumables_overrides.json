@@ -1,6 +1,11 @@
 {
   "availableEvidence": [
     {
+      "source": "https://zephras.com/forever/enUS/item/18269/",
+      "note": "Gordok Green Grog. Forever Rum group, aura 22789. Verify the effect against the pinned catalogue.",
+      "ids": [18269]
+    },
+    {
       "source": "https://www.wowhead.com/forever/guide/consumables-elixirs-stacking-overview-guide",
       "note": "CN Forever inventory tooltip reviewed 2026-12-15. Kreeg's Stout Beatdown from Stomper Kreeg in Dire Maul North. The Forever Rum group is separate from Well Fed and elixirs.",
       "ids": [18284]
@@ -218,6 +223,15 @@
       "upstreamStat": 37,
       "effect": "A_MOD_DAMAGE_DONE"
     },
+    "18269": {
+      "row": 50,
+      "aura": 22789,
+      "seconds": 900,
+      "stat": [50, 10],
+      "upstreamStat": 2,
+      "effect": "A_MOD_STAT",
+      "group": "rum"
+    },
     "18284": {
       "row": 50,
       "aura": 22790,
@@ -252,6 +266,7 @@
   },
   "acquisition": {
     "kreeg": [18284],
+    "grog": [18269],
     "quest": [
       8410,
       8411,

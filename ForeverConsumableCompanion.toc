@@ -20,6 +20,7 @@ Shared/WeaponEnchants.lua
 Shared/Actions.lua
 Shared/Panel.lua
 Shared/Preview.lua
+QuickMenu.lua
 UI.lua
 Settings.lua
 Minimap.lua

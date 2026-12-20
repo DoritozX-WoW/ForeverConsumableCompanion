@@ -102,7 +102,18 @@ for _,mode in ipairs({1,2}) do
     world.auras={aura(25804,1)}
     send("PLAYER_ENTERING_WORLD")
     assert(drink.effectItem==21151 and not drink.first and not drink.second)
-    for _,id in ipairs({20875,22789,25037,25722}) do
+    world.bag={[18269]=3}
+    world.auras={}
+    send("PLAYER_ENTERING_WORLD")
+    assert(drink.first==18269 and drink.stacks==3)
+    world.auras={aura(22789,1)}
+    world.bag={[18269]=2,[21151]=1,[18284]=1}
+    send("PLAYER_ENTERING_WORLD")
+    assert(drink.effectItem==18269 and drink.first==18269 and not drink.second)
+    world.bag={[18284]=2}
+    send("BAG_UPDATE_DELAYED")
+    assert(drink.effectItem==18269 and not drink.first and not drink.missing)
+    for _,id in ipairs({20875,25037,25722}) do
         world.auras={aura(id,1)}
         send("UNIT_AURA","player",{isFullUpdate=true})
         assert(not drink.show)

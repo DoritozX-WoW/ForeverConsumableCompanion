@@ -3,8 +3,9 @@ local defaults = {
     roleMode=1, regionalMode=1, crossWeaponOptions=false, showMissing=true,
     showDefensive=true, showSpecial=true, showCombat=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
-    language=1, x=0, y=0, scale=1, locked=false, showCategories=false, iconSpacing=6,
-    showPanel=true, hideInCombat=false, hideActiveBuffs=false, layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
+    language=1, x=0, y=0, scale=1, locked=false, showQuickMenu=true, showEffectText=true, showCategories=false, iconSpacing=6,
+    showPanel=true, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, showLastFiveMinutes=false,
+    layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
     showMinimap=true, minimapAngle=225,
 }
 ns.config = defaults
@@ -71,6 +72,7 @@ local function initialize()
         end
     end
     ns.createUI()
+    if C_EventUtils.IsEventValid("BAG_UPDATE_COOLDOWN") then listener:RegisterEvent("BAG_UPDATE_COOLDOWN") end
     ns.createSettings()
     ns.createMinimap()
     ns.registerPreview(ns.queue)
@@ -91,6 +93,7 @@ listener:SetScript("OnEvent", function(_, event, arg, detail)
         ns.tooltipItemLoaded(event,arg,detail)
         if event == "ITEM_DATA_LOAD_RESULT" then return end
     end
+    if event == "BAG_UPDATE_COOLDOWN" then ns.refreshCombatCooldowns(); return end
     if event == "ADDON_LOADED" then
         if arg == addon then
             listener:UnregisterEvent(event)
@@ -105,7 +108,7 @@ listener:SetScript("OnEvent", function(_, event, arg, detail)
             ns.resumeSettings()
             ns.refreshMinimap()
             for _,row in ipairs(ns.engine.rows) do
-                if row.button then
+                if row.button and not row.button.fixedCombat then
                     row.button:EnableMouse(false)
                     row.button.awaitingBind=true
                 end

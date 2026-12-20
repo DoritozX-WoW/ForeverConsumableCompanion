@@ -34,10 +34,10 @@ local function mount(env, index, root, factory)
                     end
                 end
                 grid:update(ns.config,0,ns.regions,blocked)
-                -- Hidden states have no visible countdown to drive an expiry refresh.
-                if grid.hiddenExpiry~=deadline then
+                -- Refresh hidden icons at the five-minute boundary even without an aura event.
+                if grid.filterDeadline~=deadline then
                     if expiryTimer then expiryTimer:Cancel() end
-                    expiryTimer,deadline=nil,grid.hiddenExpiry
+                    expiryTimer,deadline=nil,grid.filterDeadline
                     if deadline then expiryTimer=C_Timer.NewTimer(math.max(.01,deadline-GetTime()),refreshExpired) end
                 end
                 ns.panelShown=grid.shown

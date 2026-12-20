@@ -531,7 +531,7 @@ local function choose(row,covered,preferredAura,reorder,occupied)
         end
     end
     if matching then return matching,first end
-    if first or unknown or not options.showMissing then return first,second end
+    if first or unknown or row.cfg.carriedOnly or not options.showMissing then return first,second end
     if packed then return nil,nil,packed end
     local shopping,shoppingScore=nil,-1
     -- Keep shopping suggestions separate from stock so missing items never become click actions.
@@ -561,7 +561,7 @@ function core.eachAlternative(row,visit)
         if id~=row.first and id~=row.second and id~=row.recommended and enabled(row,id)
             and usable(id,row.cfg.slot) and addsRecommendation(id,activeCoverage) then
             local count=stock(id)
-            if count and (count>0 or row.cfg.index==6 or (options.showMissing and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
+            if count and (count>0 or row.cfg.index==6 or (options.showMissing and not row.cfg.carriedOnly and (not supplemental[id] or level>=supplemental[id].obtainLevel))) then
                 local item=itemData(id)
                 if item and item.required<=level then visit(id,item.name,count) end
             end

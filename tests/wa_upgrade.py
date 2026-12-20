@@ -35,13 +35,16 @@ def main(codec):
             assert node["triggers"]["activeTriggerMode"] == 2 and node["iconSource"] == -1
             assert node["progressSource"]["1"] == -1 and node["subRegions"]["2"]["text_text"] == "%2.p"
             assert all(c["check"]["trigger"] == 2 for c in node["conditions"].values())
-    shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values())
+    additions={n["uid"] for n in data.values() if any("factory(env,"+str(i)+"," in n.get("actions",{}).get("init",{}).get("customOnLoad","") for i in range(53,61))}
+    assert len(additions)==8 and len({n["uid"] for n in data.values()})==len(data)
+    shape=sorted((node["id"],node["uid"],node.get("parent")) for node in data.values() if node["uid"] not in additions)
     signature=hashlib.sha256(json.dumps(shape,ensure_ascii=False).encode()).hexdigest()
     assert signature=="8ea698e85fae2e49ef277d1ca2df1ffc4a2607663320c84d46efc6ecfb37fcd9", "Existing beta.1 display IDs, UIDs or parents changed"
     for burst,emergency in itertools.product((False,True),repeat=2):
         old={"showBurst":burst,"showEmergency":emergency,"language":3,"expiryWarning":17,"x":37,"scale":1.25}
         addon=client(False,old)
         assert addon.ns.config.hideActiveBuffs is False
+        assert addon.ns.config.showLastFiveMinutes is False
         assert addon.ns.config.showCombat==(burst or emergency)
         assert addon.ns.config.x==37 and addon.ns.config.scale==1.25
         w=client(True)
@@ -96,9 +99,12 @@ def main(codec):
             send("PLAYER_ENTERING_WORLD")
             assert(ns.config.language==3 and ns.config.expiryWarning==17 and root.xOffset==37 and root.scale==1.25)
             assert(leaf.config.hideActiveBuffs==false and ns.config.hideActiveBuffs==false)
+            assert(leaf.config.showLastFiveMinutes==false and ns.config.showLastFiveMinutes==false)
             button("hideActiveBuffs",true)
+            button("showLastFiveMinutes",true)
             reloadLeaf()
             assert(leaf.config.hideActiveBuffs and ns.config.hideActiveBuffs)
+            assert(leaf.config.showLastFiveMinutes and ns.config.showLastFiveMinutes)
             button("hideActiveBuffs",false)
             assert((not not ns.engine.rows[11].show)==burst)
             assert((not not ns.engine.rows[29].show)==emergency)
@@ -125,6 +131,11 @@ def main(codec):
             button("showPanel",true)
             assert(ns.panelShown)
             assert(leaf.config.hideInCombat==false and ns.config.hideInCombat==false)
+            assert(leaf.config.hideCombatBarInCombat==false)
+            button("hideCombatBarInCombat",true)
+            reloadLeaf()
+            assert(ns.config.hideCombatBarInCombat and not ns.config.hideInCombat)
+            button("hideCombatBarInCombat",false)
             button("hideInCombat",true)
             reloadLeaf()
             assert(ns.config.hideInCombat)

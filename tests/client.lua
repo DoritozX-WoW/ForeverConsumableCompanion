@@ -4,9 +4,17 @@ strmatch = string.match
 securecallfunction = function(fn,...) return fn(...) end
 
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
+function RegisterStateDriver(frame,key,rule)
+    assert(not world.combat and key=="visibility" and rule=="[combat] hide; show")
+    frame.hideCombat=true
+end
+function UnregisterStateDriver(frame,key)
+    assert(not world.combat and key=="visibility")
+    frame.hideCombat=nil
+end
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
-    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
+    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen SetClampRectInsets SetColorTexture SetFrameStrata SetIgnoreParentAlpha RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
         w[name]=function() end
     end
     function w:EnableMouse(enabled) self.mouseEnabled=enabled end
@@ -32,6 +40,7 @@ local function widget(parent)
     function w:SetScale(scale) self.scale=scale end
     function w:SetMaxLines(n) self.maxLines=n end
     function w:SetWordWrap(v) self.wrap=v end
+    function w:GetStringWidth() return #(self.text or "")*5 end
     function w:GetStringHeight()
         local _,breaks=self.text:gsub("\n","")
         return (breaks+1)*16
@@ -74,10 +83,12 @@ local function widget(parent)
     function w:CreateTexture() return widget(self) end
     function w:CreateFontString(_,layer,font)
         local child=widget(self)
-        child.layer,child.font=layer,font
+        child.layer,child.font,child.kind=layer,font,"FontString"
         self.strings[#self.strings+1]=child
         return child
     end
+    function w:GetRegions() return unpack(self.strings) end
+    function w:IsObjectType(kind) return self.kind==kind end
     function w:SetText(t) self.text=t end
     function w:SetValue(v)
         if self.value==v then return end
@@ -101,6 +112,16 @@ function CreateFrame(kind,name,parent,template)
     if name then assert(not _G[name]); _G[name]=f end
     if parent then parent.children[#parent.children+1]=f end
     f.kind,f.template,f.name=kind,template,name
+    if template=="OptionsSliderTemplate" then
+        f.Low=f:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall")
+        f.High=f:CreateFontString(nil,"ARTWORK","GameFontHighlightSmall")
+        f.Low:SetText("Low")
+        f.High:SetText("High")
+    end
+    if template=="SecureActionButtonTemplate" then
+        assert(not world.combat)
+        f.protected,parent.protected=true,true
+    end
     frames[#frames+1]=f
     if kind=="Cooldown" then parent.cooldown=f end
     return f
@@ -151,6 +172,7 @@ function GameTooltip:ProcessInfo(info)
 end
 local function fire(event,...)
     for _,f in ipairs(frames) do
+        if f.hideCombat then f.shown=not world.combat end
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then
             if f.scripts.OnEvent then f.scripts.OnEvent(f,event,...) end
         end
