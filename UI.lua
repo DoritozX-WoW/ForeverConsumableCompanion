@@ -297,6 +297,7 @@ function ns.render()
     local folded=ns.collapsed
     local caption=(ns.config.showCategories and labelHeight+labelGap or 0)
         +(ns.config.showEffectText and topTextHeight or 0)
+    grid.editing=ns.sorting
     grid:update(ns.config,caption,nil,blocked)
     if not grid.pending then
         upperText,lowerText=ns.config.showEffectText,ns.config.showCategories
@@ -357,7 +358,7 @@ function ns.render()
     end
     if grid.mainShown and not anchor:IsShown() and not blocked then anchor:Show() end
     if not inCombat and barTop then alignBar() end
-    ns.syncSorter()
+    ns.syncSorter(topOffset)
     ns.refreshTooltip()
     if ns.preview and (nextTime==ns.preview.buffEnd or nextTime==ns.preview.enchantEnd) then nextTime=nil end
     if nextTime~=deadline then

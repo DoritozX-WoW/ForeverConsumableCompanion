@@ -1,3 +1,15 @@
+# v0.3.1-dev.1 (review candidate)
+
+## English
+
+- Select Sort in the standalone addon. Drag to swap icons or right-click to hide and restore an item. A red X marks hidden items while editing. Unhide all also restores items that are currently out of stock.
+- The editor shows instructions above the panel and keeps a Done button available even with the quick menu disabled. Item visibility and icon order are saved separately.
+
+## 简体中文
+
+- 独立插件点击「排序」进入编辑。左键拖动交换位置，右键隐藏指定物品，再次右键恢复。编辑时保留带红叉的图标，点击「全部恢复」还能找回暂时缺货的物品。
+- 面板上方显示操作提示，关闭快捷菜单后也能点击「完成」退出。手动隐藏和图标排序分别保存。
+
 # v0.3.0
 
 ## English

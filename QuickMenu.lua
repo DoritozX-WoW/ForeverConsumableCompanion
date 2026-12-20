@@ -101,6 +101,17 @@ function ns.createQuickMenu(anchor,handle,grip)
     local settings=menuButton(menu,function() ns.openSettings() end)
     local lock=menuButton(menu,function() ns.setLocked(not ns.config.locked) end)
     local controls={lock,settings,hide,sort,fold}
+    -- Keep the instructions and exit control accessible even with the menu disabled.
+    local guide=CreateFrame("Frame",nil,anchor)
+    fill(guide,"BACKGROUND",.025,.03,.055,.96)
+    local hint=guide:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    hint:SetPoint("TOPLEFT",9,-6)
+    local detail=guide:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    detail:SetPoint("BOTTOMLEFT",9,6)
+    detail:SetTextColor(.8,.85,.9)
+    local restore=menuButton(guide,function() ns.restoreHidden() end)
+    local done=menuButton(guide,function() ns.setSorting(false) end)
+    guide:Hide()
     handle:SetFrameLevel(menu:GetFrameLevel()+1)
     local previous={}
     function menu:refresh(width,shift)
@@ -142,8 +153,27 @@ function ns.createQuickMenu(anchor,handle,grip)
             handle:SetSize(180,22)
             handle:SetPoint("BOTTOM",anchor,"TOP",0,top)
         end
-        local over=math.max(0,((shown and total or (cfg.locked and 0 or 180))-(width or 0))/2)
-        anchor:SetClampRectInsets(-over,over,shown and 26 or (cfg.locked and 0 or 24),0)
+        local headerWidth=shown and total or (cfg.locked and 0 or 180)
+        local inset=shown and 26 or (cfg.locked and 0 or 24)
+        guide:SetShown(ns.sorting==true)
+        if ns.sorting then
+            hint:SetText(L.sortHint)
+            detail:SetText(L.sortDetail)
+            restore.caption:SetText(L.restoreHidden)
+            done.caption:SetText(L.menuDone)
+            done:SetShown(not shown)
+            done:SetSize(step,24)
+            done:SetPoint("RIGHT",guide,"RIGHT",-5,0)
+            local extra=shown and 0 or step+4
+            restore:SetSize(76,24)
+            restore:SetPoint("RIGHT",guide,"RIGHT",-5-extra,0)
+            headerWidth=math.max(headerWidth,math.max(hint:GetStringWidth(),detail:GetStringWidth())+100+extra)
+            guide:SetSize(headerWidth,44)
+            guide:SetPoint("BOTTOM",anchor,"TOP",0,inset+2)
+            inset=inset+46
+        end
+        local over=math.max(0,(headerWidth-(width or 0))/2)
+        anchor:SetClampRectInsets(-over,over,inset,0)
     end
     return menu
 end
@@ -169,6 +199,27 @@ function ns.createSorter(anchor,grid,views)
     end
     restore(ns.config.iconOrder)
 
+    -- A slot can rotate through many items. Follow the icon actually displayed,
+    -- including an active effect after the last dose, rather than its next binding.
+    local function iconKey(row)
+        if row.cfg.mode=="buff" then
+            local coat=row.nextCoat
+            return "enchant:"..row.cfg.slot..":"..tostring(coat and coat.id)
+        end
+        if row.effect then
+            return row.effectItem or ("spell:"..tostring(row.effect.spell or row.cfg.index))
+        end
+        local id=row.coatItem or row.first or row.recommended
+        if id and row.cfg.slot then return row.cfg.slot..":"..id end
+        return id
+    end
+    local hidden=ns.config.hiddenIcons
+    if type(hidden)~="table" then hidden={} end
+    ns.config.hiddenIcons=hidden
+    function grid.hideIcon(row)
+        return hidden[iconKey(row)]==true
+    end
+
     local dragged,ghost
     local function cancel()
         dragged=nil
@@ -191,10 +242,11 @@ function ns.createSorter(anchor,grid,views)
             ghost.icon:SetAllPoints()
             ghost:SetAlpha(.8)
         end
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
         dragged=self
         local size=40*ns.config.scale
         ghost:SetSize(size,size)
-        ghost.icon:SetTexture(views[self.row.cfg.index].texture)
+        ghost.icon:SetTexture(self.texture)
         follow()
         ghost:SetScript("OnUpdate",follow)
         ghost:Show()
@@ -221,33 +273,74 @@ function ns.createSorter(anchor,grid,views)
         ns.config.iconOrder=saved
         ns.render()
     end
+    local function toggleHidden(self,button)
+        if button~="RightButton" or not ns.sorting or dragged or InCombatLockdown() or not self:IsShown() then return end
+        local key=self.key
+        if not key then return end
+        hidden[key]=not hidden[key] or nil
+        ns.render()
+    end
     local function layerFor(row)
-        -- A mouse-catching sibling above the item buttons prevents both left and
-        -- right clicks while editing, without touching the secure bindings.
-        local layer=CreateFrame("Frame",nil,anchor)
+        -- Never pass editing gestures through to the item action underneath.
+        local layer=CreateFrame("Button",nil,anchor)
         layer.row=row
         layer:SetSize(40,40)
         layer:SetFrameLevel(anchor:GetFrameLevel()+80)
         layer:EnableMouse(true)
         layer:RegisterForDrag("LeftButton")
+        layer:RegisterForClicks("RightButtonUp")
+        layer:SetScript("OnClick",toggleHidden)
         layer:SetScript("OnDragStart",start)
         layer:SetScript("OnDragStop",drop)
-        layer:SetScript("OnHide",function(self) if self==dragged then cancel() end end)
+        local function describe(self)
+            if dragged then return end
+            local L=ns.locale()
+            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+            GameTooltip:SetText(row.name or L[row.cfg.label])
+            GameTooltip:AddLine(row.panelPlaceholder and L.sortShow or L.sortHide,.6,1,.85)
+            GameTooltip:Show()
+        end
+        local function leave(self)
+            if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        end
+        layer:SetScript("OnEnter",describe)
+        layer:SetScript("OnLeave",leave)
+        layer:SetScript("OnHide",function(self)
+            if self==dragged then cancel() end
+            leave(self)
+        end)
+        local placeholder=layer:CreateTexture(nil,"ARTWORK")
+        placeholder:SetAllPoints()
+        placeholder:SetDesaturated(true)
         local shade=fill(layer,"OVERLAY",.14,.88,.75,.16)
-        layer:SetScript("OnEnter",function() shade:SetColorTexture(.95,.77,.29,.4) end)
-        layer:SetScript("OnLeave",function() shade:SetColorTexture(.14,.88,.75,.16) end)
-        local mark=layer:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-        mark:SetPoint("TOPLEFT",2,-1)
-        mark:SetText("=")
+        fill(layer,"HIGHLIGHT",.95,.77,.29,.22)
+        local mark=layer:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
+        mark:SetPoint("CENTER")
+        mark:SetText("|cffff5656X|r")
+        function layer:refresh(v)
+            self.key=iconKey(row)
+            local masked=row.panelPlaceholder
+            self.texture=masked and (row.panelCoat and row.panelCoat.icon or row.icon) or v.texture
+            if masked then
+                placeholder:SetTexture(self.texture)
+                shade:SetColorTexture(.09,.01,.01,.58)
+            else
+                shade:SetColorTexture(.14,.88,.75,.16)
+            end
+            placeholder:SetShown(masked)
+            mark:SetShown(masked)
+            if GameTooltip:IsOwned(self) then describe(self) end
+        end
         return layer
     end
-    function ns.syncSorter()
+    function ns.syncSorter(topOffset)
         if not ns.sorting then return end
         for _,row in ipairs(grid.order) do
             local v=views[row.cfg.index]
-            if row.visible then
+            if row.visible or row.panelPlaceholder then
                 v.sortLayer=v.sortLayer or layerFor(row)
-                v.sortLayer:SetPoint("CENTER",anchor,"CENTER",v.x,v.y)
+                v.sortLayer:refresh(v)
+                v.sortLayer:SetPoint("CENTER",anchor,"CENTER",row.panelX,row.panelY-topOffset)
                 v.sortLayer:Show()
             elseif v.sortLayer then v.sortLayer:Hide() end
         end
@@ -266,10 +359,16 @@ function ns.createSorter(anchor,grid,views)
             ns.config.separateWeapons=false
             ns.config.showPanel=true
             ns.sorting=true
-            print(ns.locale().sortHint)
+            print("FCC: "..ns.locale().sortHint)
         else ns.stopSorting() end
         ns.render()
         ns.refreshSettings()
+    end
+    function ns.restoreHidden()
+        if not ns.sorting or InCombatLockdown() then return end
+        cancel()
+        wipe(hidden)
+        ns.render()
     end
     function ns.resetOrder()
         if InCombatLockdown() then print(ns.locale().sortCombat); return end
