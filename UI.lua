@@ -2,6 +2,9 @@ local _, ns = ...
 local iconSize, labelHeight, labelGap = 40, 16, 2
 local anchor, handle, grip, grid, anchorWidth, anchorHeight
 local views = {}
+local menu,headerShift,foldPending
+local topTextHeight=16
+local upperText,lowerText
 -- Use a sibling at the same screen coordinates. Parenting secure buttons to the
 -- main grid would also protect the movable grid and its visibility in combat.
 local bar,barTop,driverHidden
@@ -50,6 +53,15 @@ local function createIcon(row)
     category:SetWordWrap(false)
     category:SetMaxLines(1)
     category:Hide()
+    local caption=CreateFrame("Frame",nil,frame)
+    caption:SetSize(iconSize,topTextHeight)
+    caption:SetPoint("BOTTOM",frame,"TOP",0,0)
+    caption:EnableMouse(false)
+    caption:SetIgnoreParentAlpha(true)
+    local effectLabel=label(caption,"GameFontNormalSmall","CENTER",0,0)
+    effectLabel:SetTextColor(1,.83,.45)
+    effectLabel:SetWordWrap(false)
+    caption:Hide()
     local glow = face:CreateTexture(nil,"OVERLAY")
     glow:SetAtlas("bags-glow-white")
     glow:SetVertexColor(1,.68,.12)
@@ -61,7 +73,7 @@ local function createIcon(row)
     frame:SetScript("OnEnter", ns.tooltip)
     frame:SetScript("OnLeave", ns.leaveTooltip)
     frame:Hide()
-    return {frame=frame, icon=icon, cd=cd, badge=badge, count=count, category=category, glow=glow}
+    return {frame=frame, icon=icon, cd=cd, badge=badge, count=count, category=category, caption=caption, effectLabel=effectLabel, glow=glow}
 end
 
 local function layoutBlocked()
@@ -93,6 +105,23 @@ function ns.applyLock()
     end
     lockPending=false
     handle:SetShown(not ns.config.locked)
+    menu:refresh(anchorWidth,headerShift)
+end
+
+function ns.expandPanel()
+    ns.collapsed,foldPending=false,false
+end
+
+function ns.toggleFold()
+    if InCombatLockdown() then
+        foldPending=not foldPending
+        if foldPending then print(ns.locale().panelDeferred) end
+        return
+    end
+    ns.stopSorting()
+    ns.collapsed=not ns.collapsed
+    ns.render()
+    ns.refreshSettings()
 end
 
 function ns.position()
@@ -130,10 +159,12 @@ function ns.createUI()
         stopMoving()
         ns.position()
     end)
+    menu=ns.createQuickMenu(anchor,handle,grip)
     for i,row in ipairs(ns.engine.rows) do
         views[i] = createIcon(row)
     end
     grid=ns.newPanelLayout(ns.engine.rows)
+    ns.createSorter(anchor,grid,views)
 end
 
 local function updateIcon(view,row,L,now)
@@ -169,11 +200,21 @@ local function updateIcon(view,row,L,now)
         view.missing=row.missing
     end
     if view.quantity~=count then view.count:SetText(count); view.quantity=count end
-    if ns.config.showCategories and view.language~=L then
+    if upperText then
+        local text=ns.effectText(row,L)
+        if view.text~=text then
+            view.effectLabel:SetText(text)
+            local width=view.effectLabel:GetStringWidth()
+            view.caption:SetScale(width>iconSize and iconSize/width or 1)
+            view.text=text
+        end
+    end
+    view.caption:SetShown(upperText)
+    if lowerText and view.language~=L then
         view.category:SetText(L[cfg.label])
         view.language=L
     end
-    view.category:SetShown(grid.caption~=nil and grid.caption>0)
+    view.category:SetShown(lowerText)
     view.glow:SetShown(glow==true)
     view.badge:SetShown(unknown==true)
     return nextTime
@@ -248,12 +289,23 @@ function ns.render()
     if lockPending and not inCombat then ns.applyLock() end
     if positionPending and not inCombat then ns.position() end
     local blocked=layoutBlocked()
-    local caption=ns.config.showCategories and labelHeight+labelGap or 0
+    if inCombat and ns.sorting then ns.stopSorting(); ns.refreshSettings() end
+    if not inCombat and foldPending then
+        ns.collapsed,foldPending=not ns.collapsed,false
+    end
+    if ns.preview or not ns.config.showQuickMenu then ns.expandPanel() end
+    local folded=ns.collapsed
+    local caption=(ns.config.showCategories and labelHeight+labelGap or 0)
+        +(ns.config.showEffectText and topTextHeight or 0)
     grid:update(ns.config,caption,nil,blocked)
+    if not grid.pending then
+        upperText,lowerText=ns.config.showEffectText,ns.config.showCategories
+    end
+    local topOffset=upperText and topTextHeight or 0
     local nextTime=grid.filterDeadline
     local shift=0
     if not inCombat and not blocked then
-        barTop=grid.combatTop
+        barTop=not folded and grid.combatTop or nil
         local hide=ns.config.hideCombatBarInCombat and barTop~=nil
         if hide~=driverHidden then
             if hide then RegisterStateDriver(bar,"visibility","[combat] hide; show")
@@ -265,11 +317,15 @@ function ns.render()
         shift=barTop-(grid.combatTop or (-grid.height/2-ns.config.iconSpacing))
     end
     ns.combatBarShown=barTop~=nil and not (inCombat and driverHidden)
-    ns.panelShown=grid.mainShown or ns.combatBarShown
+    ns.panelShown=not folded and (grid.mainShown or ns.combatBarShown)
     if not blocked and not grid.mainShown and anchor:IsShown() then stopMoving(); anchor:Hide() end
-    if not blocked and (anchorWidth~=grid.width or anchorHeight~=grid.height) then
+    if not blocked and not folded and (anchorWidth~=grid.width or anchorHeight~=grid.height) then
         anchor:SetSize(math.max(1,grid.width),math.max(1,grid.height))
         anchorWidth,anchorHeight=grid.width,grid.height
+    end
+    if not blocked then
+        headerShift=shift
+        menu:refresh(anchorWidth,shift)
     end
     for _,row in ipairs(grid.order) do
         local v=views[row.cfg.index]
@@ -278,10 +334,10 @@ function ns.render()
             if row.visible then refreshLockedSlot(v) end
         else
             local canLayout=not blocked
-            row.visible=row.panelVisible
+            row.visible=not folded and row.panelVisible
             ns.bind(row,v.frame)
             if row.visible then
-                local x,y=row.panelX,row.panelY+shift
+                local x,y=row.panelX,row.panelY+shift-topOffset
                 if canLayout and (v.x~=x or v.y~=y) then
                     v.frame:ClearAllPoints()
                     v.frame:SetPoint("CENTER",row.cfg.combat and bar or anchor,"CENTER",x,y)
@@ -301,6 +357,7 @@ function ns.render()
     end
     if grid.mainShown and not anchor:IsShown() and not blocked then anchor:Show() end
     if not inCombat and barTop then alignBar() end
+    ns.syncSorter()
     ns.refreshTooltip()
     if ns.preview and (nextTime==ns.preview.buffEnd or nextTime==ns.preview.enchantEnd) then nextTime=nil end
     if nextTime~=deadline then

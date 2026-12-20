@@ -1,3 +1,17 @@
+# v0.3.0-dev.3 (review candidate)
+
+## English
+
+- The standalone addon now shows short effect labels and a quick menu above the icons. Both options default to on and can be hidden independently.
+- Choose Sort or use the setting in `/fcc`. Drag icons to swap positions. Coatings join the main grid, and combat shortcuts sort within their own bar. Edits persist across reloads.
+- Fold, hide, open settings or lock the panel from the menu. Type `/fcc show` to restore a hidden panel.
+
+## 简体中文
+
+- 独立插件增加图标上方效果文字和顶部快捷菜单。两项默认开启，可分别隐藏。
+- 通过「排序」或 `/fcc` 中的「自由排序」拖动图标交换位置。武器涂层并入主栏，战斗快捷栏内部单独排序，重载后保留顺序。
+- 快捷菜单支持折叠、隐藏、打开设置和锁定位置。输入 `/fcc show` 可恢复隐藏的面板。
+
 # v0.3.0-dev.2 (review candidate)
 
 ## English

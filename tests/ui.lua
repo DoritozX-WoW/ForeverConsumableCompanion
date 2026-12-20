@@ -122,6 +122,11 @@ local function checkLayout(gap, labels, scale)
 end
 
 assert(ns.config.showCategories==false and ns.config.iconSpacing==6)
+assert(ns.config.showEffectText and ns.config.showQuickMenu)
+local effectToggle=stringsByText(body,ns.locale().option_showEffectText).point[2]
+assert(effectToggle:GetChecked())
+effectToggle:SetChecked(false)
+effectToggle.scripts.OnClick(effectToggle)
 assert(ns.config.maxColumns==8 and ns.config.maxRows==2 and ns.config.layoutMode==1 and ns.config.separateWeapons)
 ns.config.maxColumns=30
 ns.render()

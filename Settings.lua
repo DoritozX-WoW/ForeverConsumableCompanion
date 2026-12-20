@@ -1,6 +1,6 @@
 local _, ns = ...
 local fields = {
-    {"showPanel"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
+    {"showPanel"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
     {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
@@ -11,6 +11,21 @@ local fields = {
 
 local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
+    option_showQuickMenu={"显示顶部快捷菜单","Show the quick menu above the icons"},
+    option_showEffectText={"在图标上方显示效果文字","Show effect text above icons"},
+    option_freeSort={"自由排序（拖动图标交换位置，武器涂层并入主栏）","Reorder by dragging icons (merges coatings into the main grid)"},
+    resetOrder={"恢复默认排序","Reset icon order"},
+    menuFold={"折叠","Fold"}, menuExpand={"展开","Expand"},
+    menuSort={"排序","Sort"}, menuDone={"完成","Done"},
+    menuHide={"隐藏","Hide"}, menuSettings={"设置","Settings"},
+    menuLock={"锁定","Lock"}, menuUnlock={"解锁","Unlock"},
+    menuDrag={"拖动","Drag"},
+    menuRestore={"FCC：输入 /fcc show 或 Shift + 左键点击小地图药剂图标可恢复面板。",
+        "FCC: Type /fcc show or Shift-left-click the minimap potion to restore the panel."},
+    sortHint={"FCC：拖动图标交换位置，点击「完成」保存退出。战斗快捷栏内部单独排序。",
+        "FCC: Drag one icon onto another to swap. Select Done to finish. Combat shortcuts sort within their own bar."},
+    sortSeparate={"FCC：战斗快捷栏单独排序，请在同一栏内交换。","FCC: Swap within the same bar. Combat shortcuts stay together."},
+    sortCombat={"FCC：请在脱战后调整图标顺序。","FCC: Reorder icons outside combat."},
     option_showPanel={"显示消耗品面板","Show consumable panel"},
     option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
     option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
@@ -76,6 +91,7 @@ function ns.setPanelShown(shown)
     if InCombatLockdown() and ns.config.showPanel~=shown and (ns.combatBarShown or (shown and ns.config.showCombat)) then
         print(ns.locale().panelDeferred)
     end
+    if shown then ns.expandPanel() else ns.stopSorting() end
     ns.config.showPanel=shown
     refreshVisibility()
 end
@@ -99,11 +115,14 @@ function ns.createSettings()
     end
     local function change(key,value)
         if key=="showPanel" then ns.setPanelShown(value); return end
+        if key=="freeSort" then ns.setSorting(value); return end
+        if key=="showQuickMenu" and not value then ns.expandPanel() end
+        if key=="separateWeapons" and value then ns.stopSorting() end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
         if key=="hideInCombat" then refreshVisibility(); return end
         if key=="showMinimap" then ns.refreshMinimap()
-        elseif key=="showCategories" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
+        elseif key=="showCategories" or key=="showQuickMenu" or key=="showEffectText" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
             or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" or key=="showLastFiveMinutes" then ns.render()
         else ns.configure() end
         if key=="language" then ns.refreshMinimapTooltip() end
@@ -181,7 +200,7 @@ function ns.createSettings()
             show=function(visible)
                 toggle:SetShown(visible)
                 toggle:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",parent and 24 or 0,y+4)
-                toggle:SetChecked(ns.config[key])
+                if key=="freeSort" then toggle:SetChecked(ns.sorting==true) else toggle:SetChecked(ns.config[key]) end
             end
         end
         redraw[#redraw+1]=function()
@@ -197,8 +216,11 @@ function ns.createSettings()
         ns.config.x,ns.config.y=0,0
         ns.position()
     end)
-    local stats = button(body,200)
-    stats:SetPoint("LEFT",reset,"RIGHT",8,0)
+    local restore=button(body,145)
+    restore:SetPoint("LEFT",reset,"RIGHT",8,0)
+    restore:SetScript("OnClick",ns.resetOrder)
+    local stats = button(body,180)
+    stats:SetPoint("LEFT",restore,"RIGHT",8,0)
     stats:SetScript("OnClick",function()
         local s=ns.engine.stats
         print(ns.locale().stats:format(s.refresh,s.broadcasts,s.evaluations,s.items,s.talents,s.cpuMs))
@@ -207,6 +229,7 @@ function ns.createSettings()
         body:SetHeight(intro:GetStringHeight()+10+feedback:GetStringHeight()-y+72)
         reset:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)
         reset:SetText(ns.locale().resetPosition)
+        restore:SetText(ns.locale().resetOrder)
         stats:SetText(ns.locale().statsButton)
     end
     -- Populate captions at creation and when the native canvas refreshes an already visible panel.

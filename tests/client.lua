@@ -14,7 +14,7 @@ function UnregisterStateDriver(frame,key)
 end
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
-    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
+    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen SetClampRectInsets SetColorTexture SetFrameStrata SetIgnoreParentAlpha RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
         w[name]=function() end
     end
     function w:EnableMouse(enabled) self.mouseEnabled=enabled end
@@ -40,6 +40,7 @@ local function widget(parent)
     function w:SetScale(scale) self.scale=scale end
     function w:SetMaxLines(n) self.maxLines=n end
     function w:SetWordWrap(v) self.wrap=v end
+    function w:GetStringWidth() return #(self.text or "")*5 end
     function w:GetStringHeight()
         local _,breaks=self.text:gsub("\n","")
         return (breaks+1)*16

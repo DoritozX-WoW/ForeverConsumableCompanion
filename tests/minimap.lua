@@ -214,4 +214,5 @@ assert(ns.config.locked==false and panelAnchor().children[1]:IsShown())
 ns=boot({showMinimap="broken",minimapAngle=999})
 assert(ns.config.showMinimap==true and ns.config.minimapAngle==225)
 print=output
+assert(loadfile("tests/quick_menu.lua"))(boot)
 print("PASS minimap migration, reload, bilingual clicks, lock synchronization, combat deferral and scaled dragging")
