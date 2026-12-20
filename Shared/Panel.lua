@@ -50,7 +50,12 @@ function ns.newPanelLayout(rows)
                 r.nextVisible=r.nextCoat~=nil
             end
             -- Filter after matching weapon layers so a hidden oil cannot reappear as a status icon.
-            if r.nextVisible and config.hideActiveBuffs then
+            -- An editor placeholder occupies a cell but must never mount an item button.
+            r.nextPlaceholder=false
+            if r.nextVisible and self.hideIcon and self.hideIcon(r) then
+                r.nextVisible=false
+                r.nextPlaceholder=self.editing==true
+            elseif r.nextVisible and config.hideActiveBuffs and not self.editing then
                 local active=r.effect or r.activeCoat or (r.nextCoat and r.nextCoat.active and r.nextCoat)
                 if active then
                     local expires=active.expires
@@ -65,7 +70,7 @@ function ns.newPanelLayout(rows)
                     end
                 end
             end
-            if r.nextVisible then
+            if r.nextVisible or r.nextPlaceholder then
                 local section=sections[r.cfg.combat and 3 or config.separateWeapons~=false and r.cfg.slot and 2 or 1]
                 section[#section+1]=r
             end
@@ -97,9 +102,10 @@ function ns.newPanelLayout(rows)
         local offset=(height-size)/2
         local changed=self.shown~=show or self.width~=width or self.height~=height or self.caption~=caption
         for _,r in ipairs(self.order) do
-            if r.nextVisible then r.nextY=r.nextY+offset end
-            if (not not r.panelVisible)~=r.nextVisible or
-                (r.nextVisible and (r.panelX~=r.nextX or r.panelY~=r.nextY)) then changed=true end
+            local placed=r.nextVisible or r.nextPlaceholder
+            if placed then r.nextY=r.nextY+offset end
+            if (not not r.panelVisible)~=r.nextVisible or (not not r.panelPlaceholder)~=r.nextPlaceholder or
+                (placed and (r.panelX~=r.nextX or r.panelY~=r.nextY)) then changed=true end
         end
         if changed and blocked then
             if not self.pending then print(ns.locale().panelDeferred) end
@@ -111,9 +117,9 @@ function ns.newPanelLayout(rows)
         self.combatTop=sections[3][1] and sections[3][1].nextY+size/2
         self.width,self.height,self.caption,self.shown=width,height,caption,show
         for _,r in ipairs(self.order) do
-            r.panelVisible=r.nextVisible
+            r.panelVisible,r.panelPlaceholder=r.nextVisible,r.nextPlaceholder
             r.panelCoat=r.nextCoat
-            if r.nextVisible then r.panelX,r.panelY=r.nextX,r.nextY end
+            if r.nextVisible or r.nextPlaceholder then r.panelX,r.panelY=r.nextX,r.nextY end
         end
     end
     return grid
