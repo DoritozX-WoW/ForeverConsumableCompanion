@@ -8,9 +8,12 @@ local function limit(value,default,lo,hi)
 end
 
 function ns.shouldShowPanel(config)
-    -- Combat only masks visibility. Keep the player's manual choice across transitions.
-    if config.hideInCombat and InCombatLockdown() then return false end
-    return ns.preview~=nil or config.showPanel~=false
+    -- Keep manual visibility separate from temporary raid and combat restrictions.
+    -- The editor and developer preview must remain usable while solo.
+    if not ns.preview and not ns.sorting and (config.showPanel==false
+        or (config.hideOutsideRaid and not IsInRaid())) then return false,false end
+    local combat=InCombatLockdown()
+    return not (combat and config.hideInCombat),not (combat and config.hideCombatBarInCombat)
 end
 
 function ns.newPanelLayout(rows)
@@ -24,8 +27,7 @@ function ns.newPanelLayout(rows)
     local sections={{},{},{}}
     local covered={[16]={},[17]={}}
     function grid:update(config,caption,mounted,blocked)
-        local show=ns.shouldShowPanel(config)
-        local combatShow=(ns.preview~=nil or config.showPanel~=false) and not (config.hideCombatBarInCombat and InCombatLockdown())
+        local show,combatShow=ns.shouldShowPanel(config)
         local columns=limit(config.maxColumns,8,1,30)
         local rowsMax=limit(config.maxRows,2,1,30)
         local gap=limit(config.iconSpacing,6,0,24)
