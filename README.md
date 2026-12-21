@@ -1,6 +1,18 @@
 # Forever Consumable Companion – Spec-Aware
 
-Automatically recommends and tracks consumable buffs based on your active specialization in WoW Forever, with smart stat optimization, inventory tracking, and expiration alerts.
+## Quick start
+
+FCC automatically detects your talents and form in WoW Forever. It tracks 250 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
+
+- **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the menu and click Lock. Use `/fcc show` to bring it back.
+- **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
+- **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
+- **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
+- **Buffs**  Enable Hide active buff icons to remove active effects. Optionally bring them back in the last five minutes.
+- **Combat and raids**  Enable the lower combat bar for manual potion, rune and explosive clicks. Set combat visibility per bar. Enable Hide outside raids to hide both bars while solo or in a party.
+
+<details>
+<summary>Settings and recommendation details</summary>
 
 ## Switching from healing to melee
 
@@ -26,9 +38,15 @@ Install and update FCC through [CurseForge](https://www.curseforge.com/wow/addon
 
 The panel opens with eight icons per row. Choose **Fixed columns** to wrap at the selected width, or **Fixed rows** to balance icons across up to the selected number of rows (1–30 per group). Settings display the active slider and remember both values. Rows center independently. Weapon coatings occupy a separate grid below by default; turn off **Separate weapon grid** to combine them. Hover for stock and the actual left- and right-click bindings. Coatings support assigned-hand, manual-target and advice-only modes. The client asks you to confirm replacements.
 
+Enable **Hide outside raids** in `/fcc` or the aura’s Custom Options to hide both bars while solo or in a normal party. This starts off and checks raid group membership, regardless of location. Joining a raid respects manual visibility and each bar’s combat setting. Sorting and preview still work solo. If you enter a raid mid-fight without pre-bound combat shortcuts, the addon prepares them after combat.
+
+Out of combat, choose **Fit** in the menu or **Fit columns** beside Grid layout in `/fcc`. The addon selects the fixed column count that uses the least screen area for the current visible icons, sections, labels and header. Hidden items and editing placeholders are excluded. The choice persists without changing icon order, scale, spacing or the saved row limit. Click again to recalculate after changing profiles or visibility.
+
 The standalone addon starts unlocked. Drag the left side of the FCC menu to move the panel. **Fold** keeps the menu on screen. **Hide** hides the whole panel. Use `/fcc show` to restore it. The quick menu and the short effect labels above the icons are enabled by default and can be switched off separately in `/fcc`. With the menu off, the drag handle remains available when unlocked. Hover an icon for its complete effects.
 
-Select **Sort** in the menu or enable reordering in `/fcc`. Weapon coatings join the main grid. Drag one icon onto another to swap their positions, then click **Done**. The order is saved by monitoring slot, so changing item ranks or stock does not reset it. Combat shortcuts can swap with other combat shortcuts. Combat ends editing. **Reset icon order** restores the original sequence. Enable the separate weapon grid again if desired.
+In the addon editor, **drag to swap and right-click to hide or restore**. A red X marks hidden items until you select Done. Gaps close automatically. Visibility follows the item (and weapon hand for coatings), so other items sharing its slot can still appear. Manual hiding takes priority over the last-five-minute reminder. **Unhide all** clears manual hides without changing your order or automatic filters.
+
+Select **Sort/Hide** in the menu or enable reordering in `/fcc`. Weapon coatings join the main grid. Drag one icon onto another to swap their positions, then click **Done**. The order is saved by monitoring slot, so changing item ranks or stock does not reset it. Combat shortcuts can swap with other combat shortcuts. Combat ends editing. **Reset icon order** restores the original sequence. Enable the separate weapon grid again if desired.
 
 Enable **Show the lower combat bar** in `/fcc` to place potions, runes, burst items and carried explosives below the other icons. Both sections move together and share scale, spacing and grid limits. The addon binds left and right clicks before combat. Click manually and select a target if prompted. Empty stacks show zero until FCC can change the binding after combat. Profession requirements and cooldowns still apply. Sapper charges also damage you.
 
@@ -57,12 +75,14 @@ The current version covers 4,129 item mappings and 60 display categories. [Full 
 
 Preset and rule picks guide everyday use. Alternative means a compatible substitute. Situational depends on the encounter. BiS requires a complete comparable study, and Budget requires price evidence. This release ships no simulation percentages. Swing Timer's December 13 web results use a particular build, fight length and baseline; permission to redistribute its consumable results has not been established. The four nature flasks share one slot with ordinary flasks. Hunters can shop for Natural Aggression in town; Shadow defaults to Supreme Power. [28-profile matrix and reproducible simulations](docs/nature-flasks.md) Eligible out-of-stock items can carry a quest, crafting, drop or unconfirmed-source hint. Update and reproduce the data with `python scripts/update_consumables.py --latest --report changes.md`. [Sources, review workflow and limitations](docs/consumable-data.md)
 
+</details>
+
 ## Shared source
 
 For charged consumables such as weapon oils, the icon shows total remaining uses of the recommended item in your bags. Hover for item quantity and uses. If the client withholds charges, the tooltip identifies the item-count fallback. Minimap collectors can discover the bundled DataBroker launcher.
 
 The addon and the WA build consume identical Lua files at the Git commit in `shared.lock`. The canonical catalogue covers 203 candidate items, 82 lists, 9 classes, 27 trees and 28 talent/form profiles at the initial migration. The WA adapter has its own build directory. The original WA repository remains a separately maintained historical project.
 
-**v0.3.0** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
+**v0.3.1** starts the standalone addon unlocked on fresh installs and labels the drag handle above the icons. Upgrades preserve your saved position and lock setting. FCC targets Forever 1.60.1 (interface 16001). [Development and release](docs/development.md) · [简体中文](README.zh-CN.md)
 
 Original engine and catalogue maintained by 孙学光影兼修 蓝皮薄肌黄毛@PVP部落 EoF 公会. The two-row design was adapted from 王政骁’s clickable consumables tracker.

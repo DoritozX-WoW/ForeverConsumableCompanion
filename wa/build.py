@@ -59,6 +59,7 @@ def generate():
     controls["config"] = {key: root["config"][key] for key in keys}
     panel_options = [
         dict(key="showPanel", type="toggle", default=True, name="显示消耗品面板 / Show consumable panel"),
+        dict(key="hideOutsideRaid", type="toggle", default=False, name="非团队时自动隐藏（单人和普通小队） / Hide outside raid groups"),
         dict(key="hideInCombat", type="toggle", default=False, name="战斗中隐藏上方消耗品栏 / Hide main rows in combat"),
         dict(key="hideCombatBarInCombat", type="toggle", default=False, name="战斗中隐藏下方战斗快捷栏 / Hide lower combat bar in combat"),
         dict(key="hideActiveBuffs", type="toggle", default=False, name="隐藏已生效的增益图标 / Hide active buff icons"),

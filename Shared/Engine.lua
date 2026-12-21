@@ -847,7 +847,7 @@ local function resolve()
 end
 
 local routing = {
-    PLAYER_ENTERING_WORLD="world", BAG_UPDATE_DELAYED="bag", ITEM_COUNT_CHANGED="bag",
+    PLAYER_ENTERING_WORLD="world", GROUP_ROSTER_UPDATE="roster", BAG_UPDATE_DELAYED="bag", ITEM_COUNT_CHANGED="bag",
     PLAYER_REGEN_DISABLED="lock", PLAYER_LEVEL_UP="level", PLAYER_EQUIPMENT_CHANGED="weapon", PLAYER_REGEN_ENABLED="regen",
     TRAIT_CONFIG_UPDATED="talent", PLAYER_TALENT_UPDATE="talent", ACTIVE_TALENT_GROUP_CHANGED="talent",
     UPDATE_SHAPESHIFT_FORM="form", UNIT_AURA="form", UNIT_DISPLAYPOWER="form",
@@ -863,10 +863,17 @@ end
 
 
 core.routing = routing
+local wasInRaid
 
 function core.collect(name, arg, success)
     local flag = routing[name]
     if ns.preview and flag~="info" and flag~="regen" and flag~="lock" then return end
+    if flag=="roster" then
+        -- Roster changes are frequent. Only crossing the raid boundary changes visibility.
+        if not ns.config.hideOutsideRaid or wasInRaid==(not not IsInRaid()) then return end
+        if not wasInRaid then core.dirty.effects,core.dirty.enchant=true,true end
+        return true
+    end
     if name=="UNIT_STATS" and scalar(arg,"string")~="player" then return end
     if name == "ITEM_COUNT_CHANGED" then
         local id = scalar(arg,"number")
@@ -925,6 +932,7 @@ end
 
 function core.update(adapter)
     local cfg = ns.preview and ns.preview.options or adapter.settings()
+    wasInRaid=cfg.hideOutsideRaid and not not IsInRaid() or false
     local d = core.dirty
     core.dirty = {}
     local previousLanguage = L

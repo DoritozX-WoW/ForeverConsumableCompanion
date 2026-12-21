@@ -1,3 +1,17 @@
+# v0.3.1
+
+## English
+
+- **Sort/Hide** in the addon menu now lets you drag to swap icons and right-click to hide or restore individual items. Click Done to exit. Unhide all preserves your order.
+- Click **Fit** or choose **Fit columns** in settings to minimize the space used by visible icons.
+- The addon and ForeverAuras now offer **Hide outside raids**. Both bars hide while solo or in a normal party. Off by default.
+
+## 简体中文
+
+- 独立插件点击「排序/局部隐藏」，左键拖动换位，右键隐藏或恢复单个图标。点击「完成」退出。「全部恢复」保留已有排序。
+- 点击「优化」或设置中的「自动优化列数」，根据当前可见图标选择占用面积最小的列数。
+- 独立插件和光环版新增「非团队时自动隐藏」，默认关闭。开启后单人和普通小队自动隐藏两栏，加入团队后按原设置显示。
+
 # v0.3.0
 
 ## English

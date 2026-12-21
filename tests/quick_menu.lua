@@ -52,6 +52,19 @@ local L=ns.locale()
 assert(saved.showQuickMenu and saved.showEffectText and not ns.sorting)
 local menu=find(L.menuFold).parent
 local grip=menu.parent.children[1]
+local sortButton=find("排序/局部隐藏")
+local function checkMenu()
+    local right=0
+    for _,key in ipairs({"menuUnlock","menuSettings","menuHide","menuFit","menuSort","menuFold"}) do
+        local b=find(L[key])
+        local offset=-b.point[4]
+        assert(offset>=right+2)
+        right=offset+b.width
+    end
+    assert(sortButton.width>=sortButton.caption:GetStringWidth()+10)
+    assert(right+grip.width<=menu.width)
+end
+checkMenu()
 assert(menu:IsShown() and not grip:IsShown() and menu.strings[1].text:find("戒律牧"))
 click(L.menuUnlock)
 assert(not saved.locked and grip:IsShown() and not grip.strings[1]:IsShown())
@@ -90,7 +103,9 @@ toggle("showQuickMenu",false)
 assert(not menu:IsShown() and grip:IsShown() and grip.strings[1]:IsShown() and drink.visible)
 toggle("showQuickMenu",true)
 assert(menu:IsShown() and oil.panelY<drink.panelY)
+local sortWidth=sortButton.width
 click(L.menuSort)
+assert(sortButton.caption.text==L.menuDone and sortButton.width==sortWidth)
 assert(ns.sorting and option("freeSort"):GetChecked() and not saved.separateWeapons)
 assert(oil.panelY==drink.panelY)
 local a,b=oil.panelX,drink.panelX
@@ -131,3 +146,108 @@ client.drain()
 click(L.resetOrder)
 assert(not saved.iconOrder and oil.panelX==a and drink.panelX==b)
 print("PASS menu controls, labels, folding, drag swaps, persistence, combat cancellation and reset")
+
+local function right(row)
+    local button=layer(row)
+    assert(button.kind=="Button" and button.clicks[1]=="RightButtonUp" and button.dragButton=="LeftButton")
+    button.scripts.OnClick(button,"RightButton")
+end
+local function event(name)
+    client.fire(name)
+    client.drain()
+end
+click(L.menuSort)
+local restore=find(L.restoreHidden)
+local guide=restore.parent
+assert(guide:IsShown() and guide.strings[1].text==L.sortHint and guide.strings[2].text==L.sortDetail)
+local beforeX,beforeY=drink.panelX,drink.panelY
+local edit=layer(drink)
+edit.scripts.OnEnter(edit)
+assert(GameTooltip:IsOwned(edit) and client.lines()[2]==L.sortHide)
+edit.scripts.OnClick(edit,"LeftButton")
+assert(drink.visible and not next(saved.hiddenIcons))
+right(drink)
+assert(saved.hiddenIcons[18269] and not drink.visible and not drink.button:IsShown())
+assert(client.lines()[2]==L.sortShow)
+edit.scripts.OnLeave(edit)
+assert(not GameTooltip:IsOwned(edit))
+assert(drink.panelX==beforeX and drink.panelY==beforeY and drink.panelPlaceholder)
+assert(edit:IsShown() and edit.strings[1]:IsShown() and edit.texture==drink.icon)
+right(drink)
+assert(not next(saved.hiddenIcons) and drink.visible and not edit.strings[1]:IsShown())
+checkBindings()
+right(drink)
+swap(drink,oil)
+assert(drink.panelX==a and drink.panelPlaceholder and oil.panelX==b)
+click(L.menuDone)
+assert(not guide:IsShown() and not drink.visible and not edit:IsShown())
+assert(not drink.panelPlaceholder and not drink.button.parent:IsShown() and oil.panelX~=b)
+load()
+rows=ns.engine.rows
+oil,drink,bomb,grenade=rows[30],rows[50],rows[53],rows[54]
+assert(not drink.visible and saved.hiddenIcons[18269])
+-- An unrelated item taking over the same slot should remain visible.
+world.bag[18269],world.bag[18284]=nil,2
+event("BAG_UPDATE_DELAYED")
+assert(drink.visible and drink.first==18284)
+world.bag[18269],world.bag[18284]=2,nil
+event("BAG_UPDATE_DELAYED")
+assert(not drink.visible)
+click(L.resetOrder)
+assert(not saved.iconOrder and not drink.visible)
+toggle("showQuickMenu",false)
+toggle("freeSort",true)
+guide=find(L.restoreHidden).parent
+assert(guide:IsShown() and guide.children[2]:IsShown() and layer(drink):IsShown())
+right(drink)
+assert(drink.visible and not saved.hiddenIcons[18269])
+right(bomb)
+assert(not bomb.visible and not bomb.button:IsShown() and not bomb.button:GetAttribute("item1"))
+local hiddenLayer=layer(bomb)
+world.combat=true
+right(bomb)
+event("PLAYER_REGEN_DISABLED")
+assert(not ns.sorting and not guide:IsShown() and not hiddenLayer:IsShown())
+assert(not bomb.visible and not bomb.button.parent:IsShown() and not bomb.button:GetAttribute("item1"))
+assert(grenade.visible and grenade.button:GetAttribute("item1")=="item:15993")
+world.combat=false
+event("PLAYER_REGEN_ENABLED")
+world.bag[10646]=nil
+event("BAG_UPDATE_DELAYED")
+toggle("freeSort",true)
+assert(not hiddenLayer:IsShown())
+click(L.restoreHidden)
+assert(not next(saved.hiddenIcons))
+world.bag[10646]=1
+event("BAG_UPDATE_DELAYED")
+assert(bomb.visible and bomb.button:GetAttribute("item1")=="item:10646")
+-- Manual hiding wins over the automatic last-five-minute reveal, even with no stock.
+world.auras={{spellId=22789,name="Drink",icon=1,auraInstanceID=1,duration=900,timeMod=1,expirationTime=GetTime()+240}}
+world.bag[18269]=nil
+event("PLAYER_ENTERING_WORLD")
+toggle("hideActiveBuffs",true)
+toggle("showLastFiveMinutes",true)
+assert(drink.effectItem==18269 and drink.visible)
+right(drink)
+assert(saved.hiddenIcons[18269])
+guide.children[2].scripts.OnClick()
+assert(not ns.sorting and not drink.visible)
+toggle("freeSort",true)
+right(drink)
+toggle("freeSort",false)
+assert(drink.visible and not next(saved.hiddenIcons))
+-- A hidden coating must not return as a second generic weapon timer.
+toggle("hideActiveBuffs",false)
+world.enchant[0]={{hasEnchant=true,enchantType=Enum.ItemEnchantType.Temporary,
+    enchantID=assert(ns.recommendations.enchants[20748]),timeLeft=90000,enchantIconID=134400}}
+event("WEAPON_ENCHANT_CHANGED")
+assert(oil.visible and oil.coatItem==20748)
+toggle("freeSort",true)
+right(oil)
+toggle("freeSort",false)
+assert(not oil.visible and not rows[43].visible)
+toggle("freeSort",true)
+right(oil)
+toggle("freeSort",false)
+assert(oil.visible and not rows[43].visible and not next(saved.hiddenIcons))
+print("PASS manual item visibility, editor placeholders, item changes, saved order, combat and active effects")

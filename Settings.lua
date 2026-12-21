@@ -1,6 +1,6 @@
 local _, ns = ...
 local fields = {
-    {"showPanel"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
+    {"showPanel"}, {"hideOutsideRaid"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
     {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
@@ -13,20 +13,32 @@ local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
     option_showQuickMenu={"显示顶部快捷菜单","Show the quick menu above the icons"},
     option_showEffectText={"在图标上方显示效果文字","Show effect text above icons"},
-    option_freeSort={"自由排序（拖动图标交换位置，武器涂层并入主栏）","Reorder by dragging icons (merges coatings into the main grid)"},
+    option_freeSort={"自由排序（左键拖动换位，右键隐藏或恢复图标）","Edit icons (drag to swap, right-click to hide or restore)"},
     resetOrder={"恢复默认排序","Reset icon order"},
     menuFold={"折叠","Fold"}, menuExpand={"展开","Expand"},
-    menuSort={"排序","Sort"}, menuDone={"完成","Done"},
+    menuSort={"排序/局部隐藏","Sort/Hide"}, menuDone={"完成","Done"},
     menuHide={"隐藏","Hide"}, menuSettings={"设置","Settings"},
     menuLock={"锁定","Lock"}, menuUnlock={"解锁","Unlock"},
     menuDrag={"拖动","Drag"},
+    menuFit={"优化","Fit"},
+    fitColumns={"自动优化列数","Fit columns"},
+    fitHint={"按当前可见图标选择占用面积最小的固定列数。保留排序、缩放和间距。",
+        "Choose fixed columns for the smallest panel using visible icons. Keeps order, scale and spacing."},
+    fitApplied={"FCC：共 %d 个图标，已设为每组最多 %d 列。","FCC: %d icons, up to %d columns per group."},
+    fitEmpty={"FCC：当前没有可显示的图标，已保留原布局。","FCC: No visible icons. Layout unchanged."},
+    fitCombat={"FCC：请脱离战斗后再优化列数。","FCC: Fit columns outside combat."},
+    fitTooLarge={"FCC：当前面板超出屏幕，请先调小图标缩放或间距。","FCC: Reduce scale or spacing to fit the panel on screen."},
     menuRestore={"FCC：输入 /fcc show 或 Shift + 左键点击小地图药剂图标可恢复面板。",
         "FCC: Type /fcc show or Shift-left-click the minimap potion to restore the panel."},
-    sortHint={"FCC：拖动图标交换位置，点击「完成」保存退出。战斗快捷栏内部单独排序。",
-        "FCC: Drag one icon onto another to swap. Select Done to finish. Combat shortcuts sort within their own bar."},
+    sortHint={"左键拖动换位，右键隐藏，再次右键恢复","Drag to swap. Right-click to hide or restore."},
+    sortDetail={"红叉表示已隐藏，点击「完成」退出","Red X means hidden. Click Done to exit."},
+    restoreHidden={"全部恢复","Unhide all"},
+    sortHide={"右键隐藏此图标","Right-click to hide this icon"},
+    sortShow={"已隐藏，右键恢复","Hidden. Right-click to restore"},
     sortSeparate={"FCC：战斗快捷栏单独排序，请在同一栏内交换。","FCC: Swap within the same bar. Combat shortcuts stay together."},
     sortCombat={"FCC：请在脱战后调整图标顺序。","FCC: Reorder icons outside combat."},
     option_showPanel={"显示消耗品面板","Show consumable panel"},
+    option_hideOutsideRaid={"非团队时自动隐藏（单人和普通小队）","Hide outside raids (solo and normal parties)"},
     option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
     option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
@@ -56,6 +68,7 @@ local extra = {
     lockPanel={"锁定面板位置","Lock panel position"},
     lockedHint={"面板位置已锁定","Panel position locked"},
     dragHint={"已解锁，拖动图标组上方的文字即可移动","Unlocked. Drag the text above the icons to move."},
+    raidHiddenHint={"非团队时已自动隐藏，加入团队后显示。","Hidden until you join a raid group."},
     hiddenHint={"勾选「显示消耗品面板」后即可拖动","Enable “Show consumable panel” to move it."},
     option_scale={"图标缩放","Icon scale"},
     option_showCategories={"在图标下方显示分类文字","Show category labels below icons"},
@@ -66,6 +79,22 @@ local extra = {
     statsButton={"查看性能统计","Show performance counters"},
 }
 for key, pair in pairs(extra) do ns.zhCN[key], ns.enUS[key] = pair[1], pair[2] end
+
+function ns.setupFitButton(b)
+    b:SetScript("OnClick",ns.optimizeColumns)
+    b:SetScript("OnEnter",function(self)
+        local L=ns.locale()
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:SetText(L.fitColumns)
+        GameTooltip:AddLine(L.fitHint,.8,.9,1,true)
+        GameTooltip:Show()
+    end)
+    local function leave(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    b:SetScript("OnLeave",leave)
+    b:SetScript("OnHide",leave)
+end
 
 local function button(parent, width, height)
     local b = CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
@@ -90,6 +119,9 @@ end
 function ns.setPanelShown(shown)
     if InCombatLockdown() and ns.config.showPanel~=shown and (ns.combatBarShown or (shown and ns.config.showCombat)) then
         print(ns.locale().panelDeferred)
+    end
+    if shown and ns.config.hideOutsideRaid and not IsInRaid() and not ns.sorting and not ns.preview then
+        print("FCC: "..ns.locale().raidHiddenHint)
     end
     if shown then ns.expandPanel() else ns.stopSorting() end
     ns.config.showPanel=shown
@@ -120,7 +152,13 @@ function ns.createSettings()
         if key=="separateWeapons" and value then ns.stopSorting() end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
-        if key=="hideInCombat" then refreshVisibility(); return end
+        if key=="hideInCombat" or key=="hideOutsideRaid" then
+            if key=="hideOutsideRaid" and InCombatLockdown() and ns.config.showCombat then
+                print(ns.locale().panelDeferred)
+            end
+            refreshVisibility()
+            return
+        end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="showQuickMenu" or key=="showEffectText" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
             or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" or key=="showLastFiveMinutes" then ns.render()
@@ -143,7 +181,9 @@ function ns.createSettings()
     redraw[#redraw+1]=function()
         local L=ns.locale()
         lockButton:SetText(ns.config.locked and L.unlockPanel or L.lockPanel)
-        hint:SetText(ns.config.locked and L.lockedHint or (ns.config.showPanel and L.dragHint or L.hiddenHint))
+        local raidHidden=ns.config.showPanel and ns.config.hideOutsideRaid and not IsInRaid() and not ns.sorting and not ns.preview
+        hint:SetText(raidHidden and L.raidHiddenHint or ns.config.locked and L.lockedHint
+            or (ns.config.showPanel and L.dragHint or L.hiddenHint))
     end
     local intro=caption(body)
     intro:SetPoint("TOPLEFT",body,"TOPLEFT",0,0)
@@ -203,6 +243,12 @@ function ns.createSettings()
             end
         elseif field[2] then
             local selector = button(body,380,26)
+            if key=="layoutMode" then
+                local fit=button(body,120,26)
+                fit:SetPoint("LEFT",selector,"RIGHT",10,0)
+                ns.setupFitButton(fit)
+                redraw[#redraw+1]=function() fit:SetText(ns.locale().fitColumns) end
+            end
             selector:SetScript("OnClick",function() change(key,ns.config[key]%field[2]+1) end)
             show=function()
                 title:SetPoint("TOPLEFT",feedback,"BOTTOMLEFT",0,y)

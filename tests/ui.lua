@@ -24,7 +24,7 @@ local function assertLabels()
     local panelToggle=stringsByText(body,L.option_showPanel).point[2]
     assert(panelToggle.point[2]==feedback and panelToggle.point[3]=="BOTTOMLEFT")
     for _,key in ipairs({"roleMode","regionalMode","crossWeaponOptions","showMissing","showDefensive","showSpecial",
-        "showPanel","hideInCombat","hideCombatBarInCombat","hideActiveBuffs","showLastFiveMinutes","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
+        "showPanel","hideOutsideRaid","hideInCombat","hideCombatBarInCombat","hideActiveBuffs","showLastFiveMinutes","layoutMode","maxColumns","maxRows","separateWeapons","showCombat","coatingClickMode","expiryWarning","showArthas","performanceDebug",
         "taintDiagnostics","showMinimap","scale","showCategories","iconSpacing","language"}) do
         local title=assert(stringsByText(body,L["option_"..key]),key)
         assert(title.font=="GameFontHighlight" and title.layer=="OVERLAY")
@@ -32,17 +32,21 @@ local function assertLabels()
     for _,key in ipairs({"roleMode","regionalMode","coatingClickMode","language"}) do
         controlByText(L[key..ns.config[key]])
     end
+    local fit=controlByText(L.fitColumns)
+    local mode=controlByText(L["layoutMode"..ns.config.layoutMode])
+    assert(fit.point[2]==mode and fit.point[4]>=10 and mode.width+fit.point[4]+fit.width<=510)
     controlByText(L.resetPosition)
     controlByText(L.statsButton)
 end
 
+assert(ns.config.hideOutsideRaid==false)
 assert(ns.config.hideActiveBuffs==false and ns.config.hideInCombat==false)
 local childLabel=stringsByText(body,ns.locale().option_showLastFiveMinutes)
 local child=childLabel.point[2]
 local nextField=stringsByText(body,ns.locale().option_roleMode)
 local collapsedY,collapsedHeight=nextField.point[5],body.height
 assert(ns.config.showLastFiveMinutes==false and not child:IsShown() and not childLabel:IsShown())
-for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideInCombat","hideCombatBarInCombat"}) do
+for _,key in ipairs({"showDefensive","showSpecial","showCombat","hideActiveBuffs","hideOutsideRaid","hideInCombat","hideCombatBarInCombat"}) do
     local label=stringsByText(body,ns.locale()["option_"..key])
     local toggle
     for _,child in ipairs(body.children) do

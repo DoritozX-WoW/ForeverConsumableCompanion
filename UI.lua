@@ -7,7 +7,10 @@ local topTextHeight=16
 local upperText,lowerText
 -- Use a sibling at the same screen coordinates. Parenting secure buttons to the
 -- main grid would also protect the movable grid and its visibility in combat.
-local bar,barTop,driverHidden
+local bar,barTop,barDriver
+local hideInCombat="[combat] hide; show"
+-- Outside combat the layout handles visibility, including solo editing.
+local raidInCombat="[nocombat] show; [group:raid] show; hide"
 ns.secureCombat=true
 local function alignBar()
     if not bar or InCombatLockdown() then return end
@@ -281,6 +284,56 @@ local function wake()
     ns.queue()
 end
 
+local fitPending
+function ns.optimizeColumns()
+    if InCombatLockdown() then print(ns.locale().fitCombat); return end
+    -- Run after any pending inventory, talent and category changes.
+    fitPending=true
+    ns.queue()
+end
+
+local function fitColumns(caption,L)
+    local cfg=ns.config
+    -- Measure with the real layout code, without moving live frames or counting
+    -- the editor's hidden placeholders. Only a button press creates this grid.
+    local rows={}
+    for i,row in ipairs(grid.order) do
+        local copy={}
+        for k,v in pairs(row) do copy[k]=v end
+        rows[i]=copy
+    end
+    local trial=ns.newPanelLayout(rows)
+    trial.hideIcon=grid.hideIcon
+    local options=setmetatable({layoutMode=1,showPanel=true,hideOutsideRaid=false},{__index=cfg})
+    local headerWidth,headerHeight=menu.headerSize()
+    local screenWidth=(UIParent:GetWidth() or math.huge)/cfg.scale
+    local screenHeight=(UIParent:GetHeight() or math.huge)/cfg.scale
+    local best,area,longSide,count
+    for columns=1,30 do
+        options.maxColumns=columns
+        trial:update(options,caption)
+        if columns==1 then
+            count=0
+            for _,row in ipairs(rows) do
+                if row.panelVisible then count=count+1 end
+            end
+            if count==0 then print(L.fitEmpty); return end
+        end
+        local w=math.max(headerWidth,trial.width)
+        local h=headerHeight+trial.height
+        local a,side=w*h,math.max(w,h)
+        if w<=screenWidth and h<=screenHeight and
+            (not best or a<area or (a==area and side<longSide)) then
+            best,area,longSide=columns,a,side
+        end
+        if columns>=count then break end
+    end
+    if not best then print(L.fitTooLarge); return end
+    cfg.layoutMode,cfg.maxColumns=1,best
+    ns.refreshSettings()
+    print(L.fitApplied:format(count,best))
+end
+
 function ns.render()
     local now,L=GetTime(),ns.locale()
     local inCombat=InCombatLockdown()
@@ -297,6 +350,11 @@ function ns.render()
     local folded=ns.collapsed
     local caption=(ns.config.showCategories and labelHeight+labelGap or 0)
         +(ns.config.showEffectText and topTextHeight or 0)
+    if fitPending then
+        fitPending=false
+        if inCombat then print(L.fitCombat) else fitColumns(caption,L) end
+    end
+    grid.editing=ns.sorting
     grid:update(ns.config,caption,nil,blocked)
     if not grid.pending then
         upperText,lowerText=ns.config.showEffectText,ns.config.showCategories
@@ -306,17 +364,23 @@ function ns.render()
     local shift=0
     if not inCombat and not blocked then
         barTop=not folded and grid.combatTop or nil
-        local hide=ns.config.hideCombatBarInCombat and barTop~=nil
-        if hide~=driverHidden then
-            if hide then RegisterStateDriver(bar,"visibility","[combat] hide; show")
-            elseif driverHidden then UnregisterStateDriver(bar,"visibility"); bar:Show() end
-            driverHidden=hide
+        local rule
+        if barTop then
+            if ns.config.hideCombatBarInCombat then rule=hideInCombat
+            elseif ns.config.hideOutsideRaid and not ns.preview then rule=raidInCombat end
         end
-    elseif inCombat and barTop and not driverHidden then
+        if rule~=barDriver then
+            if rule then RegisterStateDriver(bar,"visibility",rule)
+            else UnregisterStateDriver(bar,"visibility"); bar:Show() end
+            barDriver=rule
+        end
+    end
+    local driverHidden=inCombat and (barDriver==hideInCombat or (barDriver==raidInCombat and not IsInRaid()))
+    if inCombat and barTop and not driverHidden then
         -- Reflow changing ordinary rows upward, preserving the fixed lower edge.
         shift=barTop-(grid.combatTop or (-grid.height/2-ns.config.iconSpacing))
     end
-    ns.combatBarShown=barTop~=nil and not (inCombat and driverHidden)
+    ns.combatBarShown=barTop~=nil and not driverHidden
     ns.panelShown=not folded and (grid.mainShown or ns.combatBarShown)
     if not blocked and not grid.mainShown and anchor:IsShown() then stopMoving(); anchor:Hide() end
     if not blocked and not folded and (anchorWidth~=grid.width or anchorHeight~=grid.height) then
@@ -357,7 +421,7 @@ function ns.render()
     end
     if grid.mainShown and not anchor:IsShown() and not blocked then anchor:Show() end
     if not inCombat and barTop then alignBar() end
-    ns.syncSorter()
+    ns.syncSorter(topOffset)
     ns.refreshTooltip()
     if ns.preview and (nextTime==ns.preview.buffEnd or nextTime==ns.preview.enchantEnd) then nextTime=nil end
     if nextTime~=deadline then
