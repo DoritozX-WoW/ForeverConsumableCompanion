@@ -5,12 +5,13 @@ securecallfunction = function(fn,...) return fn(...) end
 
 local frames, callbacks, alarms, lines = {}, {}, {}, {}
 function RegisterStateDriver(frame,key,rule)
-    assert(not world.combat and key=="visibility" and rule=="[combat] hide; show")
-    frame.hideCombat=true
+    assert(not world.combat and key=="visibility")
+    assert(rule=="[combat] hide; show" or rule=="[nocombat] show; [group:raid] show; hide")
+    frame.driver=rule
 end
 function UnregisterStateDriver(frame,key)
     assert(not world.combat and key=="visibility")
-    frame.hideCombat=nil
+    frame.driver=nil
 end
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
@@ -172,7 +173,9 @@ function GameTooltip:ProcessInfo(info)
 end
 local function fire(event,...)
     for _,f in ipairs(frames) do
-        if f.hideCombat then f.shown=not world.combat end
+        if f.driver then
+            f.shown=not world.combat or (f.driver~="[combat] hide; show" and IsInRaid())
+        end
         if f.events[event]==true or (f.events[event] and f.events[event]==(...)) then
             if f.scripts.OnEvent then f.scripts.OnEvent(f,event,...) end
         end

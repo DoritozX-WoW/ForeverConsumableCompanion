@@ -235,6 +235,8 @@ def main():
         host = client(is_wa)
         host.loadfile("tests/combat_bar.lua")(host.ns, host.client)
         host = client(is_wa)
+        host.loadfile("tests/raid_visibility.lua")(host.ns, host.client)
+        host = client(is_wa)
         host.loadfile("tests/enchant_display.lua")(host.ns, host.client)
         host.loadfile("tests/natural_flasks.lua")(host.ns, host.client)
     print(f"PASS {scenarios} paired inputs, {comparisons} row comparisons")

@@ -1,6 +1,6 @@
 local _, ns = ...
 local fields = {
-    {"showPanel"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
+    {"showPanel"}, {"hideOutsideRaid"}, {"showQuickMenu"}, {"showEffectText"}, {"freeSort"}, {"showCombat"}, {"hideInCombat"}, {"hideCombatBarInCombat"}, {"hideActiveBuffs"},
     {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
@@ -38,6 +38,7 @@ local extra = {
     sortSeparate={"FCC：战斗快捷栏单独排序，请在同一栏内交换。","FCC: Swap within the same bar. Combat shortcuts stay together."},
     sortCombat={"FCC：请在脱战后调整图标顺序。","FCC: Reorder icons outside combat."},
     option_showPanel={"显示消耗品面板","Show consumable panel"},
+    option_hideOutsideRaid={"非团队时自动隐藏（单人和普通小队）","Hide outside raids (solo and normal parties)"},
     option_hideInCombat={"战斗中隐藏上方消耗品栏","Hide the main consumable rows in combat"},
     option_hideCombatBarInCombat={"战斗中隐藏下方战斗快捷栏","Hide the lower combat bar in combat"},
     option_hideActiveBuffs={"隐藏已生效的增益图标","Hide active buff icons"},
@@ -67,6 +68,7 @@ local extra = {
     lockPanel={"锁定面板位置","Lock panel position"},
     lockedHint={"面板位置已锁定","Panel position locked"},
     dragHint={"已解锁，拖动图标组上方的文字即可移动","Unlocked. Drag the text above the icons to move."},
+    raidHiddenHint={"非团队时已自动隐藏，加入团队后显示。","Hidden until you join a raid group."},
     hiddenHint={"勾选「显示消耗品面板」后即可拖动","Enable “Show consumable panel” to move it."},
     option_scale={"图标缩放","Icon scale"},
     option_showCategories={"在图标下方显示分类文字","Show category labels below icons"},
@@ -118,6 +120,9 @@ function ns.setPanelShown(shown)
     if InCombatLockdown() and ns.config.showPanel~=shown and (ns.combatBarShown or (shown and ns.config.showCombat)) then
         print(ns.locale().panelDeferred)
     end
+    if shown and ns.config.hideOutsideRaid and not IsInRaid() and not ns.sorting and not ns.preview then
+        print("FCC: "..ns.locale().raidHiddenHint)
+    end
     if shown then ns.expandPanel() else ns.stopSorting() end
     ns.config.showPanel=shown
     refreshVisibility()
@@ -147,7 +152,13 @@ function ns.createSettings()
         if key=="separateWeapons" and value then ns.stopSorting() end
         ns.config[key]=value
         if key=="showCombat" then ns.config.combatSubset=nil end
-        if key=="hideInCombat" then refreshVisibility(); return end
+        if key=="hideInCombat" or key=="hideOutsideRaid" then
+            if key=="hideOutsideRaid" and InCombatLockdown() and ns.config.showCombat then
+                print(ns.locale().panelDeferred)
+            end
+            refreshVisibility()
+            return
+        end
         if key=="showMinimap" then ns.refreshMinimap()
         elseif key=="showCategories" or key=="showQuickMenu" or key=="showEffectText" or key=="iconSpacing" or key=="layoutMode" or key=="maxColumns"
             or key=="maxRows" or key=="separateWeapons" or key=="hideActiveBuffs" or key=="showLastFiveMinutes" then ns.render()
@@ -170,7 +181,9 @@ function ns.createSettings()
     redraw[#redraw+1]=function()
         local L=ns.locale()
         lockButton:SetText(ns.config.locked and L.unlockPanel or L.lockPanel)
-        hint:SetText(ns.config.locked and L.lockedHint or (ns.config.showPanel and L.dragHint or L.hiddenHint))
+        local raidHidden=ns.config.showPanel and ns.config.hideOutsideRaid and not IsInRaid() and not ns.sorting and not ns.preview
+        hint:SetText(raidHidden and L.raidHiddenHint or ns.config.locked and L.lockedHint
+            or (ns.config.showPanel and L.dragHint or L.hiddenHint))
     end
     local intro=caption(body)
     intro:SetPoint("TOPLEFT",body,"TOPLEFT",0,0)

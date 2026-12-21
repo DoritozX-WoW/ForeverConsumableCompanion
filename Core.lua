@@ -4,7 +4,7 @@ local defaults = {
     showDefensive=true, showSpecial=true, showCombat=false, coatingClickMode=1, expiryWarning=60,
     showArthas=false, performanceDebug=false, taintDiagnostics=false,
     language=1, x=0, y=0, scale=1, locked=false, showQuickMenu=true, showEffectText=true, showCategories=false, iconSpacing=6,
-    showPanel=true, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, showLastFiveMinutes=false,
+    showPanel=true, hideOutsideRaid=false, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, showLastFiveMinutes=false,
     layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
     showMinimap=true, minimapAngle=225,
 }
@@ -104,6 +104,7 @@ listener:SetScript("OnEvent", function(_, event, arg, detail)
         ns.diagnostic(event == "REPLACE_ENCHANT" and L.replace or
             L.blocked:format(event, scalar(arg,"string") or L.unknown, scalar(detail,"string") or L.unknown))
     elseif ns.engine.collect(event, arg, detail) then
+        if event=="GROUP_ROSTER_UPDATE" then ns.refreshSettings() end
         if event == "PLAYER_REGEN_ENABLED" and not InCombatLockdown() then
             ns.resumeSettings()
             ns.refreshMinimap()

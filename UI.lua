@@ -7,7 +7,10 @@ local topTextHeight=16
 local upperText,lowerText
 -- Use a sibling at the same screen coordinates. Parenting secure buttons to the
 -- main grid would also protect the movable grid and its visibility in combat.
-local bar,barTop,driverHidden
+local bar,barTop,barDriver
+local hideInCombat="[combat] hide; show"
+-- Outside combat the layout handles visibility, including solo editing.
+local raidInCombat="[nocombat] show; [group:raid] show; hide"
 ns.secureCombat=true
 local function alignBar()
     if not bar or InCombatLockdown() then return end
@@ -301,7 +304,7 @@ local function fitColumns(caption,L)
     end
     local trial=ns.newPanelLayout(rows)
     trial.hideIcon=grid.hideIcon
-    local options=setmetatable({layoutMode=1,showPanel=true},{__index=cfg})
+    local options=setmetatable({layoutMode=1,showPanel=true,hideOutsideRaid=false},{__index=cfg})
     local headerWidth,headerHeight=menu.headerSize()
     local screenWidth=(UIParent:GetWidth() or math.huge)/cfg.scale
     local screenHeight=(UIParent:GetHeight() or math.huge)/cfg.scale
@@ -361,17 +364,23 @@ function ns.render()
     local shift=0
     if not inCombat and not blocked then
         barTop=not folded and grid.combatTop or nil
-        local hide=ns.config.hideCombatBarInCombat and barTop~=nil
-        if hide~=driverHidden then
-            if hide then RegisterStateDriver(bar,"visibility","[combat] hide; show")
-            elseif driverHidden then UnregisterStateDriver(bar,"visibility"); bar:Show() end
-            driverHidden=hide
+        local rule
+        if barTop then
+            if ns.config.hideCombatBarInCombat then rule=hideInCombat
+            elseif ns.config.hideOutsideRaid and not ns.preview then rule=raidInCombat end
         end
-    elseif inCombat and barTop and not driverHidden then
+        if rule~=barDriver then
+            if rule then RegisterStateDriver(bar,"visibility",rule)
+            else UnregisterStateDriver(bar,"visibility"); bar:Show() end
+            barDriver=rule
+        end
+    end
+    local driverHidden=inCombat and (barDriver==hideInCombat or (barDriver==raidInCombat and not IsInRaid()))
+    if inCombat and barTop and not driverHidden then
         -- Reflow changing ordinary rows upward, preserving the fixed lower edge.
         shift=barTop-(grid.combatTop or (-grid.height/2-ns.config.iconSpacing))
     end
-    ns.combatBarShown=barTop~=nil and not (inCombat and driverHidden)
+    ns.combatBarShown=barTop~=nil and not driverHidden
     ns.panelShown=not folded and (grid.mainShown or ns.combatBarShown)
     if not blocked and not grid.mainShown and anchor:IsShown() then stopMoving(); anchor:Hide() end
     if not blocked and not folded and (anchorWidth~=grid.width or anchorHeight~=grid.height) then

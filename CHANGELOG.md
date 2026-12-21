@@ -1,3 +1,13 @@
+# v0.3.1-dev.3 (review candidate)
+
+## English
+
+- Added an optional setting in the addon and ForeverAuras to hide both bars outside raid groups. Joining a raid restores your usual settings. Disabled by default.
+
+## 简体中文
+
+- 独立插件和光环版新增「非团队时自动隐藏」，默认关闭。开启后单人和普通小队自动隐藏两栏，加入团队后按原设置显示。
+
 # v0.3.1-dev.2 (review candidate)
 
 ## English

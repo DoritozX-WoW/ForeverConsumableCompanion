@@ -130,6 +130,15 @@ def main(codec):
             button("iconSpacing",11)
             button("showPanel",true)
             assert(ns.panelShown)
+            assert(leaf.config.hideOutsideRaid==false and ns.config.hideOutsideRaid==false)
+            world.raid=0
+            button("hideOutsideRaid",true)
+            reloadLeaf()
+            assert(ns.config.hideOutsideRaid and not ns.panelShown and leaf.config.showPanel)
+            world.raid=10
+            send("GROUP_ROSTER_UPDATE")
+            assert(ns.panelShown)
+            button("hideOutsideRaid",false)
             assert(leaf.config.hideInCombat==false and ns.config.hideInCombat==false)
             assert(leaf.config.hideCombatBarInCombat==false)
             button("hideCombatBarInCombat",true)
