@@ -116,14 +116,24 @@ function ns.createQuickMenu(anchor,handle,grip)
     guide:Hide()
     handle:SetFrameLevel(menu:GetFrameLevel()+1)
     -- Normal header footprint, excluding the temporary sorting guide.
+    local sortLocale,sortStep
     function menu.headerSize()
-        local cn=ns.locale()==ns.zhCN
+        local L=ns.locale()
+        local cn=L==ns.zhCN
         local step=cn and 37 or 55
+        -- Reserve the full label width even while editing so Done stays under the cursor.
+        if sortLocale~=L then
+            sort.caption:SetText(L.menuSort)
+            sortStep=math.max(step,math.ceil(sort.caption:GetStringWidth())+14)
+            sort.caption:SetText(ns.sorting and L.menuDone or L.menuSort)
+            sortLocale=L
+        end
         if not ns.config.showQuickMenu then
             if ns.config.locked then return 0,0,step end
             return 180,24,step
         end
-        return step*#controls+(cn and 142 or 166),26,step
+        local controlsWidth=step*(#controls-1)+sortStep
+        return controlsWidth+(cn and 142 or 166),26,step,controlsWidth
     end
     local previous={}
     function menu:refresh(width,shift)
@@ -136,7 +146,7 @@ function ns.createQuickMenu(anchor,handle,grip)
         previous.locked,previous.shown=cfg.locked,cfg.showQuickMenu
         previous.folded,previous.sorting=ns.collapsed,ns.sorting
         local shown=cfg.showQuickMenu
-        local headerWidth,inset,step=self.headerSize()
+        local headerWidth,inset,step,controlsWidth=self.headerSize()
         headerWidth=math.max(headerWidth,width or 0)
         self:SetShown(shown)
         grip:SetShown(not shown)
@@ -145,15 +155,18 @@ function ns.createQuickMenu(anchor,handle,grip)
         if shown then
             self:SetSize(headerWidth,24)
             self:SetPoint("BOTTOM",anchor,"TOP",0,top)
-            local left=headerWidth-step*#controls-4
+            local left=headerWidth-controlsWidth-4
             handle:SetSize(left,24)
             handle:SetPoint("LEFT",self,"LEFT",0,0)
             local drag=not cfg.locked and ("  |cff83cfc7"..L.menuDrag.."|r") or ""
             title:SetText("|cffffd77bFCC|r  |cffe4e9f1"..spec.."|r"..drag)
             title:SetWidth(left-8)
-            for i,b in ipairs(controls) do
-                b:SetSize(step-2,20)
-                b:SetPoint("RIGHT",self,"RIGHT",-2-(i-1)*step,0)
+            local offset=2
+            for _,b in ipairs(controls) do
+                local span=b==sort and sortStep or step
+                b:SetSize(span-2,20)
+                b:SetPoint("RIGHT",self,"RIGHT",-offset,0)
+                offset=offset+span
             end
             fold.caption:SetText(ns.collapsed and L.menuExpand or L.menuFold)
             sort.caption:SetText(ns.sorting and L.menuDone or L.menuSort)

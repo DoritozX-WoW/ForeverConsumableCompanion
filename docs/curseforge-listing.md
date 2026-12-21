@@ -14,22 +14,24 @@ Automatically recommends and tracks consumable buffs based on your active specia
 
 ## Description
 
-Forever Consumable Companion (FCC) - WoW Forever
+### Quick start
 
-FCC follows your talents and form automatically. It covers 250 consumable items across 28 specializations and forms, with English and Simplified Chinese support.
+FCC automatically detects your talents and form in WoW Forever. It tracks 250 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
 
-- Check missing buffs, stock and shopping suggestions at a glance. Hover for alternatives and sources. Track temporary weapon enchants and four nature flasks. Flask choices depend on your role, zone and available hit data.
-- Toggle categories, set rows or columns, and adjust scale and spacing. Hide active buffs and optionally bring them back in the last five minutes.
-- Drag the menu to move the panel. Choose Sort to swap icons, including weapon coatings. Use /fcc for settings or /fcc show to restore the panel. The menu and effect labels can be hidden separately.
-- Enable the attached combat bar for potions, runes and carried explosives. Choose each bar’s combat visibility separately. Items are bound before combat for manual clicks. Sapper charges also damage you.
+- **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the menu and click Lock. Use `/fcc show` to bring it back.
+- **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
+- **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
+- **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
+- **Buffs**  Enable Hide active buff icons to remove active effects. Optionally bring them back in the last five minutes.
+- **Combat and raids**  Enable the lower combat bar for manual potion, rune and explosive clicks. Set combat visibility per bar. Enable Hide outside raids to hide both bars while solo or in a party.
 
-Install through CurseForge or extract the ZIP into _forever_/Interface/AddOns. The included import.txt is an alternative for ForeverAuras users. Choose one edition to avoid duplicate panels.
+### 简体中文 · 快速上手
 
-简体中文
+FCC 自动识别天赋和形态，覆盖 28 种专精及形态、250 种消耗品。支持简体中文和英文，监控自然合剂、食物、药剂和武器附魔。
 
-FCC 适用于魔兽世界无限服，自动识别天赋和形态，覆盖 28 种专精及形态、250 种消耗品，支持简体中文和英文。
-
-- 提供缺货和采购提醒，悬停查看备选和来源。监控武器临时附魔和四种自然系列合剂，根据专精、区域及可读取的命中属性推荐合剂。
-- 可开关消耗品分类、自定义行列、缩放和间距。隐藏已生效增益后，可在剩余 5 分钟内重新显示。
-- 拖动菜单移动面板，点击「排序」交换图标，武器涂层也可参与。输入 /fcc 打开设置，/fcc show 恢复隐藏的面板。快捷菜单与效果文字可分别关闭。
-- 可开启下方战斗快捷栏，显示药水、符文及随身爆炸物。两栏可单独设置战斗中隐藏。独立插件脱战时绑定物品，战斗中手动点击。工兵炸药也会伤害自己。
+- **设置与移动**　输入 `/fcc` 或左键点击小地图药剂按钮。解锁后拖动顶部菜单左侧，摆好后点「锁定」。隐藏后输入 `/fcc show` 恢复。
+- **使用与补货**　悬停查看效果、库存、备选和按键，按提示点击使用。勾选「显示缺货消耗品」查看采购建议。
+- **排序/局部隐藏**　点击同名菜单按钮，左键拖动换位，右键隐藏，再次右键恢复。红叉表示已隐藏。点「完成」退出。
+- **布局**　点「优化」自动选列数。也可在设置里调整行列、缩放和间距，开关分类、效果文字与快捷菜单。
+- **增益提醒**　勾选「隐藏已生效的增益图标」，可再勾选「剩余 5 分钟或更少时重新显示图标」。
+- **战斗与团队**　勾选「显示下方战斗快捷栏」后可手动点击药水、符文和爆炸物。两栏可分别设置战斗中隐藏。勾选「非团队时自动隐藏」可在单人和普通小队时隐藏两栏。

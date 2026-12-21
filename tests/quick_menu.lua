@@ -52,6 +52,19 @@ local L=ns.locale()
 assert(saved.showQuickMenu and saved.showEffectText and not ns.sorting)
 local menu=find(L.menuFold).parent
 local grip=menu.parent.children[1]
+local sortButton=find("排序/局部隐藏")
+local function checkMenu()
+    local right=0
+    for _,key in ipairs({"menuUnlock","menuSettings","menuHide","menuFit","menuSort","menuFold"}) do
+        local b=find(L[key])
+        local offset=-b.point[4]
+        assert(offset>=right+2)
+        right=offset+b.width
+    end
+    assert(sortButton.width>=sortButton.caption:GetStringWidth()+10)
+    assert(right+grip.width<=menu.width)
+end
+checkMenu()
 assert(menu:IsShown() and not grip:IsShown() and menu.strings[1].text:find("戒律牧"))
 click(L.menuUnlock)
 assert(not saved.locked and grip:IsShown() and not grip.strings[1]:IsShown())
@@ -90,7 +103,9 @@ toggle("showQuickMenu",false)
 assert(not menu:IsShown() and grip:IsShown() and grip.strings[1]:IsShown() and drink.visible)
 toggle("showQuickMenu",true)
 assert(menu:IsShown() and oil.panelY<drink.panelY)
+local sortWidth=sortButton.width
 click(L.menuSort)
+assert(sortButton.caption.text==L.menuDone and sortButton.width==sortWidth)
 assert(ns.sorting and option("freeSort"):GetChecked() and not saved.separateWeapons)
 assert(oil.panelY==drink.panelY)
 local a,b=oil.panelX,drink.panelX

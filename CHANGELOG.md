@@ -1,34 +1,16 @@
-# v0.3.1-dev.3 (review candidate)
+# v0.3.1
 
 ## English
 
-- Added an optional setting in the addon and ForeverAuras to hide both bars outside raid groups. Joining a raid restores your usual settings. Disabled by default.
+- **Sort/Hide** in the addon menu now lets you drag to swap icons and right-click to hide or restore individual items. Click Done to exit. Unhide all preserves your order.
+- Click **Fit** or choose **Fit columns** in settings to minimize the space used by visible icons.
+- The addon and ForeverAuras now offer **Hide outside raids**. Both bars hide while solo or in a normal party. Off by default.
 
 ## 简体中文
 
+- 独立插件点击「排序/局部隐藏」，左键拖动换位，右键隐藏或恢复单个图标。点击「完成」退出。「全部恢复」保留已有排序。
+- 点击「优化」或设置中的「自动优化列数」，根据当前可见图标选择占用面积最小的列数。
 - 独立插件和光环版新增「非团队时自动隐藏」，默认关闭。开启后单人和普通小队自动隐藏两栏，加入团队后按原设置显示。
-
-# v0.3.1-dev.2 (review candidate)
-
-## English
-
-- Choose Fit from the addon menu or Fit columns in settings to minimize the panel area for the visible items. The addon saves the selected column count. Click again to recalculate when needed.
-
-## 简体中文
-
-- 独立插件顶部菜单新增「优化」，设置页新增「自动优化列数」。根据当前可见图标、分栏、文字和间距计算并保存占用屏幕面积最小的固定列数。需要时可再次点击重新计算。
-
-# v0.3.1-dev.1 (review candidate)
-
-## English
-
-- Select Sort in the standalone addon. Drag to swap icons or right-click to hide and restore an item. A red X marks hidden items while editing. Unhide all also restores items that are currently out of stock.
-- The editor shows instructions above the panel and keeps a Done button available even with the quick menu disabled. Item visibility and icon order are saved separately.
-
-## 简体中文
-
-- 独立插件点击「排序」进入编辑。左键拖动交换位置，右键隐藏指定物品，再次右键恢复。编辑时保留带红叉的图标，点击「全部恢复」还能找回暂时缺货的物品。
-- 面板上方显示操作提示，关闭快捷菜单后也能点击「完成」退出。手动隐藏和图标排序分别保存。
 
 # v0.3.0
 

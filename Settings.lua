@@ -16,7 +16,7 @@ local extra = {
     option_freeSort={"自由排序（左键拖动换位，右键隐藏或恢复图标）","Edit icons (drag to swap, right-click to hide or restore)"},
     resetOrder={"恢复默认排序","Reset icon order"},
     menuFold={"折叠","Fold"}, menuExpand={"展开","Expand"},
-    menuSort={"排序","Sort"}, menuDone={"完成","Done"},
+    menuSort={"排序/局部隐藏","Sort/Hide"}, menuDone={"完成","Done"},
     menuHide={"隐藏","Hide"}, menuSettings={"设置","Settings"},
     menuLock={"锁定","Lock"}, menuUnlock={"解锁","Unlock"},
     menuDrag={"拖动","Drag"},
