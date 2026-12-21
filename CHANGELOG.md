@@ -1,3 +1,15 @@
+# v0.3.2
+
+## English
+
+- The addon menu now uses two compact rows. Drag the top-left area to move the panel. Fold and Lock are on the top row. Sort/Hide, Fit, Hide and Settings are below.
+- Drag the icon grid to either screen edge. The menu and sorting instructions stay on screen without pushing the icons inward. Fit uses the new menu dimensions.
+
+## 简体中文
+
+- 顶部快捷菜单改为两行。解锁后拖动第一行左侧移动面板，右侧可折叠或锁定。第二行可排序/局部隐藏、优化、隐藏和打开设置。
+- 修复菜单过宽导致消耗品栏无法贴近屏幕左右边缘的问题。菜单和排序提示单独贴边，「优化」按新的菜单尺寸计算列数。
+
 # v0.3.1
 
 ## English

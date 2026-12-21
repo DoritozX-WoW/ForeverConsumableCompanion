@@ -4,7 +4,7 @@
 
 FCC automatically detects your talents and form in WoW Forever. It tracks 250 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
 
-- **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the menu and click Lock. Use `/fcc show` to bring it back.
+- **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the top row and click Lock. Use `/fcc show` to bring it back.
 - **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
 - **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
 - **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
@@ -42,7 +42,7 @@ Enable **Hide outside raids** in `/fcc` or the aura’s Custom Options to hide b
 
 Out of combat, choose **Fit** in the menu or **Fit columns** beside Grid layout in `/fcc`. The addon selects the fixed column count that uses the least screen area for the current visible icons, sections, labels and header. Hidden items and editing placeholders are excluded. The choice persists without changing icon order, scale, spacing or the saved row limit. Click again to recalculate after changing profiles or visibility.
 
-The standalone addon starts unlocked. Drag the left side of the FCC menu to move the panel. **Fold** keeps the menu on screen. **Hide** hides the whole panel. Use `/fcc show` to restore it. The quick menu and the short effect labels above the icons are enabled by default and can be switched off separately in `/fcc`. With the menu off, the drag handle remains available when unlocked. Hover an icon for its complete effects.
+The standalone addon starts unlocked. Drag the left side of the top row to move the panel. At either screen edge the menu and sorting instructions move inward so the icons can sit flush against the edge. **Fold** keeps the menu on screen. **Hide** hides the whole panel. Use `/fcc show` to restore it. The quick menu and the short effect labels above the icons are enabled by default and can be switched off separately in `/fcc`. With the menu off, the drag handle remains available when unlocked. Hover an icon for its complete effects.
 
 In the addon editor, **drag to swap and right-click to hide or restore**. A red X marks hidden items until you select Done. Gaps close automatically. Visibility follows the item (and weapon hand for coatings), so other items sharing its slot can still appear. Manual hiding takes priority over the last-five-minute reminder. **Unhide all** clears manual hides without changing your order or automatic filters.
 

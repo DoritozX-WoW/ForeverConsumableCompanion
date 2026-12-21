@@ -15,10 +15,12 @@ function UnregisterStateDriver(frame,key)
 end
 local function widget(parent)
     local w={parent=parent, scripts={}, events={}, attributes={}, level=2, shown=true, children={}, strings={}}
-    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetClampedToScreen SetClampRectInsets SetColorTexture SetFrameStrata SetIgnoreParentAlpha RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
+    for name in ("SetSize SetWidth SetAllPoints SetDrawEdge SetHideCountdownNumbers SetVertexColor SetAtlas SetBlendMode SetMovable SetColorTexture SetFrameStrata SetIgnoreParentAlpha RegisterForDrag SetScrollChild SetMinMaxValues SetValueStep SetObeyStepOnDrag SetChecked SetScale SetTextColor RegisterForClicks SetClipsChildren SetJustifyH"):gmatch("%S+") do
         w[name]=function() end
     end
     function w:EnableMouse(enabled) self.mouseEnabled=enabled end
+    function w:SetClampedToScreen(enabled) self.clamped=enabled end
+    function w:SetClampRectInsets(...) self.insets={...} end
     function w:SetWidth(width) self.width=width end
     function w:GetWidth() return self.width end
     function w:GetHeight() return self.height end
