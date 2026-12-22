@@ -1,3 +1,15 @@
+# v0.3.3
+
+## English
+
+- The addon and ForeverAuras now finish one bottle of each weapon oil before opening another. When charges are visible, FCC starts with the bottle with the fewest uses left. Both hands share the same bottle. No setup is needed.
+- The addon also includes the compact two-row menu and screen-edge dragging introduced in v0.3.2.
+
+## 简体中文
+
+- 插件和光环涂油时会优先用完同种油的当前这瓶，再换下一瓶。能读取单瓶次数时，先用剩余次数最少的。主副手共用同一瓶，无需设置。
+- 独立插件同时包含 v0.3.2 的两行快捷菜单和贴边拖动修复。
+
 # v0.3.2
 
 ## English

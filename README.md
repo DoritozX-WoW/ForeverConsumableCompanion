@@ -26,6 +26,8 @@ To see only effects that still need attention, enable **Hide active buff icons**
 
 With hiding enabled, select **Show icons again with 5 minutes or less remaining** to bring icons back at 5:00. Refreshing the buff hides its icon again if more than five minutes remain. This option defaults to off and leaves the warning glow timing unchanged. Active effects with unreadable times stay hidden.
 
+**Weapon oils** automatically use one bottle at a time across both hands. FCC starts with the fewest charges when it can read them. The icon still shows total uses across all bottles.
+
 Melee and tank profiles include **Elemental Sharpening Stone** for each eligible hand. If it is the only coating in your bags, its own icon appears. If another coating takes priority, an available right-click slot offers the stone. When both clicks are assigned, hover to check stock. Enable out-of-stock hints to see it as a shopping option.
 
 ## Developer preview
