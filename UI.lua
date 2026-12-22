@@ -108,7 +108,7 @@ function ns.applyLock()
     end
     lockPending=false
     handle:SetShown(not ns.config.locked)
-    menu:refresh(anchorWidth,headerShift)
+    menu:refresh(headerShift)
 end
 
 function ns.expandPanel()
@@ -389,7 +389,7 @@ function ns.render()
     end
     if not blocked then
         headerShift=shift
-        menu:refresh(anchorWidth,shift)
+        menu:refresh(shift)
     end
     for _,row in ipairs(grid.order) do
         local v=views[row.cfg.index]

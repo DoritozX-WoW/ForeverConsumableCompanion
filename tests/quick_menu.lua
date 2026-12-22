@@ -53,18 +53,40 @@ assert(saved.showQuickMenu and saved.showEffectText and not ns.sorting)
 local menu=find(L.menuFold).parent
 local grip=menu.parent.children[1]
 local sortButton=find("排序/局部隐藏")
-local function checkMenu()
-    local right=0
-    for _,key in ipairs({"menuUnlock","menuSettings","menuHide","menuFit","menuSort","menuFold"}) do
-        local b=find(L[key])
-        local offset=-b.point[4]
-        assert(offset>=right+2)
-        right=offset+b.width
+local function checkMenu(locale)
+    local function checkRow(y,right,keys)
+        for _,key in ipairs(keys) do
+            local b=find(locale[key])
+            local p=b.point
+            assert(p[1]=="TOPLEFT" and p[2]==menu and p[3]=="TOPLEFT")
+            assert(p[4]>=right+2 and p[5]==y and b.height==20)
+            assert(b.width>=b.caption:GetStringWidth())
+            right=p[4]+b.width
+        end
+        assert(right==menu.width-2)
     end
+    assert(menu.height==46 and grip.height<=22 and grip.point[5]==0)
+    checkRow(-2,grip.width,{"menuFold","menuUnlock"})
+    checkRow(-24,0,{"menuSort","menuFit","menuHide","menuSettings"})
     assert(sortButton.width>=sortButton.caption:GetStringWidth()+10)
-    assert(right+grip.width<=menu.width)
+    local anchor=menu.parent
+    assert(menu.clamped and anchor.clamped and anchor.insets[3]==menu.height+2)
+    assert(anchor.insets[1]==0 and anchor.insets[2]==0)
 end
-checkMenu()
+checkMenu(L)
+assert(menu.width<=6*40) -- fits the six-column grid even without icon spacing
+saved.maxColumns=1
+ns.render()
+assert(menu.parent.width==40 and menu.width>menu.parent.width)
+checkMenu(L)
+saved.language=3
+ns.configure()
+client.drain()
+checkMenu(ns.locale())
+saved.language,saved.maxColumns=2,8
+ns.configure()
+client.drain()
+checkMenu(L)
 assert(menu:IsShown() and not grip:IsShown() and menu.strings[1].text:find("戒律牧"))
 click(L.menuUnlock)
 assert(not saved.locked and grip:IsShown() and not grip.strings[1]:IsShown())
@@ -101,6 +123,7 @@ click(L.menuUnlock)
 click(L.menuFold)
 toggle("showQuickMenu",false)
 assert(not menu:IsShown() and grip:IsShown() and grip.strings[1]:IsShown() and drink.visible)
+assert(grip.clamped and menu.parent.insets[1]==0 and menu.parent.insets[2]==0)
 toggle("showQuickMenu",true)
 assert(menu:IsShown() and oil.panelY<drink.panelY)
 local sortWidth=sortButton.width
@@ -159,6 +182,9 @@ end
 click(L.menuSort)
 local restore=find(L.restoreHidden)
 local guide=restore.parent
+assert(guide.clamped and guide.parent.insets[1]==0 and guide.parent.insets[2]==0)
+assert(guide.point[5]==find(L.menuDone).parent.height+4)
+assert(guide.parent.insets[3]==guide.point[5]+guide.height)
 assert(guide:IsShown() and guide.strings[1].text==L.sortHint and guide.strings[2].text==L.sortDetail)
 local beforeX,beforeY=drink.panelX,drink.panelY
 local edit=layer(drink)

@@ -88,9 +88,11 @@ end
 
 function ns.createQuickMenu(anchor,handle,grip)
     local menu=CreateFrame("Frame",nil,anchor)
+    menu:SetClampedToScreen(true)
     fill(menu,"BACKGROUND",.025,.03,.055,.91)
     local title=menu:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-    title:SetPoint("LEFT",menu,"LEFT",7,0)
+    title:SetPoint("LEFT",menu,"TOPLEFT",7,-12)
+    title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
     local fold=menuButton(menu,function() ns.toggleFold() end)
     local sort=menuButton(menu,function() ns.setSorting(not ns.sorting) end)
@@ -102,9 +104,13 @@ function ns.createQuickMenu(anchor,handle,grip)
     local lock=menuButton(menu,function() ns.setLocked(not ns.config.locked) end)
     local fit=menuButton(menu)
     ns.setupFitButton(fit)
-    local controls={lock,settings,hide,fit,sort,fold}
+    local function place(button,x,y,width)
+        button:SetSize(width,20)
+        button:SetPoint("TOPLEFT",menu,"TOPLEFT",x,y)
+    end
     -- Keep the instructions and exit control accessible even with the menu disabled.
     local guide=CreateFrame("Frame",nil,anchor)
+    guide:SetClampedToScreen(true)
     fill(guide,"BACKGROUND",.025,.03,.055,.96)
     local hint=guide:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
     hint:SetPoint("TOPLEFT",9,-6)
@@ -132,42 +138,42 @@ function ns.createQuickMenu(anchor,handle,grip)
             if ns.config.locked then return 0,0,step end
             return 180,24,step
         end
-        local controlsWidth=step*(#controls-1)+sortStep
-        return controlsWidth+(cn and 142 or 166),26,step,controlsWidth
+        local topWidth=(cn and 142 or 166)+2*step
+        local bottomWidth=sortStep+3*step+2
+        return math.max(topWidth,bottomWidth),48,step
     end
     local previous={}
-    function menu:refresh(width,shift)
+    function menu:refresh(shift)
         local L,cfg=ns.locale(),ns.config
         local spec=specName(L)
-        if previous.width==width and previous.shift==shift and previous.language==L and previous.spec==spec
+        if previous.shift==shift and previous.language==L and previous.spec==spec
             and previous.locked==cfg.locked and previous.shown==cfg.showQuickMenu
             and previous.folded==ns.collapsed and previous.sorting==ns.sorting then return end
-        previous.width,previous.shift,previous.language,previous.spec=width,shift,L,spec
+        previous.shift,previous.language,previous.spec=shift,L,spec
         previous.locked,previous.shown=cfg.locked,cfg.showQuickMenu
         previous.folded,previous.sorting=ns.collapsed,ns.sorting
         local shown=cfg.showQuickMenu
-        local headerWidth,inset,step,controlsWidth=self.headerSize()
-        headerWidth=math.max(headerWidth,width or 0)
+        local headerWidth,inset,step=self.headerSize()
         self:SetShown(shown)
         grip:SetShown(not shown)
         local top=2+(shift or 0)
         handle:ClearAllPoints()
+        handle:SetClampedToScreen(not shown)
         if shown then
-            self:SetSize(headerWidth,24)
+            self:SetSize(headerWidth,inset-2)
             self:SetPoint("BOTTOM",anchor,"TOP",0,top)
-            local left=headerWidth-controlsWidth-4
-            handle:SetSize(left,24)
-            handle:SetPoint("LEFT",self,"LEFT",0,0)
+            local left=headerWidth-2*step
+            handle:SetSize(left-2,22)
+            handle:SetPoint("TOPLEFT",self,"TOPLEFT",0,0)
             local drag=not cfg.locked and ("  |cff83cfc7"..L.menuDrag.."|r") or ""
             title:SetText("|cffffd77bFCC|r  |cffe4e9f1"..spec.."|r"..drag)
-            title:SetWidth(left-8)
-            local offset=2
-            for _,b in ipairs(controls) do
-                local span=b==sort and sortStep or step
-                b:SetSize(span-2,20)
-                b:SetPoint("RIGHT",self,"RIGHT",-offset,0)
-                offset=offset+span
-            end
+            title:SetWidth(left-10)
+            place(fold,left,-2,step-2)
+            place(lock,left+step,-2,step-2)
+            place(sort,2,-24,headerWidth-3*step-4)
+            place(fit,headerWidth-3*step,-24,step-2)
+            place(hide,headerWidth-2*step,-24,step-2)
+            place(settings,headerWidth-step,-24,step-2)
             fold.caption:SetText(ns.collapsed and L.menuExpand or L.menuFold)
             sort.caption:SetText(ns.sorting and L.menuDone or L.menuSort)
             sort.caption:SetTextColor(ns.sorting and 1 or .49,ns.sorting and .81 or .93,ns.sorting and .35 or .83)
@@ -196,8 +202,9 @@ function ns.createQuickMenu(anchor,handle,grip)
             guide:SetPoint("BOTTOM",anchor,"TOP",0,inset+2)
             inset=inset+46
         end
-        local over=math.max(0,(headerWidth-(width or 0))/2)
-        anchor:SetClampRectInsets(-over,over,inset,0)
+        -- Only the icon grid limits horizontal dragging. Wider headers slide
+        -- inward independently when the grid reaches either screen edge.
+        anchor:SetClampRectInsets(0,0,inset,0)
     end
     return menu
 end

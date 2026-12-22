@@ -303,6 +303,92 @@ local function attribute(b, key, value)
     end
 end
 
+-- A binding by item ID lets the client choose a different bottle on every use.
+-- Both hands share one choice per oil. Resolve it only on an actual click.
+local oilBottles = {}
+
+local function bottleGUID(bag,slot)
+    if ItemLocation and ItemLocation.CreateFromBagAndSlot and C_Item.GetItemGUID then
+        local location = ItemLocation:CreateFromBagAndSlot(bag,slot)
+        local ok,guid = pcall(C_Item.GetItemGUID,location)
+        if ok then return core.scalar(guid,"string") end
+    end
+end
+
+local function bottleCharges(bag,slot)
+    if not (C_TooltipInfo and C_TooltipInfo.GetBagItem) then return end
+    local ok,tip = pcall(C_TooltipInfo.GetBagItem,bag,slot)
+    local lines = ok and core.record(tip) and core.record(tip.lines)
+    if not lines then return end
+    for _,line in ipairs(lines) do
+        local text = core.record(line) and core.scalar(line.leftText,"string")
+        if text then
+            text = text:gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""):gsub("%s","")
+            local n = text:match("^(%d+)次使用机会$") or text:match("^(%d+)次$")
+                or text:match("^剩余(%d+)次$") or text:match("^(%d+)[Cc]harges?$")
+            if not n and ITEM_SPELL_CHARGES then
+                local digits = text:match("%d+")
+                if digits and text == ITEM_SPELL_CHARGES:gsub("%s",""):gsub("%%d",digits) then n = digits end
+            end
+            if n then return tonumber(n) end
+        end
+    end
+end
+
+local function chooseBottle(id)
+    local previous = oilBottles[id]
+    local candidates = {}
+    for bag=0,NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
+        local size = core.scalar(C_Container.GetContainerNumSlots(bag),"number") or 0
+        for slot=1,size do
+            if core.scalar(C_Container.GetContainerItemID(bag,slot),"number") == id then
+                local guid = bottleGUID(bag,slot)
+                local bottle = {bag=bag,slot=slot,guid=guid}
+                if previous and ((guid and guid == previous.guid)
+                    or (not (guid and previous.guid) and bag == previous.bag and slot == previous.slot)) then
+                    return bottle
+                end
+                candidates[#candidates+1] = bottle
+            end
+        end
+    end
+    if #candidates < 2 then return candidates[1] end
+    local best,lowest = candidates[1],math.huge
+    for _,bottle in ipairs(candidates) do
+        local charges = bottleCharges(bottle.bag,bottle.slot)
+        if charges and charges < lowest then best,lowest = bottle,charges end
+    end
+    return best
+end
+
+local function beforeCoating(button,mouse)
+    if InCombatLockdown() or ns.preview or ns.previewDisarmed then return end
+    local key = mouse == "LeftButton" and 1 or mouse == "RightButton" and 2
+    if not key or not (C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemID) then return end
+    local row = button.ownerRow
+    local id = row.first
+    if key == 2 then id = row.second end
+    local attr = "item"..key
+    if not D.multiUse[id] or not boundAttribute(button,attr,"item:"..id) then return end
+    local ok,bottle = pcall(chooseBottle,id)
+    if not ok then return end
+    oilBottles[id] = bottle
+    if bottle then
+        -- SecureCmdItemParse accepts "bag slot". Leave the target hand alone.
+        button:SetAttribute(attr,bottle.bag.." "..bottle.slot)
+        button.bottleAttr = attr
+    end
+end
+
+local function afterCoating(button)
+    -- Never leave a bag location armed after the click: sorting may reuse it.
+    local attr = button.bottleAttr
+    if attr then
+        button:SetAttribute(attr,button.values[attr])
+        button.bottleAttr = nil
+    end
+end
+
 local function applyAction(button,key,id,target,combat)
     local item=id and ("item:"..id)
     local unit=id and selfTarget[id] and "player" or nil
@@ -382,6 +468,10 @@ function ns.bind(row, region)
         b.ownerRow, row.button = row, b
         b:SetScript("OnEnter", tooltip)
         b:SetScript("OnLeave", leaveTooltip)
+        if slot and not secure then
+            b:SetScript("PreClick", beforeCoating)
+            b:SetScript("PostClick", afterCoating)
+        end
     end
     local diagnostic = core.taintLog == true
     if b.diagEnabled ~= diagnostic then

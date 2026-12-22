@@ -1,3 +1,27 @@
+# v0.3.3
+
+## English
+
+- The addon and ForeverAuras now finish one bottle of each weapon oil before opening another. When charges are visible, FCC starts with the bottle with the fewest uses left. Both hands share the same bottle. No setup is needed.
+- The addon also includes the compact two-row menu and screen-edge dragging introduced in v0.3.2.
+
+## 简体中文
+
+- 插件和光环涂油时会优先用完同种油的当前这瓶，再换下一瓶。能读取单瓶次数时，先用剩余次数最少的。主副手共用同一瓶，无需设置。
+- 独立插件同时包含 v0.3.2 的两行快捷菜单和贴边拖动修复。
+
+# v0.3.2
+
+## English
+
+- The addon menu now uses two compact rows. Drag the top-left area to move the panel. Fold and Lock are on the top row. Sort/Hide, Fit, Hide and Settings are below.
+- Drag the icon grid to either screen edge. The menu and sorting instructions stay on screen without pushing the icons inward. Fit uses the new menu dimensions.
+
+## 简体中文
+
+- 顶部快捷菜单改为两行。解锁后拖动第一行左侧移动面板，右侧可折叠或锁定。第二行可排序/局部隐藏、优化、隐藏和打开设置。
+- 修复菜单过宽导致消耗品栏无法贴近屏幕左右边缘的问题。菜单和排序提示单独贴边，「优化」按新的菜单尺寸计算列数。
+
 # v0.3.1
 
 ## English

@@ -132,6 +132,10 @@ def client(is_wa, saved=None):
 
 def main():
     addon, wa = client(False), client(True)
+    for host in (addon, wa):
+        host.scenario("PRIEST", 11608, 0, 1)
+        host.ns.config.coatingClickMode = 1
+        host.loadfile("tests/oil_bottles.lua")(host.ns)
     trees = {"MAGE":[11582,11594,11601],"DRUID":[11328,11347,11340],"HUNTER":[11372,11371,11370],
              "PALADIN":[11486,11541,11559],"PRIEST":[11608,11615,11622],"ROGUE":[11580,11573,11572],
              "SHAMAN":[11326,11363,11362],"WARLOCK":[11629,11636,11637],"WARRIOR":[11650,11657,11670]}
