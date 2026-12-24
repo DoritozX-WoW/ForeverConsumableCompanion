@@ -13,7 +13,7 @@ The current snapshot was reviewed on 2026-12-15 for China's first raid tier. The
 
 The December 8 Chinese raid preparation tables document five mutually exclusive crit elixirs. With no covering buffs, caster DPS prefers Night Owl (250337, Intellect). Healers retain their specialization's Intellect or Spirit preference. Melee and tanks prefer Mongoose (13452, Agility), followed by Grizzly (250351, Strength). Hunters prefer Mongoose. The five share the crit effect. Stock, level and effective stat coverage still apply. These are role rules, with no price ranking or measured throughput claim. [NGA reference](https://bbs.nga.cn/read.php?tid=48033028)
 
-The expanded snapshot has 250 distinct IDs, with no phase-blocked entries. 36 have specific phase evidence and 214 have unconfirmed phase evidence. Eligible candidates in either set may appear in the shopping list. Acquisition and verified auction eligibility are separate snapshot fields. 245 have WoWSims catalogue records, including four retained at their last verified revision. Five retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 143 identified aura links and 139 spell durations. Actual remaining time and remaining charges always come from the client.
+The expanded snapshot has 265 distinct IDs, with no phase-blocked entries. 36 have specific phase evidence and 229 have unconfirmed phase evidence. Eligible candidates in either set may appear in the shopping list. Acquisition and verified auction eligibility are separate snapshot fields. 260 have WoWSims catalogue records, including four retained at their last verified revision. Five retain FCC metadata alone. The normalized snapshot distinguishes item-use spells from the persistent aura. It contains 143 identified aura links and 139 spell durations. Actual remaining time and remaining charges always come from the client.
 
 ## Alcohol
 
@@ -24,6 +24,8 @@ The five healer profiles and Shadow Priest already have a Spirit recommendation.
 [Gordok Green Grog](https://www.x1x.tw/wow/zh-CN/item/18269/) is the fallback drink for all 28 profiles. Its aura 22789 grants 10 Stamina for 900 seconds. The generator verifies the group, aura, stat and duration against the same pinned upstream revision.
 
 ## Explosives
+
+All 28 profiles have one carried-only Healthstone slot beside healing potions. The pinned WoWSims catalogue supplies five ranks with three variants each. The client supplies required levels and cooldowns. The slot offers the highest usable rank first, then another carried option. It never generates a shopping suggestion.
 
 The lower bar has eight groups for 34 carried explosives. The pinned catalogue supplies 33 entries, including the Forever SAF-T and EZ-Thro variants. [Arcane Bomb](https://wowforeverhelper.com/item/16040/arcane-bomb) is a carried-only FCC entry. Client data alone does not establish regional availability. The item tooltip supplies profession and targeting requirements. No explosive generates a shopping reminder. Sapper charges have a dedicated slot and a self-damage warning.
 

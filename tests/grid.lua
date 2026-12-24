@@ -1,8 +1,8 @@
 local ns=...
 local rows={}
-for i=1,60 do rows[i]={cfg={index=i,order=i,slot=i%3==0 and 16 or nil}} end
+for i=1,#ns.engine.rows do rows[i]={cfg={index=i,order=i,slot=i%3==0 and 16 or nil}} end
 local grid=ns.newPanelLayout(rows)
-for n=0,60 do
+for n=0,#rows do
     for i,r in ipairs(rows) do r.show=i<=n end
     for _,separate in ipairs({true,false}) do
         for mode=1,2 do
@@ -61,4 +61,4 @@ assert(grid.pending and rows[2].panelVisible)
 grid:update(config,0)
 assert(not grid.pending and not rows[2].panelVisible and grid.height==40)
 assert(rows[1].panelX==-23 and rows[3].panelX==23 and rows[1].panelY==rows[3].panelY)
-print("PASS 0-60 visible icons, both grid modes, active buff filtering, combat deferral and separate weapon sections")
+print("PASS 0-"..#rows.." visible icons, both grid modes, active buff filtering, combat deferral and separate weapon sections")

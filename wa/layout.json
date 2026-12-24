@@ -215,7 +215,7 @@
     "type": "toggle",
     "key": "showCombat",
     "default": false,
-    "name": "显示下方战斗快捷栏（药水、符文和爆炸物） / Show lower combat bar",
+    "name": "显示下方战斗快捷栏（药水、治疗石、符文、爆炸物） / Show lower combat bar",
     "useDesc": true,
     "desc": "新安装默认关闭。覆盖旧版时沿用原有爆发与应急选择，首次切换此框后统一控制两类。 / Off on a fresh install. An upgrade inherits the previous burst and emergency choices until you toggle this box."
    }
