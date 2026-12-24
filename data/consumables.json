@@ -1156,6 +1156,106 @@
     23063
    ]
   },
+  "19004": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23468
+   ]
+  },
+  "19005": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23469
+   ]
+  },
+  "19006": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23470
+   ]
+  },
+  "19007": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23471
+   ]
+  },
+  "19008": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23472
+   ]
+  },
+  "19009": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23473
+   ]
+  },
+  "19010": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23474
+   ]
+  },
+  "19011": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23475
+   ]
+  },
+  "19012": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23476
+   ]
+  },
+  "19013": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    23477
+   ]
+  },
   "20004": {
    "acquisition": "trade",
    "auctionVerified": true,
@@ -4508,6 +4608,46 @@
     1249501
    ]
   },
+  "5509": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    5720
+   ]
+  },
+  "5510": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    5723
+   ]
+  },
+  "5511": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    6263
+   ]
+  },
+  "5512": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    6262
+   ]
+  },
   "5631": {
    "acquisition": "trade",
    "auctionVerified": true,
@@ -5576,6 +5716,16 @@
    "useSpells": [
     441
    ]
+  },
+  "9421": {
+   "acquisition": "unconfirmed",
+   "auctionVerified": false,
+   "phase": "unconfirmed",
+   "source": "WoWSims+FCC",
+   "type": 12,
+   "useSpells": [
+    11732
+   ]
   }
  },
  "phaseReviewed": "2026-12-15",
@@ -6021,6 +6171,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -6461,6 +6647,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -6933,6 +7155,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "9": {
@@ -7469,6 +7727,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -7971,6 +8265,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Preset"
+    }
+   },
    "8": {
     "order": [],
     "tiers": {}
@@ -8435,6 +8765,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "9": {
@@ -9029,6 +9395,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -9529,6 +9931,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -10033,6 +10471,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -10535,6 +11009,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -11005,6 +11515,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "9": {
@@ -11667,6 +12213,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -12287,6 +12869,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -12835,6 +13453,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -13393,6 +14047,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -13947,6 +14637,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -14411,6 +15137,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -14883,6 +15645,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -15351,6 +16149,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -15827,6 +16661,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "9": {
     "order": [],
     "tiers": {}
@@ -16295,6 +17165,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "9": {
@@ -16769,6 +17675,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -17219,6 +18161,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -17681,6 +18659,42 @@
      "16040": "Situational"
     }
    },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -18139,6 +19153,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -18633,6 +19683,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -19131,6 +20217,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Situational"
     }
    },
    "7": {
@@ -19633,6 +20755,42 @@
     ],
     "tiers": {
      "16040": "Situational"
+    }
+   },
+   "61": {
+    "order": [
+     19013,
+     19012,
+     9421,
+     19011,
+     19010,
+     5510,
+     19009,
+     19008,
+     5509,
+     19007,
+     19006,
+     5511,
+     19005,
+     19004,
+     5512
+    ],
+    "tiers": {
+     "19004": "Situational",
+     "19005": "Situational",
+     "19006": "Situational",
+     "19007": "Situational",
+     "19008": "Situational",
+     "19009": "Situational",
+     "19010": "Situational",
+     "19011": "Situational",
+     "19012": "Situational",
+     "19013": "Situational",
+     "5509": "Situational",
+     "5510": "Situational",
+     "5511": "Situational",
+     "5512": "Situational",
+     "9421": "Preset"
     }
    },
    "8": {

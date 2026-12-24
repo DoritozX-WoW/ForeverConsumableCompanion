@@ -651,6 +651,9 @@ for offset,items in ipairs(explosives) do
     data.database[index]={index=index,label=table.remove(items,1),kind="burst",order=150+offset,
         carriedOnly=true,note=offset==1 and "sapperNote" or "bombNote"}
 end
+-- Each rank has two improved variants and a base stone. Keep one slot beside healing potions.
+local healthstones={19013,19012,9421, 19011,19010,5510, 19009,19008,5509, 19007,19006,5511, 19005,19004,5512}
+data.database[61]={index=61,label="healthstone",kind="emergency",order=113,carriedOnly=true}
 for _,cfg in ipairs(data.database) do
     cfg.combat=cfg.kind=="burst" or cfg.kind=="emergency"
 end
@@ -692,6 +695,7 @@ end
 for id,plan in ipairs(data.plans) do
     data.reviewRows[id]={}
     for offset,items in ipairs(explosives) do extendPlan(id,52+offset,items,115+offset) end
+    extendPlan(id,61,healthstones,124)
     local tank=id==2 or id==4 or id==22
     local physical=tank or id==1 or id==5 or id==7 or id==8 or id==12 or id==21
     if not plan[20] then extendPlan(id,20,data.lists[17],105) end
