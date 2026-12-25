@@ -11,10 +11,10 @@ local fields = {
 
 local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
-    option_skipRestockConfirm={"拍卖行补货时跳过确认弹窗  |cffff5353高风险！点击购买即扣款|r",
-        "Skip restock confirmation  |cffff5353Risk! Buy spends gold immediately.|r"},
-    restockWarning={"|cffff5353警告！快速购买时点击「购买」即付款，成交后无法撤销。|r\n锁价与预估一致时跳过确认弹窗。价格变化时仍需确认。每项都要手动点击，确定开启吗？",
-        "|cffff5353Warning! Buy spends gold immediately. Sales are final.|r\nSkip the confirmation dialog when prices match. Price changes still require confirmation. Each purchase requires a click. Enable quick buy?"},
+    option_skipRestockConfirm={"拍卖行补货时在页面内显示购买按钮，跳过弹窗  |cffff5353涨价仍需确认|r",
+        "Show Buy inline instead of a popup  |cffff5353Confirm any price increase.|r"},
+    restockWarning={"|cffff5353警告！点击「购买」会直接付款，成交后无法撤销。|r\n开启后在页面内逐项购买。总价未上涨时自动付款，涨价时仍会弹窗。确定开启吗？",
+        "|cffff5353Warning! Buy spends gold. Sales are final.|r\nShow Buy inline for each item. Purchases complete at or below the displayed total. Higher prices still require confirmation. Enable?"},
     restockAccept={"我了解风险，开启","Enable at my risk"},
     restockDecline={"保留确认","Keep confirmation"},
     option_showQuickMenu={"显示顶部快捷菜单","Show the quick menu above the icons"},

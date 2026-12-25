@@ -6,7 +6,7 @@ local words={
     filterHint={"左键切换，右键返回上一项。只影响补货清单，重新打开时恢复自动。","Click to cycle, right-click to go back. Applies to this list only. Reopens in Auto."},
     preview={"请先退出开发者预览，再按当前专精补货。","Exit developer preview before restocking."},
     changed={"专精或形态已切换，请重新核对补货清单。","Spec or form changed. Review your new list."},
-    hint={"默认全部为 0。合剂请手填，其他有货物品可一键补足一组。","All quantities start at 0. Enter flask quantities manually."},
+    hint={"默认全部为 0。首选合剂请手填，其他有货物品可补足一组。","All quantities start at 0. Enter your preferred flask quantity manually."},
     topUp={"补足一组","Top up to one stack"},
     topUpHint={"按当前专精所有页的背包库存填写差额。跳过合剂、缺货和手动隐藏的物品。不询价，不付款。",
         "Fill missing units across this role’s pages. Skips flasks, absent and hidden items. No search or payment."},
@@ -16,9 +16,9 @@ local words={
     search={"搜索","Search"}, have={"背包","Bags"}, stack={"每组","Stack"}, qty={"购买数量","Buy qty"},
     hidden={"已隐藏","Hidden"}, reset={"全部清零","Clear all"}, zero={"清零","Zero"}, close={"关闭","Close"},
     start={"开始询价","Get quotes"}, retry={"重新询价","New quote"},
-    lock={"锁价","Lock price"}, estimate={"预估总价 %s","Estimated total %s"},
-    lockHint={"锁价不会扣款。请在下一步核对实际总价。","Locking does not spend gold. Check the actual total next."},
-    changedPrice={"|cffff5959实际总价与预估不同，请重新核对！|r","|cffff5959Total differs from estimate. Review before buying!|r"},
+    estimate={"预估总价 %s","Estimated total %s"},
+    buyHint={"点击购买将按不高于此总价直接付款，涨价时另行确认。","Buy pays up to this total. Higher prices require confirmation."},
+    changedPrice={"|cffff5959已涨价，原预估 %s。请确认新总价。|r","|cffff5959Price increased from %s. Confirm the new total.|r"},
     searching={"正在查询在售商品…","Checking listings…"},
     busy={"拍卖行繁忙，请稍后重新询价。","Auction house busy. Retry shortly."},
     searchError={"未收到在售价格，请重新询价。","No listing response. Retry the search."},
@@ -40,13 +40,13 @@ local words={
     done={"清单处理完毕。","List complete."},
     expired={"报价已变化或过期。","Quote changed or expired."},
     unavailable={"当前无法锁价，请重新询价或跳过。","No firm quote. Retry the search or skip."},
-    waiting={"正在锁定实际总价…","Requesting firm quote…"}, paying={"正在等待成交回执，请勿重复购买。","Waiting for receipt. Do not buy again."},
+    waiting={"正在核价，未涨价将直接购买…","Checking price. Buying if within your limit…"}, paying={"正在等待成交回执，请勿重复购买。","Waiting for receipt. Do not buy again."},
     uncertain={"成交结果不明，已停止。请核对邮件和金币，切勿重复购买。","Order status unknown. Check mail and gold before buying again."},
     poor={"金币不足。","Not enough gold."}, failed={"购买失败，请重新询价或跳过。","Purchase failed. Get a new quote or skip."},
-    total={"总价 %s","Total %s"}, buy={"购买","Buy"}, confirm={"确认","Confirm"}, skip={"跳过","Skip"}, cancel={"取消","Cancel"},
+    total={"新总价 %s","New total %s"}, buy={"购买","Buy"}, confirm={"确认新价","Accept price"}, skip={"跳过","Skip"}, cancel={"取消","Cancel"},
     prompt={"确认购买这项消耗品？","Buy this item?"},
     cost={"%d金 %d银 %d铜","%dg %ds %dc"},
-    risk={"|cffff5959快速购买已开启，点击购买立即扣款！|r","|cffff5959Quick buy is on. Buy spends gold immediately!|r"},
+    risk={"|cffff5959点击购买将直接付款|r","|cffff5959Buy spends gold|r"},
     note={"跳过只略过当前项，取消将停止剩余补货。","Skip this item or cancel all remaining orders."},
 }
 local function L(key,...)
@@ -164,18 +164,18 @@ local function redraw(s)
     local r=s.current
     local priced=s.phase=="priced"
     local estimate=s.phase=="estimate"
-    local changed=priced and s.ticket.total~=s.estimate.total
-    local dialog=priced and (not s.fast or changed)
+    local dialog=priced or (estimate and not s.fast)
     local o=w.order
     o.dialog:SetShown(dialog)
     o.main:SetShown(not dialog)
     local card=dialog and o.dialog or o.main
-    card.title:SetText(dialog and L("prompt") or (priced and s.fast and L("risk") or L("title")))
+    card.title:SetText(dialog and L("prompt") or (estimate and L("risk") or L("title")))
     card.name:SetText(("(%d/%d)  %s  × %d"):format(s.index,#s.queue,r.name,r.qty))
     card.price:SetText(priced and L("total",money(s.ticket.total)) or estimate and L("estimate",money(s.estimate.total)) or L(s.message))
-    card.note:SetText(s.phase=="manual" and s.estimate and L("estimate",money(s.estimate.total))
-        or L(estimate and "lockHint" or changed and "changedPrice" or "note"))
-    card.accept:SetText(L(dialog and "confirm" or priced and "buy" or estimate and "lock" or "retry"))
+    card.note:SetText(priced and L("changedPrice",money(s.estimate.total))
+        or s.phase=="manual" and s.estimate and L("estimate",money(s.estimate.total))
+        or L(estimate and "buyHint" or "note"))
+    card.accept:SetText(L(priced and "confirm" or estimate and "buy" or "retry"))
     card.accept:SetShown(priced or estimate or s.phase=="retry")
     card.skip:SetEnabled(priced or estimate or s.phase=="retry" or s.phase=="manual")
     card.cancel:SetEnabled(s.phase~="paying")
@@ -190,7 +190,7 @@ local function controls(f)
     f.note=label(f,14,143,392,"GameFontHighlightSmall")
     f.accept=button(f,24,180,120,function(b)
         if session.phase=="retry" then session:quote()
-        elseif b.estimate then session:lock(b.estimate)
+        elseif b.estimate then session:requestPurchase(b.estimate)
         elseif b.ticket then session:buy(b.ticket) end
         b.ticket,b.estimate=nil,nil
     end)

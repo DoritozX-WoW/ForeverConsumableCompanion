@@ -1,4 +1,4 @@
--- Addon only. Never invoke a payment from an event, timer or queue advance.
+-- Addon only. A Buy click authorizes one item, quantity and maximum total.
 local addon,ns=...
 local R={}
 R.__index=R
@@ -6,6 +6,25 @@ ns.restock=R
 local scalar,record=ns.engine.scalar,ns.engine.record
 local active,hooked
 local function number(v) return scalar(v,"number") end
+
+-- Reviewed lower ranks in the Forever catalogue. Required level alone would
+-- remove unique effects such as Shadow Oil, Thistle Tea and Dragonbreath Chili.
+local lowerRank={}
+for _,id in ipairs({
+    118,858,929,1710,3928,2455,3385,3827,6149,13443, -- healing and mana
+    4623,5631,5633, -- stoneshield and rage
+    250932,250933,250934,250935,250936,250938,250939,250940,250941,250942,
+    250944,250945,250946,250947,250948, -- spellblasting, frenzy and mender
+    2862,2863,2871,7964,3239,3240,3241,7965,20744,20745,20746,20747,20750, -- coatings
+    2454,3391,6662,250349,2457,3390,8949, -- strength and agility
+    2458,3825,250334,3389,5997,8951,3382,3388,3826, -- fortitude, armor and regeneration
+    250330,250331,250332,250339,250340,20007,3383,250353,250354,
+    250344,250345,250346,9155,247754,250342, -- healing, mana, intellect, spirit and arcane
+    787,1017,2680,2685,3220,3662,3663,3666,4592,5095,6038,6887,6890,8364,
+    12210,12212,12218,13927,13931,16766,18045,18254,20074,21072,249865,
+    249866,249867,249868,249869,249871,249872,249873,249874,249875,
+    250065,250073,250074,250077,250079,274971, -- weaker food and drink buffs
+}) do lowerRank[id]=true end
 
 local function hidden(id)
     local icons=ns.config.hiddenIcons or {}
@@ -76,14 +95,22 @@ function R:selectProfile(mode)
     self.mode,self.message,self.rows=mode,nil,{}
     self.class,self.tree,self.role=ns.engine.shoppingPreset(mode)
     for _,r in pairs(self.byID) do r.selected=false end
+    -- eachProfileItem visits flasks in the resolved spec's preference order.
+    local flaskChosen=false
     ns.engine.eachProfileItem(mode,function(id)
+        if lowerRank[id] or (data.acquisition[id]~="trade" and not data.auctionAlso[id]) then return end
+        local aura=ns.data.auraIndex[ns.data.itemAura[id]]
+        local flask=aura~=nil and aura.group=="flask"
+        if flask then
+            if flaskChosen then return end
+            flaskChosen=true
+        end
         local row=self.byID[id]
-        if not row and (data.acquisition[id]=="trade" or data.auctionAlso[id]) then
-            local aura=ns.data.auraIndex[ns.data.itemAura[id]]
-            row={id=id,paid=0,qty=0,hidden=hidden(id),flask=aura~=nil and aura.group=="flask"}
+        if not row then
+            row={id=id,paid=0,qty=0,hidden=hidden(id),flask=flask}
             self.byID[id]=row
         end
-        if row and not row.selected then
+        if not row.selected then
             row.selected=true
             self.rows[#self.rows+1]=row
         end
@@ -140,6 +167,7 @@ local function remaining()
 end
 
 function R:release()
+    self.approval=nil
     if self.owned then
         self.owned=false
         pcall(C_AuctionHouse.CancelCommoditiesPurchase)
@@ -242,8 +270,8 @@ function R:searchResult()
     self:set("estimate")
 end
 
--- Only a separate click on the visible lock button can request a firm quote.
-function R:lock(estimate)
+-- Only the visible Buy button can start a purchase. No queue-wide approval.
+function R:requestPurchase(estimate)
     if self.phase~="estimate" or not estimate or self.estimate~=estimate then return end
     if InCombatLockdown() then return self:stop("stopped") end
     local r=self.current
@@ -254,11 +282,13 @@ function R:lock(estimate)
         return self:set("manual","blocked")
     end
     if (remaining() or 0)>0 then return self:set("retry","conflict") end
+    if (number(GetMoney()) or 0)<estimate.total then return self:set("retry","poor") end
     self.valid=self:scan()
     local _,err=self:capacity()
     if err then return self:stop(err) end
     watch()
     active=self
+    self.approval={id=r.id,qty=r.qty,limit=estimate.total}
     self.owned=true
     self.deadline=GetTime()+10
     self.phase,self.message="waiting","waiting"
@@ -341,7 +371,7 @@ function R:event(event,a,b)
         if self.phase=="searching" then
             self:set("manual","searchBlocked")
         elseif self.phase=="waiting" then
-            self.owned=false
+            self.owned,self.approval=false,nil
             self:set("manual","blocked")
         elseif self.phase=="paying" then
             self:stop("uncertain")
@@ -352,12 +382,22 @@ function R:event(event,a,b)
     elseif event=="ITEM_SEARCH_RESULTS_UPDATED" and self.phase=="searching" and record(a) and number(a.itemID)==self.current.id then
         self:set("manual","single")
     elseif event=="COMMODITY_PRICE_UPDATED" and self.owned then
-        local total=number(b)
-        if self.phase~="waiting" then return self:fail("expired") end
-        if not total or total<=0 or total~=math.floor(total) then return self:fail("unavailable") end
-        self.ticket={id=self.current.id,qty=self.current.qty,total=total}
+        local approved=self.approval
+        self.approval=nil
+        if self.phase~="waiting" or not approved or GetTime()>=self.deadline
+            or approved.id~=self.current.id or approved.qty~=self.current.qty then return self:fail("expired") end
+        local unit,total=number(a),number(b)
+        if not total or total<=0 or total~=math.floor(total) or unit~=math.floor(total/approved.qty) then
+            return self:fail("unavailable")
+        end
+        self.ticket={id=approved.id,qty=approved.qty,total=total}
         self.deadline=GetTime()+math.min(remaining() or 5,15)
-        self:set("priced")
+        self.phase="priced"
+        if total<=approved.limit then
+            self:buy(self.ticket)
+        else
+            self.redraw(self)
+        end
     elseif event=="COMMODITY_PRICE_UNAVAILABLE" and self.owned then
         self:fail("unavailable")
     elseif self.phase=="paying" then
