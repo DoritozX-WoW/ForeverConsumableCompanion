@@ -103,3 +103,4 @@ world.shadow=true;fire("UNIT_AURA","player",{addedAuras={{spellId=15473,auraInst
 assert(select(3,ns.engine.preset())=="caster")
 print("PASS native TOC, catalogue, settings, coalescing, combat bindings, coatings, forms, restricted aura data and real-time cooldown boundaries")
 assert(loadfile("tests/recommendations.lua"))(ns,client)
+assert(loadfile("tests/restock.lua"))(ns,client)

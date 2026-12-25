@@ -1,0 +1,273 @@
+local ns,client=...
+local cfg=ns.config
+local fire=client.fire
+cfg.language=2
+cfg.roleMode=1
+cfg.crossWeaponOptions=true
+world.class,world.tree,world.slots="PRIEST",11622,{[16]=7}
+fire("PLAYER_ENTERING_WORLD")
+client.drain()
+ns.refreshSettings()
+local function click(b)
+    assert(b.shown and b.enabled~=false,b.text)
+    if b.scripts.OnMouseDown then b.scripts.OnMouseDown(b,"LeftButton") end
+    b.scripts.OnClick(b,"LeftButton")
+end
+local toggle
+for _,f in ipairs(client.frames) do
+    for _,str in ipairs(f.strings) do
+        if str.text==ns.zhCN.option_skipRestockConfirm then toggle=str.point[2] end
+    end
+end
+assert(toggle and not cfg.skipRestockConfirm)
+StaticPopupDialogs={}
+local popup
+function StaticPopup_Show(k) popup=StaticPopupDialogs[k] end
+toggle:SetChecked(true)
+click(toggle)
+assert(popup.text:find("扣款") or popup.text:find("付款"))
+assert(not cfg.skipRestockConfirm and not toggle.checked)
+popup.OnAccept()
+assert(cfg.skipRestockConfirm and toggle.checked)
+toggle:SetChecked(false)
+click(toggle)
+assert(not cfg.skipRestockConfirm)
+
+local free,coins,seconds,orders,quotes,cancels=2,100000,0,0,0,0
+local A,B,oil,stone=13444,13446,20748,18262
+local bag={A,B,oil,stone}
+local counts={}
+local cold={}
+C_Item.GetItemInfo=function(id)
+    if not cold[id] then return "ID"..id,"",1,1,1,"","",id==oil and 1 or 5,"",id end
+end
+C_Item.RequestLoadItemDataByID=function() end
+C_Container={
+    GetContainerNumSlots=function(i) return i==0 and #bag+free or 3 end,
+    GetContainerNumFreeSlots=function(i) if i==0 then return free,0 end return 3,32 end,
+    GetContainerItemInfo=function(i,j)
+        if i==0 and bag[j] then return {itemID=bag[j],stackCount=counts[j] or 2,isLocked=false} end
+    end,
+}
+function GetMoney() return coins end
+function hooksecurefunc(t,k,fn)
+    local original=t[k]
+    t[k]=function(...) original(...);fn(...) end
+end
+local last
+C_AuctionHouse={
+    StartCommoditiesPurchase=function(id,n) last={id,n};quotes=quotes+1 end,
+    CancelCommoditiesPurchase=function() seconds=0;cancels=cancels+1 end,
+    ConfirmCommoditiesPurchase=function(id,n)
+        assert(id==last[1] and n==last[2] and seconds>0)
+        orders=orders+1
+        seconds=0
+    end,
+    GetQuoteDurationRemaining=function() return seconds end,
+}
+cfg.hiddenIcons={[B]=true,["16:"..oil]=true,["enchant:17:2506"]=true}
+cold[B]=true
+local s=ns.restock.new(function() end)
+assert(s.byID[A].qty==3 and s.byID[B].qty==0 and s.byID[oil].qty==0 and s.byID[stone].qty==0)
+assert(s:capacity()==0 and s.byID[9264] and not s.byID[277501])
+counts[1]=5
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[A].qty==0)
+bag[5]=A
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[A].have==7 and s.byID[A].qty==0)
+counts[1],bag[5]=nil,nil
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[A].qty==3)
+assert(s.byID[13512].qty==0 and not s.byID[18284] and s.byID[20520])
+cold[B]=nil
+s:event("GET_ITEM_INFO_RECEIVED",B,true)
+assert(s.byID[B].qty==0 and s.byID[B].stack==5)
+s.byID[B].qty=3
+assert(s:capacity()==0)
+s.byID[A].qty=5
+assert(s:capacity()==1 and s.free==2)
+s.byID[B].qty=9
+s:begin()
+assert(s.message=="full" and quotes==0)
+s.byID[B].qty=4
+assert(s:capacity()==2)
+local function price()
+    seconds=8
+    s:event("COMMODITY_PRICE_UPDATED",100,501)
+    assert(s.phase=="priced")
+    return s.ticket
+end
+s:begin()
+assert(s.phase=="waiting" and last[1]==A and last[2]==5)
+local stale=price()
+seconds=0
+s:buy(stale)
+assert(orders==0 and s.message=="expired")
+s:quote()
+local t=price()
+s:buy(stale)
+assert(orders==0)
+coins=500
+s:buy(t)
+assert(orders==0 and s.message=="poor")
+coins=1000
+s:quote()
+t=price()
+s:event("COMMODITY_PRICE_UPDATED",120,600)
+s:buy(t)
+assert(orders==0 and s.message=="expired")
+s:quote()
+t=price()
+free=1
+s:buy(t)
+assert(orders==0 and s.message=="full")
+free=2
+s:begin()
+t=price()
+local old=cancels
+C_AuctionHouse.StartCommoditiesPurchase(13512,20)
+s:buy(t)
+assert(orders==0 and s.message=="conflict" and cancels==old)
+seconds=0
+s:begin()
+t=price()
+s:buy(t)
+s:buy(t)
+assert(orders==1 and s.phase=="paying")
+s:event("COMMODITY_PURCHASE_SUCCEEDED")
+assert(s.phase=="paying")
+s:event("COMMODITY_PURCHASED",A,5)
+client.drain()
+assert(s.message=="nextItem" and last[1]==A)
+s:quote()
+assert(s.bought==1 and s.spent==501 and s:capacity()==2 and last[1]==B)
+s:event("COMMODITY_PRICE_UNAVAILABLE")
+assert(s.phase=="retry")
+s:skip()
+assert(orders==1 and s.message=="done" and s:capacity()==1)
+s.byID[A].qty=1
+s:begin()
+s:buy(price())
+s:event("COMMODITY_PURCHASED",B,1)
+s:begin()
+assert(s.phase=="halt" and orders==2)
+
+-- Drive the actual launcher, quantity field, inline purchase and modal buttons.
+AuctionHouseFrame=CreateFrame("Frame",nil,UIParent)
+fire("AUCTION_HOUSE_SHOW")
+local launcher=UIParent.children[#UIParent.children]
+assert(launcher.text=="FCC 自动补货")
+assert(launcher.point[1]=="BOTTOMLEFT" and launcher.point[2]==AuctionHouseFrame and launcher.point[3]=="TOPLEFT")
+launcher.StartMoving=function(self) self.dragging=true end
+launcher.StopMovingOrSizing=function(self) self.dragging=false end
+UIParent.cx,UIParent.cy=600,400
+launcher.cx,launcher.cy=475,670
+launcher.scripts.OnDragStart(launcher)
+assert(launcher.dragging)
+launcher.scripts.OnDragStop(launcher)
+assert(not launcher.dragging and cfg.restockX==-125 and cfg.restockY==270)
+fire("AUCTION_HOUSE_CLOSED")
+fire("AUCTION_HOUSE_SHOW")
+assert(launcher.point[2]==UIParent and launcher.point[4]==-125 and launcher.point[5]==270)
+launcher.scripts.OnMouseDown(launcher,"RightButton")
+launcher.scripts.OnClick(launcher,"RightButton")
+assert(not cfg.restockX and not cfg.restockY and launcher.point[3]=="TOPLEFT")
+click(launcher)
+local w=UIParent.children[#UIParent.children]
+assert(w.lines[1].row.id==A and w.lines[2].row.id==B)
+assert(w.lines[2].edit.text=="0" and w.lines[2].name.text:find("已隐藏"))
+assert(w.lines[1].edit.text=="3")
+local edited=w.lines[2].edit
+edited:SetText("1")
+edited.scripts.OnTextChanged(edited,true)
+click(w.lines[1].zero)
+assert(w.lines[1].edit.text=="0" and w.lines[2].row.qty==1)
+fire("BAG_UPDATE_DELAYED")
+assert(w.lines[1].row.qty==0 and w.lines[2].row.qty==1)
+w.search:SetText(tostring(A))
+w.search.scripts.OnTextChanged(w.search,true)
+click(w.clear)
+w.search:SetText("")
+w.search.scripts.OnTextChanged(w.search,true)
+assert(w.lines[2].row.qty==0 and not w.start.enabled)
+local e=w.lines[2].edit
+e:SetText("2")
+e.scripts.OnTextChanged(e,true)
+click(w.start)
+assert(last[1]==B and last[2]==2)
+seconds=10
+fire("COMMODITY_PRICE_UPDATED",10000,20003)
+local d,m=w.order.dialog,w.order.main
+assert(d.shown and not m.shown and d.price.text:find("2金 0银 3铜"))
+click(d.cancel)
+assert(w.list.shown and orders==2 and seconds==0)
+click(w.start)
+seconds=10
+fire("COMMODITY_PRICE_UPDATED",100,200)
+click(d.skip)
+assert(w.list.shown and orders==2)
+click(w.close)
+cfg.skipRestockConfirm=true
+click(launcher)
+click(w.start)
+seconds=10
+fire("COMMODITY_PRICE_UPDATED",100,500)
+assert(m.shown and not d.shown and orders==2)
+click(m.accept)
+assert(orders==3)
+fire("COMMODITY_PURCHASE_FAILED")
+click(m.cancel)
+click(w.start)
+seconds=10
+fire("COMMODITY_PRICE_UPDATED",100,500)
+fire("AUCTION_HOUSE_CLOSED")
+assert(not w.shown and not launcher.shown and seconds==0 and orders==3)
+fire("AUCTION_HOUSE_SHOW")
+click(launcher)
+local function search(id)
+    w.search:SetText(tostring(id))
+    w.search.scripts.OnTextChanged(w.search,true)
+    return w.lines[1].row and w.lines[1].row.id
+end
+assert(search(9264)==9264 and search(277501)==nil)
+assert(w.filter.text:find("自动") and cfg.roleMode==1)
+click(w.clear)
+assert(search(9264)==9264)
+local amount=w.lines[1].edit
+amount:SetText("1")
+amount.scripts.OnTextChanged(amount,true)
+assert(w.start.enabled)
+click(w.filter)
+assert(w.filter.text==ns.zhCN.roleMode2 and cfg.roleMode==1)
+assert(search(9264)==nil and not w.start.enabled and select(3,ns.engine.preset())=="caster")
+w.filter.scripts.OnClick(w.filter,"RightButton")
+assert(search(9264)==9264 and w.lines[1].edit.text=="1" and w.start.enabled)
+for i=2,7 do
+    click(w.filter)
+    assert(w.filter.text==ns.zhCN["roleMode"..i] and w.lines[1].row)
+end
+click(w.close)
+cfg.roleMode=2
+ns.configure()
+client.drain()
+click(launcher)
+assert(w.filter.text:find("自动") and search(9264)==9264 and select(3,ns.engine.preset())=="healer")
+cfg.roleMode=1
+ns.configure()
+client.drain()
+world.tree=11608
+fire("ACTIVE_TALENT_GROUP_CHANGED")
+client.drain()
+assert(w.shown and search(9264)==nil and search(A)==A)
+world.class,world.tree,world.slots="MAGE",11601,{[16]=10}
+fire("PLAYER_ENTERING_WORLD")
+client.drain()
+assert(w.shown and search(277501)==277501 and search(9264)==nil)
+world.class,world.tree="WARRIOR",11657
+fire("PLAYER_ENTERING_WORLD")
+client.drain()
+assert(w.shown and search(A)==nil and search(B)==B)
+fire("AUCTION_HOUSE_CLOSED")
+print("PASS draggable restock launcher, top-ups, per-item and global zero, active spec search and switches")
+print("PASS auction restock defaults, hidden items and coatings, capacity, warning, quotes, receipts and click-only purchases")

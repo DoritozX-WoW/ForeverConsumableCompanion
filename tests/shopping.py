@@ -45,6 +45,22 @@ function switches(d,s,c,m)
     end
     client.drain()
 end
+function checkRestockFilters()
+    local class,tree,role=ns.engine.preset()
+    assert(select(3,ns.engine.shoppingPreset(1))==role)
+    for mode=1,7 do
+        local found={}
+        ns.engine.eachProfileItem(mode,function(id)
+            local data=ns.recommendations
+            assert(data.phase[id]~="blocked")
+            if data.acquisition[id]=="trade" or data.auctionAlso[id] then found[id]=true end
+        end)
+        assert(next(found) and not found[19013])
+        if class=="WARRIOR" or class=="ROGUE" then assert(not found[13444]) end
+        local c,t,r=ns.engine.preset()
+        assert(c==class and t==tree and r==role and ns.config.roleMode==1)
+    end
+end
 function visible()
     local result={}
     for i,r in ipairs(ns.engine.rows) do
@@ -82,6 +98,7 @@ def main(atlas=None):
                 for g in games:
                     g.empty(cls,tree,power)
                 key=f"{tree}/{a.ns.engine.preset()[2]}"
+                a.checkRestockFilters()
                 opts = (True,True,False,True)
                 for flags in (opts, *itertools.product((False,True), repeat=4)):
                     for g in games:

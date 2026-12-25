@@ -1,0 +1,400 @@
+local _,ns=...
+local words={
+    title={"FCC 自动补货","FCC Restock"},
+    auto={"自动 · %s","Auto · %s"},
+    filter={"补货专精筛选","Restock role"},
+    filterHint={"左键切换，右键返回上一项。只影响补货清单，重新打开时恢复自动。","Click to cycle, right-click to go back. Applies to this list only. Reopens in Auto."},
+    preview={"请先退出开发者预览，再按当前专精补货。","Exit developer preview before restocking."},
+    changed={"专精或形态已切换，请重新核对补货清单。","Spec or form changed. Review your new list."},
+    hint={"默认补足一组。缺货、已满一组或手动隐藏时填 0，可自行修改。","Top up to one stack. Missing, full or hidden items default to 0."},
+    move={"左键点击打开或关闭，按住左键拖动，右键恢复位置。","Click to toggle, drag to move, right-click to reset position."},
+    search={"搜索","Search"}, have={"背包","Bags"}, stack={"每组","Stack"}, qty={"购买数量","Buy qty"},
+    hidden={"已隐藏","Hidden"}, reset={"全部清零","Clear all"}, zero={"清零","Zero"}, close={"关闭","Close"},
+    start={"开始询价","Get quotes"}, retry={"重新询价","New quote"},
+    nextItem={"下一项已就绪，点击询价查看总价。","Next item ready. Click for its total."}, quote={"询价","Get quote"},
+    summary={"已选 %d 种  ·  需 %d 格 / 空余 %d 格","%d selected  ·  %d slots needed / %d free"},
+    bought={"已购 %d 种，共 %s，请查收邮件。","Bought %d for %s. Check your mail."},
+    bagError={"暂时无法读取背包，请稍后重试。","Bags unavailable. Try again later."},
+    loading={"正在读取物品堆叠信息…","Loading item stack sizes…"},
+    full={"背包空间不足，请减少数量。","Not enough space. Reduce quantities."},
+    empty={"请先填写购买数量。","Enter a quantity first."},
+    unsupported={"当前客户端不支持商品询价。","Commodity quotes unavailable on this client."},
+    stopped={"已取消剩余补货。","Remaining orders cancelled."},
+    conflict={"拍卖行有其他操作，请结束后重试。","Finish the other auction action first."},
+    done={"清单处理完毕。","List complete."},
+    expired={"报价已变化或过期。","Quote changed or expired."},
+    unavailable={"无法报价。请重试或跳过，非堆叠物品请手动购买。","No quote. Retry or skip. Buy single listings manually."},
+    waiting={"正在询价…","Requesting quote…"}, paying={"正在等待成交回执，请勿重复购买。","Waiting for receipt. Do not buy again."},
+    uncertain={"成交结果不明，已停止。请核对邮件和金币，切勿重复购买。","Order status unknown. Check mail and gold before buying again."},
+    poor={"金币不足。","Not enough gold."}, failed={"购买失败，请重新询价或跳过。","Purchase failed. Get a new quote or skip."},
+    total={"总价 %s","Total %s"}, buy={"购买","Buy"}, confirm={"确认","Confirm"}, skip={"跳过","Skip"}, cancel={"取消","Cancel"},
+    prompt={"确认购买这项消耗品？","Buy this item?"},
+    cost={"%d金 %d银 %d铜","%dg %ds %dc"},
+    risk={"|cffff5959快速购买已开启，点击购买立即扣款！|r","|cffff5959Quick buy is on. Buy spends gold immediately!|r"},
+    note={"跳过只略过当前项，取消将停止剩余补货。","Skip this item or cancel all remaining orders."},
+}
+local function L(key,...)
+    local str=words[key][ns.locale()==ns.zhCN and 1 or 2]
+    if select("#",...)>0 then return str:format(...) end
+    return str
+end
+local function money(n) return L("cost",math.floor(n/10000),math.floor(n/100)%100,n%100) end
+
+local function label(parent,x,y,width,font)
+    local f=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+    f:SetPoint("TOPLEFT",x,-y)
+    f:SetWidth(width)
+    return f
+end
+local function button(parent,x,y,width,click)
+    local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    b:SetSize(width,26)
+    b:SetPoint("TOPLEFT",x,-y)
+    b:SetScript("OnClick",click)
+    return b
+end
+local function input(parent,x,y,width)
+    local e=CreateFrame("EditBox",nil,parent,"InputBoxTemplate")
+    e:SetSize(width,24)
+    e:SetPoint("TOPLEFT",x,-y)
+    e:SetAutoFocus(false)
+    e:SetScript("OnEscapePressed",e.ClearFocus)
+    e:SetScript("OnEnterPressed",e.ClearFocus)
+    return e
+end
+local function box(parent,w,h)
+    local f=CreateFrame("Frame",nil,parent,"BackdropTemplate")
+    f:SetSize(w,h)
+    f:SetPoint("CENTER")
+    f:EnableMouse(true)
+    f:SetBackdrop({bgFile="Interface/Buttons/WHITE8X8",edgeFile="Interface/Tooltips/UI-Tooltip-Border",edgeSize=15,
+        insets={left=3,right=3,top=3,bottom=3}})
+    f:SetBackdropColor(.035,.045,.065,.99)
+    return f
+end
+
+local window,launcher,session
+local pageSize=9
+local function close()
+    if not session then return end
+    local s=session
+    session=nil
+    if s.phase=="paying" or s.phase=="halt" then print("FCC  "..L("uncertain")) end
+    s:stop("stopped")
+    window:Hide()
+end
+local function dismiss()
+    if session and session.phase~="paying" then close() end
+end
+local function status(s)
+    local w=window
+    local need,err,count=s:capacity()
+    local editing=s.phase=="edit"
+    w.summary:SetText(need and L("summary",count,need,s.free) or "")
+    w.summary:SetTextColor(1,err and .3 or .85,err and .3 or .4)
+    local msg=not editing and s.message or err or s.message
+    w.message:SetText(msg and L(msg) or (ns.config.skipRestockConfirm and L("risk") or ""))
+    w.history:SetText(s.bought>0 and L("bought",s.bought,money(s.spent)) or "")
+    w.start:SetEnabled(editing and not err and count>0)
+    w.clear:SetEnabled(editing and (count==nil or count>0))
+    w.filter:SetEnabled(editing)
+    w.filter:SetText(s.mode==1 and L("auto",ns.specName(ns.locale(),true)) or ns.locale()["roleMode"..s.mode])
+end
+local function drawRows(s)
+    local w=window
+    local items={}
+    local term=w.search:GetText():lower()
+    for _,r in ipairs(s.rows) do
+        if (r.name or ""):lower():find(term,1,true) or tostring(r.id):find(term,1,true) then
+            items[#items+1]=r
+        end
+    end
+    local pages=math.max(1,math.ceil(#items/pageSize))
+    w.page=math.max(1,math.min(w.page,pages))
+    w.pages:SetText(w.page.." / "..pages)
+    w.prev:SetEnabled(w.page>1)
+    w.next:SetEnabled(w.page<pages)
+    for i,line in ipairs(w.lines) do
+        local r=items[(w.page-1)*pageSize+i]
+        if line.row~=r then line.edit:ClearFocus() end
+        line.row=r
+        line:SetShown(r~=nil)
+        if r then
+            line.icon:SetTexture(r.texture or 134400)
+            line.name:SetText((r.hidden and "|cffaaaaaa["..L("hidden").."]|r " or "")..(r.name or "#"..r.id))
+            line.have:SetText(r.have)
+            line.stack:SetText(r.stack or "…")
+            line.edit:SetEnabled(s.phase=="edit" and r.stack~=nil)
+            line.zero:SetText(L("zero"))
+            line.zero:SetEnabled(s.phase=="edit")
+            if not line.edit:HasFocus() or not r.manual then line.edit:SetText(tostring(r.qty or 0)) end
+        end
+    end
+    status(s)
+end
+local function redraw(s)
+    if session~=s then return end
+    local w=window
+    local editing=s.phase=="edit" or s.phase=="halt"
+    w.close:SetEnabled(s.phase~="paying")
+    launcher:SetEnabled(s.phase~="paying")
+    w.list:SetShown(editing)
+    w.order:SetShown(not editing)
+    if editing then
+        drawRows(s)
+        return
+    end
+    local r=s.current
+    local priced=s.phase=="priced"
+    local dialog=priced and not s.fast
+    local o=w.order
+    o.dialog:SetShown(dialog)
+    o.main:SetShown(not dialog)
+    local card=dialog and o.dialog or o.main
+    card.title:SetText(dialog and L("prompt") or (s.fast and L("risk") or L("title")))
+    card.name:SetText(("(%d/%d)  %s  × %d"):format(s.index,#s.queue,r.name,r.qty))
+    card.price:SetText(priced and L("total",money(s.ticket.total)) or L(s.message))
+    card.note:SetText(L("note"))
+    card.accept:SetText(L(dialog and "confirm" or priced and "buy" or s.message=="nextItem" and "quote" or "retry"))
+    card.accept:SetShown(priced or s.phase=="retry")
+    card.skip:SetEnabled(priced or s.phase=="retry")
+    card.cancel:SetEnabled(s.phase~="paying")
+    card.skip:SetText(L("skip"))
+    card.cancel:SetText(L("cancel"))
+end
+
+local function controls(f)
+    f.title=label(f,14,22,392,"GameFontNormalLarge")
+    f.name=label(f,14,62,392)
+    f.price=label(f,14,97,392,"GameFontNormalLarge")
+    f.note=label(f,14,143,392,"GameFontHighlightSmall")
+    f.accept=button(f,24,180,120,function(b)
+        if session.phase=="retry" then session:quote()
+        elseif b.ticket then session:buy(b.ticket) end
+        b.ticket=nil
+    end)
+    -- A quote arriving between mouse-down and mouse-up is never a valid click.
+    f.accept:HookScript("OnMouseDown",function(b)
+        b.ticket=session.phase=="priced" and session.ticket or nil
+    end)
+    f.cancel=button(f,150,180,120,function() session:stop("stopped") end)
+    f.skip=button(f,276,180,120,function() session:skip() end)
+end
+
+local function selectProfile(mode)
+    if not session or session.phase~="edit" then return end
+    window.search:ClearFocus()
+    window.search:SetText("")
+    window.page=1
+    for _,line in ipairs(window.lines) do line.edit:ClearFocus() end
+    session:selectProfile(mode)
+    redraw(session)
+end
+
+local function create()
+    local w=box(UIParent,480,526)
+    window=w
+    w:SetFrameStrata("DIALOG")
+    w:SetClampedToScreen(true)
+    w:SetMovable(true)
+    w:RegisterForDrag("LeftButton")
+    w:SetScript("OnDragStart",w.StartMoving)
+    w:SetScript("OnDragStop",w.StopMovingOrSizing)
+    w:SetScript("OnUpdate",function() if session then session:tick() end end)
+    w.title=label(w,10,16,139,"GameFontNormal")
+    w.close=button(w,395,11,72,dismiss)
+    local p=CreateFrame("Frame",nil,w)
+    w.list=p
+    p:SetAllPoints()
+    w.filter=button(p,152,11,234,function(_,mouse)
+        local step=mouse=="RightButton" and -1 or 1
+        selectProfile((session.mode-1+step)%7+1)
+    end)
+    w.filter:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    w.filter:HookScript("OnEnter",function(b)
+        GameTooltip:SetOwner(b,"ANCHOR_TOP")
+        GameTooltip:SetText(L("filter"))
+        GameTooltip:AddLine(L("filterHint"),1,.85,.4,true)
+        GameTooltip:Show()
+    end)
+    local function hideFilterTip(b)
+        if GameTooltip:IsOwned(b) then GameTooltip:Hide() end
+    end
+    w.filter:HookScript("OnLeave",hideFilterTip)
+    w.filter:HookScript("OnHide",hideFilterTip)
+    w.hint=label(p,10,44,460,"GameFontHighlightSmall")
+    w.searchLabel=label(p,10,76,52,"GameFontNormal")
+    w.search=input(p,70,70,106)
+    w.search:SetScript("OnTextChanged",function(_,user)
+        if user and session then w.page=1; drawRows(session) end
+    end)
+    local function turn(n) w.page=w.page+n; drawRows(session) end
+    w.prev=button(p,286,69,37,function() turn(-1) end)
+    w.prev:SetText("<")
+    w.pages=label(p,323,76,94)
+    w.next=button(p,417,69,45,function() turn(1) end)
+    w.next:SetText(">")
+    p:EnableMouseWheel(true)
+    p:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
+    w.have=label(p,228,102,52,"GameFontNormal")
+    w.stack=label(p,282,102,52,"GameFontNormal")
+    w.qty=label(p,336,102,68,"GameFontNormal")
+    w.lines={}
+    for i=1,pageSize do
+        local line=CreateFrame("Frame",nil,p)
+        line:SetPoint("TOPLEFT",0,-120-(i-1)*30)
+        line:SetSize(470,30)
+        line.icon=line:CreateTexture(nil,"ARTWORK")
+        line.icon:SetSize(23,23)
+        line.icon:SetPoint("TOPLEFT",18,-2)
+        line.name=label(line,48,7,178)
+        line.name:SetJustifyH("LEFT")
+        line.name:SetWordWrap(false)
+        line.have=label(line,228,7,52)
+        line.stack=label(line,282,7,52)
+        line.edit=input(line,343,1,57)
+        line.zero=button(line,408,0,56,function()
+            if not session or session.phase~="edit" or not line.row then return end
+            line.row.qty,line.row.manual=0,true
+            line.edit:ClearFocus()
+            line.edit:SetText("0")
+            session.message=nil
+            status(session)
+        end)
+        line.edit:SetNumeric(true)
+        line.edit:SetMaxLetters(6)
+        line.edit:SetScript("OnEditFocusGained",function(e) e:HighlightText() end)
+        line.edit:SetScript("OnTextChanged",function(e,user)
+            if not user or not line.row or not session or session.phase~="edit" then return end
+            line.row.qty,line.row.manual=e:GetNumber(),true
+            session.message=nil
+            status(session)
+        end)
+        w.lines[i]=line
+    end
+    w.summary=label(p,10,396,460,"GameFontNormal")
+    w.message=label(p,10,419,460)
+    w.history=label(p,10,451,460,"GameFontHighlightSmall")
+    w.clear=button(p,184,69,96,function()
+        session.message=nil
+        for _,r in ipairs(session.rows) do r.qty,r.manual=0,true end
+        for _,line in ipairs(w.lines) do line.edit:ClearFocus() end
+        drawRows(session)
+    end)
+    w.start=button(p,140,482,200,function() session:begin() end)
+    local o=CreateFrame("Frame",nil,w)
+    w.order=o
+    o:SetAllPoints()
+    o.main=CreateFrame("Frame",nil,o)
+    o.main:SetSize(420,230)
+    o.main:SetPoint("CENTER")
+    o.dialog=box(o,420,230)
+    controls(o.main)
+    controls(o.dialog)
+    w:Hide()
+end
+local function open()
+    if session then return dismiss() end
+    if InCombatLockdown() then return end
+    if ns.preview then print("FCC  "..L("preview")); return end
+    if not window then create() end
+    local w=window
+    for _,k in ipairs({"hint","have","stack","qty","start","close"}) do w[k]:SetText(L(k)) end
+    w.title:SetText(L("title"))
+    w.clear:SetText(L("reset"))
+    w.searchLabel:SetText(L("search"))
+    w.search:SetText("")
+    w.page=1
+    session=ns.restock.new(redraw)
+    redraw(session)
+    w:Show()
+end
+
+function ns.refreshRestockProfile()
+    if not session then return end
+    local class,tree,role=ns.engine.shoppingPreset(session.mode)
+    if ns.preview or class~=session.class or tree~=session.tree or role~=session.role then
+        if session.phase=="edit" and not ns.preview then selectProfile(session.mode) else close() end
+        print("FCC  "..L(ns.preview and "preview" or "changed"))
+    end
+end
+
+local function positionLauncher()
+    local x,y=ns.config.restockX,ns.config.restockY
+    launcher:ClearAllPoints()
+    if type(x)=="number" and type(y)=="number" then
+        launcher:SetPoint("CENTER",UIParent,"CENTER",x,y)
+    elseif AuctionHouseFrame then
+        launcher:SetPoint("BOTTOMLEFT",AuctionHouseFrame,"TOPLEFT",12,2)
+    else
+        launcher:SetPoint("TOPLEFT",UIParent,"TOPLEFT",12,-12)
+    end
+end
+
+local function createLauncher()
+    local moving,dragged
+    local b=button(UIParent,0,0,152,function(_,mouse)
+        if dragged then return end
+        if mouse=="RightButton" then
+            ns.config.restockX,ns.config.restockY=nil,nil
+            positionLauncher()
+        else
+            open()
+        end
+    end)
+    b:SetFrameStrata("DIALOG")
+    b:SetClampedToScreen(true)
+    b:SetMovable(true)
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    local function hideTip()
+        if GameTooltip:IsOwned(b) then GameTooltip:Hide() end
+    end
+    b:HookScript("OnEnter",function()
+        if moving then return end
+        GameTooltip:SetOwner(b,"ANCHOR_BOTTOM")
+        GameTooltip:SetText(L("title"))
+        GameTooltip:AddLine(L("move"),1,.85,.4,true)
+        GameTooltip:Show()
+    end)
+    b:HookScript("OnLeave",hideTip)
+    b:HookScript("OnMouseDown",function() dragged=false end)
+    b:SetScript("OnDragStart",function()
+        moving,dragged=true,true
+        hideTip()
+        b:StartMoving()
+    end)
+    local function finishDrag()
+        if not moving then return end
+        moving=false
+        b:StopMovingOrSizing()
+        local x,y=b:GetCenter()
+        local px,py=UIParent:GetCenter()
+        if x and y and px and py then
+            ns.config.restockX,ns.config.restockY=x-px,y-py
+        end
+        positionLauncher()
+    end
+    b:SetScript("OnDragStop",finishDrag)
+    b:HookScript("OnHide",function() finishDrag(); hideTip() end)
+    return b
+end
+
+local events=CreateFrame("Frame")
+for _,event in ipairs({"AUCTION_HOUSE_SHOW","AUCTION_HOUSE_CLOSED","PLAYER_LEAVING_WORLD","PLAYER_REGEN_DISABLED",
+    "BAG_UPDATE_DELAYED","GET_ITEM_INFO_RECEIVED","COMMODITY_PRICE_UPDATED","COMMODITY_PRICE_UNAVAILABLE",
+    "COMMODITY_PURCHASE_FAILED","COMMODITY_PURCHASED"}) do
+    if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then events:RegisterEvent(event) end
+end
+events:SetScript("OnEvent",function(_,event,...)
+    if event=="AUCTION_HOUSE_SHOW" and not InCombatLockdown() then
+        if not launcher then launcher=createLauncher() end
+        positionLauncher()
+        launcher:SetText(L("title"))
+        launcher:SetEnabled(not session or session.phase~="paying")
+        launcher:Show()
+    elseif event=="AUCTION_HOUSE_CLOSED" or event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_REGEN_DISABLED" then
+        close()
+        if launcher then launcher:Hide() end
+    elseif session then session:event(event,...) end
+end)

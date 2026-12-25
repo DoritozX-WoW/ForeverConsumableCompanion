@@ -74,8 +74,9 @@ end
 
 local suffix={PALADIN="骑",PRIEST="牧",HUNTER="猎",SHAMAN="萨",MAGE="法",
     WARLOCK="术",ROGUE="贼",WARRIOR="战",DRUID="德"}
-local function specName(L)
+local function specName(L,auto)
     local class,tree,role=ns.engine.preset()
+    if auto then class,tree,role=ns.engine.shoppingPreset(1) end
     if tree==11347 then
         if L==ns.zhCN then return role=="tank" and "熊德" or "猫德" end
         return role=="tank" and "Bear" or "Cat"
@@ -85,6 +86,8 @@ local function specName(L)
     if L==ns.zhCN then return name..(suffix[class] or "") end
     return name
 end
+
+ns.specName=specName
 
 function ns.createQuickMenu(anchor,handle,grip)
     local menu=CreateFrame("Frame",nil,anchor)

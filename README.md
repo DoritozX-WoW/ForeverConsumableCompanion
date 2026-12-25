@@ -6,6 +6,8 @@ FCC automatically detects your talents and form in WoW Forever. It tracks 265 co
 
 - **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the top row and click Lock. Use `/fcc show` to bring it back.
 - **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
+- **Auction House (addon only)**  Click FCC Restock at the top left of the Auction House. Drag to move the button or right-click to reset it. The list follows your current spec. Click the role button to cycle filters or right-click to go back. Reopening the list restores Auto.
+- **Quantities and payment**  Defaults top up partial stacks to one full stack. Missing, full and manually hidden items default to zero. Enter units, click Zero on a row or Clear all across every page of the selected role. Request each quote, then Confirm to pay, Skip the item or Cancel remaining orders. If you disable the confirmation dialog in Settings, Buy spends gold immediately.
 - **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
 - **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
 - **Buffs**  Enable Hide active buff icons to remove active effects. Optionally bring them back in the last five minutes.

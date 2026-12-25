@@ -22,5 +22,7 @@ Shared/Panel.lua
 Shared/Preview.lua
 QuickMenu.lua
 UI.lua
+Restock.lua
+RestockUI.lua
 Settings.lua
 Minimap.lua
