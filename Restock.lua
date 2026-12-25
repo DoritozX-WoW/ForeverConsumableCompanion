@@ -1,5 +1,5 @@
 -- Addon only. Never invoke a payment from an event, timer or queue advance.
-local _,ns=...
+local addon,ns=...
 local R={}
 R.__index=R
 ns.restock=R
@@ -18,7 +18,9 @@ end
 
 local function fillDefault(row)
     if row.manual or not row.stack then return end
-    row.qty=not row.hidden and row.have>0 and math.max(0,row.stack-row.have-row.paid) or 0
+    local aura=ns.data.auraIndex[ns.data.itemAura[row.id]]
+    local target=aura and aura.group=="flask" and 2 or row.stack
+    row.qty=not row.hidden and row.have>0 and math.max(0,target-row.have-row.paid) or 0
 end
 
 local function loadItem(row)
@@ -161,24 +163,92 @@ local function watch()
     hooked=true
 end
 
+-- Listing searches never reserve stock. Sum the cheapest available units,
+-- excluding our own auctions, without assuming the order of the result rows.
+local function estimateTotal(id,qty)
+    local a=C_AuctionHouse
+    local levels={}
+    local n=number(a.GetNumCommoditySearchResults(id))
+    if not n then return nil,"partial" end
+    for i=1,n do
+        local row=record(a.GetCommoditySearchResultInfo(id,i))
+        if not row then return nil,"partial" end
+        local price,units,own=number(row.unitPrice),number(row.quantity),number(row.numOwnerItems)
+        if not own and scalar(row.containsOwnerItem,"boolean")==false then own=0 end
+        if not price or price<=0 or not units or not own or own<0 or units<own then return nil,"partial" end
+        if units>own then levels[#levels+1]={price=price,units=units-own} end
+    end
+    table.sort(levels,function(x,y) return x.price<y.price end)
+    local total=0
+    for _,level in ipairs(levels) do
+        local take=math.min(qty,level.units)
+        total,qty=total+take*level.price,qty-take
+        if qty==0 then return total end
+    end
+end
+
 function R:quote()
     if self.phase~="retry" and self.phase~="edit" then return end
     if InCombatLockdown() then return self:stop("stopped") end
     local r=self.queue[self.index]
     if not r then return self:stop("done") end
-    self.current=r
+    self.current,self.estimate,self.ticket=r,nil,nil
+    self.more=false
+    local a=C_AuctionHouse
+    if r.stack==1 then return self:set("manual","single") end
+    if a.IsThrottledMessageSystemReady and not a.IsThrottledMessageSystemReady() then
+        return self:set("retry","busy")
+    end
+    self.deadline=GetTime()+10
+    self:set("searching","searching")
+    local key=a.MakeItemKey(r.id,0,0,0)
+    local ok=pcall(a.SendSearchQuery,key,{},true)
+    if not ok then self:set("retry","searchError") end
+end
+
+function R:searchResult()
+    local r=self.current
+    local total,err=estimateTotal(r.id,r.qty)
+    if err then return self:set("retry",err) end
+    if not total then
+        local a=C_AuctionHouse
+        if a.HasFullCommoditySearchResults and not a.HasFullCommoditySearchResults(r.id) then
+            if not self.more and a.RequestMoreCommoditySearchResults then
+                self.more=true
+                if pcall(a.RequestMoreCommoditySearchResults,r.id) then return end
+            end
+            return self:set("retry","partial")
+        end
+        return self:set("retry","notEnough")
+    end
+    self.estimate={id=r.id,qty=r.qty,total=total}
+    self:set("estimate")
+end
+
+-- Only a separate click on the visible lock button can request a firm quote.
+function R:lock(estimate)
+    if self.phase~="estimate" or not estimate or self.estimate~=estimate then return end
+    if InCombatLockdown() then return self:stop("stopped") end
+    local r=self.current
+    if estimate.id~=r.id or estimate.qty~=r.qty then return self:set("retry","expired") end
+    local a=C_AuctionHouse
+    if not (a.StartCommoditiesPurchase and a.ConfirmCommoditiesPurchase and
+            a.CancelCommoditiesPurchase and hooksecurefunc and GetMoney) then
+        return self:set("manual","blocked")
+    end
     if (remaining() or 0)>0 then return self:set("retry","conflict") end
     self.valid=self:scan()
     local _,err=self:capacity()
     if err then return self:stop(err) end
+    watch()
     active=self
     self.owned=true
     self.deadline=GetTime()+10
-    self:set("waiting","waiting")
+    self.phase,self.message="waiting","waiting"
     self.calling=true
-    local ok=pcall(C_AuctionHouse.StartCommoditiesPurchase,r.id,r.qty)
+    C_AuctionHouse.StartCommoditiesPurchase(r.id,r.qty)
     self.calling=false
-    if not ok then self:fail("unavailable") end
+    if self.phase=="waiting" then self.redraw(self) end
 end
 
 function R:begin()
@@ -187,12 +257,10 @@ function R:begin()
     local _,err,count=self:capacity()
     if err or count==0 then return self:set("edit",err or "empty") end
     local a=C_AuctionHouse
-    if (C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid("COMMODITY_PURCHASED"))
-        or not (a and a.StartCommoditiesPurchase and a.ConfirmCommoditiesPurchase and
-            a.CancelCommoditiesPurchase and hooksecurefunc and GetMoney) then
+    if not (a and a.MakeItemKey and a.SendSearchQuery and a.GetNumCommoditySearchResults
+            and a.GetCommoditySearchResultInfo) then
         return self:set("edit","unsupported")
     end
-    watch()
     self.queue,self.index={},1
     for _,r in ipairs(self.rows) do
         if (r.qty or 0)>0 then self.queue[#self.queue+1]=r end
@@ -202,7 +270,7 @@ function R:begin()
 end
 
 function R:skip()
-    if self.phase~="priced" and self.phase~="retry" then return end
+    if self.phase~="priced" and self.phase~="retry" and self.phase~="estimate" and self.phase~="manual" then return end
     self:release()
     self.current.qty,self.current.manual=0,true
     self.index=self.index+1
@@ -213,8 +281,10 @@ end
 function R:tick()
     if self.phase=="priced" and (GetTime()>=self.deadline or (remaining() or 1)<=0) then
         self:fail("expired")
+    elseif self.phase=="searching" and GetTime()>=self.deadline then
+        self:fail("searchError")
     elseif self.phase=="waiting" and GetTime()>=self.deadline then
-        self:fail("unavailable")
+        self:fail("lockTimeout")
     elseif self.phase=="paying" and GetTime()>=self.deadline then
         self:stop("uncertain")
     end
@@ -232,11 +302,11 @@ function R:buy(ticket)
     if self.phase~="priced" then return end
     self.owned=false
     self.deadline=GetTime()+15
-    self:set("paying","paying")
+    self.phase,self.message="paying","paying"
     self.calling=true
-    local ok=pcall(C_AuctionHouse.ConfirmCommoditiesPurchase,ticket.id,ticket.qty)
+    C_AuctionHouse.ConfirmCommoditiesPurchase(ticket.id,ticket.qty)
     self.calling=false
-    if not ok then self:stop("uncertain") end
+    if self.phase=="paying" then self.redraw(self) end
 end
 
 function R:event(event,a,b)
@@ -249,6 +319,20 @@ function R:event(event,a,b)
             for _,row in ipairs(self.rows) do fillDefault(row) end
         end
         self.redraw(self)
+    elseif (event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN") and scalar(a,"string")==addon then
+        if self.phase=="searching" then
+            self:set("manual","searchBlocked")
+        elseif self.phase=="waiting" then
+            self.owned=false
+            self:set("manual","blocked")
+        elseif self.phase=="paying" then
+            self:stop("uncertain")
+        end
+    elseif (event=="COMMODITY_SEARCH_RESULTS_UPDATED" or event=="COMMODITY_SEARCH_RESULTS_ADDED")
+        and self.phase=="searching" and number(a)==self.current.id then
+        self:searchResult()
+    elseif event=="ITEM_SEARCH_RESULTS_UPDATED" and self.phase=="searching" and record(a) and number(a.itemID)==self.current.id then
+        self:set("manual","single")
     elseif event=="COMMODITY_PRICE_UPDATED" and self.owned then
         local total=number(b)
         if self.phase~="waiting" then return self:fail("expired") end
@@ -261,15 +345,16 @@ function R:event(event,a,b)
     elseif self.phase=="paying" then
         if event=="COMMODITY_PURCHASE_FAILED" then
             self:fail("failed")
-        elseif event=="COMMODITY_PURCHASED" then
+        elseif event=="COMMODITY_PURCHASED" or event=="COMMODITY_PURCHASE_SUCCEEDED" then
             local t=self.ticket
-            if number(a)~=t.id or number(b)~=t.qty then return self:stop("uncertain") end
+            if event=="COMMODITY_PURCHASED" and (number(a)~=t.id or number(b)~=t.qty) then
+                return self:stop("uncertain")
+            end
             self.spent,self.bought=self.spent+t.total,self.bought+1
             self.current.paid,self.current.qty,self.current.manual=self.current.paid+t.qty,0,true
             self.index=self.index+1
-            -- StartCommoditiesPurchase itself requires a hardware event.
-            self.current=self.queue[self.index]
-            if self.current then self:set("retry","nextItem") else self:stop("done") end
+            self.phase="retry"
+            self:quote()
         end
     end
 end

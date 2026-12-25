@@ -6,12 +6,23 @@ local words={
     filterHint={"左键切换，右键返回上一项。只影响补货清单，重新打开时恢复自动。","Click to cycle, right-click to go back. Applies to this list only. Reopens in Auto."},
     preview={"请先退出开发者预览，再按当前专精补货。","Exit developer preview before restocking."},
     changed={"专精或形态已切换，请重新核对补货清单。","Spec or form changed. Review your new list."},
-    hint={"默认补足一组。缺货、已满一组或手动隐藏时填 0，可自行修改。","Top up to one stack. Missing, full or hidden items default to 0."},
+    hint={"合剂补到 2 瓶，其他补到一组。缺货或手动隐藏默认 0。","Top up to 2 flasks or 1 stack. Missing or hidden items default to 0."},
     move={"左键点击打开或关闭，按住左键拖动，右键恢复位置。","Click to toggle, drag to move, right-click to reset position."},
     search={"搜索","Search"}, have={"背包","Bags"}, stack={"每组","Stack"}, qty={"购买数量","Buy qty"},
     hidden={"已隐藏","Hidden"}, reset={"全部清零","Clear all"}, zero={"清零","Zero"}, close={"关闭","Close"},
     start={"开始询价","Get quotes"}, retry={"重新询价","New quote"},
-    nextItem={"下一项已就绪，点击询价查看总价。","Next item ready. Click for its total."}, quote={"询价","Get quote"},
+    lock={"锁价","Lock price"}, estimate={"预估总价 %s","Estimated total %s"},
+    lockHint={"锁价不会扣款。请在下一步核对实际总价。","Locking does not spend gold. Check the actual total next."},
+    changedPrice={"|cffff5959实际总价与预估不同，请重新核对！|r","|cffff5959Total differs from estimate. Review before buying!|r"},
+    searching={"正在查询在售商品…","Checking listings…"},
+    busy={"拍卖行繁忙，请稍后重新询价。","Auction house busy. Retry shortly."},
+    searchError={"未收到在售价格，请重新询价。","No listing response. Retry the search."},
+    searchBlocked={"客户端拦截了在售查询，请手动搜索。","Search blocked. Use the Auction House search."},
+    partial={"在售数据不完整，请重新询价。","Partial listings. Retry the search."},
+    notEnough={"当前可购买数量不足。","Not enough units available."},
+    single={"单件拍卖，请在拍卖行手动购买。","Buy individual listings in the Auction House."},
+    blocked={"客户端拦截了锁价，请在拍卖行手动购买。","Price lock blocked. Buy in the Auction House."},
+    lockTimeout={"未收到锁价回复，尚未付款。","No firm quote received. No payment sent."},
     summary={"已选 %d 种  ·  需 %d 格 / 空余 %d 格","%d selected  ·  %d slots needed / %d free"},
     bought={"已购 %d 种，共 %s，请查收邮件。","Bought %d for %s. Check your mail."},
     bagError={"暂时无法读取背包，请稍后重试。","Bags unavailable. Try again later."},
@@ -23,8 +34,8 @@ local words={
     conflict={"拍卖行有其他操作，请结束后重试。","Finish the other auction action first."},
     done={"清单处理完毕。","List complete."},
     expired={"报价已变化或过期。","Quote changed or expired."},
-    unavailable={"无法报价。请重试或跳过，非堆叠物品请手动购买。","No quote. Retry or skip. Buy single listings manually."},
-    waiting={"正在询价…","Requesting quote…"}, paying={"正在等待成交回执，请勿重复购买。","Waiting for receipt. Do not buy again."},
+    unavailable={"当前无法锁价，请重新询价或跳过。","No firm quote. Retry the search or skip."},
+    waiting={"正在锁定实际总价…","Requesting firm quote…"}, paying={"正在等待成交回执，请勿重复购买。","Waiting for receipt. Do not buy again."},
     uncertain={"成交结果不明，已停止。请核对邮件和金币，切勿重复购买。","Order status unknown. Check mail and gold before buying again."},
     poor={"金币不足。","Not enough gold."}, failed={"购买失败，请重新询价或跳过。","Purchase failed. Get a new quote or skip."},
     total={"总价 %s","Total %s"}, buy={"购买","Buy"}, confirm={"确认","Confirm"}, skip={"跳过","Skip"}, cancel={"取消","Cancel"},
@@ -146,18 +157,21 @@ local function redraw(s)
     end
     local r=s.current
     local priced=s.phase=="priced"
-    local dialog=priced and not s.fast
+    local estimate=s.phase=="estimate"
+    local changed=priced and s.ticket.total~=s.estimate.total
+    local dialog=priced and (not s.fast or changed)
     local o=w.order
     o.dialog:SetShown(dialog)
     o.main:SetShown(not dialog)
     local card=dialog and o.dialog or o.main
-    card.title:SetText(dialog and L("prompt") or (s.fast and L("risk") or L("title")))
+    card.title:SetText(dialog and L("prompt") or (priced and s.fast and L("risk") or L("title")))
     card.name:SetText(("(%d/%d)  %s  × %d"):format(s.index,#s.queue,r.name,r.qty))
-    card.price:SetText(priced and L("total",money(s.ticket.total)) or L(s.message))
-    card.note:SetText(L("note"))
-    card.accept:SetText(L(dialog and "confirm" or priced and "buy" or s.message=="nextItem" and "quote" or "retry"))
-    card.accept:SetShown(priced or s.phase=="retry")
-    card.skip:SetEnabled(priced or s.phase=="retry")
+    card.price:SetText(priced and L("total",money(s.ticket.total)) or estimate and L("estimate",money(s.estimate.total)) or L(s.message))
+    card.note:SetText(s.phase=="manual" and s.estimate and L("estimate",money(s.estimate.total))
+        or L(estimate and "lockHint" or changed and "changedPrice" or "note"))
+    card.accept:SetText(L(dialog and "confirm" or priced and "buy" or estimate and "lock" or "retry"))
+    card.accept:SetShown(priced or estimate or s.phase=="retry")
+    card.skip:SetEnabled(priced or estimate or s.phase=="retry" or s.phase=="manual")
     card.cancel:SetEnabled(s.phase~="paying")
     card.skip:SetText(L("skip"))
     card.cancel:SetText(L("cancel"))
@@ -170,11 +184,13 @@ local function controls(f)
     f.note=label(f,14,143,392,"GameFontHighlightSmall")
     f.accept=button(f,24,180,120,function(b)
         if session.phase=="retry" then session:quote()
+        elseif b.estimate then session:lock(b.estimate)
         elseif b.ticket then session:buy(b.ticket) end
-        b.ticket=nil
+        b.ticket,b.estimate=nil,nil
     end)
     -- A quote arriving between mouse-down and mouse-up is never a valid click.
     f.accept:HookScript("OnMouseDown",function(b)
+        b.estimate=session.phase=="estimate" and session.estimate or nil
         b.ticket=session.phase=="priced" and session.ticket or nil
     end)
     f.cancel=button(f,150,180,120,function() session:stop("stopped") end)
@@ -383,7 +399,9 @@ end
 local events=CreateFrame("Frame")
 for _,event in ipairs({"AUCTION_HOUSE_SHOW","AUCTION_HOUSE_CLOSED","PLAYER_LEAVING_WORLD","PLAYER_REGEN_DISABLED",
     "BAG_UPDATE_DELAYED","GET_ITEM_INFO_RECEIVED","COMMODITY_PRICE_UPDATED","COMMODITY_PRICE_UNAVAILABLE",
-    "COMMODITY_PURCHASE_FAILED","COMMODITY_PURCHASED"}) do
+    "COMMODITY_SEARCH_RESULTS_UPDATED","COMMODITY_SEARCH_RESULTS_ADDED","ITEM_SEARCH_RESULTS_UPDATED",
+    "ADDON_ACTION_BLOCKED","ADDON_ACTION_FORBIDDEN",
+    "COMMODITY_PURCHASE_FAILED","COMMODITY_PURCHASE_SUCCEEDED","COMMODITY_PURCHASED"}) do
     if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then events:RegisterEvent(event) end
 end
 events:SetScript("OnEvent",function(_,event,...)

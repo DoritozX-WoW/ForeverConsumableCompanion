@@ -54,8 +54,16 @@ function hooksecurefunc(t,k,fn)
     local original=t[k]
     t[k]=function(...) original(...);fn(...) end
 end
-local last
+local last,searchID,listings
+local function listed(n,price,own)
+    return {quantity=n,unitPrice=price,numOwnerItems=own or 0}
+end
+listings={listed(6,200),listed(3,100,1)}
 C_AuctionHouse={
+    MakeItemKey=function(id) return {itemID=id} end,
+    SendSearchQuery=function(key) searchID=key.itemID end,
+    GetNumCommoditySearchResults=function(id) assert(id==searchID);return #listings end,
+    GetCommoditySearchResultInfo=function(id,i) assert(id==searchID);return listings[i] end,
     StartCommoditiesPurchase=function(id,n) last={id,n};quotes=quotes+1 end,
     CancelCommoditiesPurchase=function() seconds=0;cancels=cancels+1 end,
     ConfirmCommoditiesPurchase=function(id,n)
@@ -80,6 +88,19 @@ counts[1],bag[5]=nil,nil
 s:event("BAG_UPDATE_DELAYED")
 assert(s.byID[A].qty==3)
 assert(s.byID[13512].qty==0 and not s.byID[18284] and s.byID[20520])
+bag[5],bag[6],counts[5],counts[6]=13512,274274,1,1
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[13512].qty==1 and s.byID[274274].qty==1)
+cfg.hiddenIcons[13512]=true
+local hiddenFlask=ns.restock.new(function() end)
+assert(hiddenFlask.byID[13512].qty==0)
+cfg.hiddenIcons[13512]=nil
+counts[5],counts[6]=2,3
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[13512].qty==0 and s.byID[274274].qty==0)
+bag[5],bag[6],counts[5],counts[6]=nil,nil,nil,nil
+s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[13512].qty==0 and s.byID[274274].qty==0)
 cold[B]=nil
 s:event("GET_ITEM_INFO_RECEIVED",B,true)
 assert(s.byID[B].qty==0 and s.byID[B].stack==5)
@@ -93,13 +114,45 @@ assert(s.message=="full" and quotes==0)
 s.byID[B].qty=4
 assert(s:capacity()==2)
 local function price()
+    s:event("COMMODITY_SEARCH_RESULTS_UPDATED",searchID)
+    assert(s.phase=="estimate")
+    s:lock(s.estimate)
+    assert(s.phase=="waiting")
     seconds=8
     s:event("COMMODITY_PRICE_UPDATED",100,501)
     assert(s.phase=="priced")
     return s.ticket
 end
 s:begin()
+assert(s.phase=="searching" and searchID==A and quotes==0)
+s:event("COMMODITY_PRICE_UPDATED",100,500)
+assert(s.phase=="searching" and orders==0)
+local previous=listings
+listings={listed(5,100,1)}
+s:event("COMMODITY_SEARCH_RESULTS_UPDATED",A)
+assert(s.message=="notEnough" and quotes==0)
+s:quote()
+s:event("ADDON_ACTION_BLOCKED","ForeverConsumableCompanion","UNKNOWN()")
+assert(s.phase=="manual" and s.message=="searchBlocked" and quotes==0)
+s:stop("stopped")
+s:begin()
+world.now=world.now+11
+s:tick()
+assert(s.message=="searchError" and cancels==0 and quotes==0)
+listings=previous
+s:quote()
+s:event("COMMODITY_SEARCH_RESULTS_UPDATED",B)
+assert(s.phase=="searching" and quotes==0)
+s:event("COMMODITY_SEARCH_RESULTS_UPDATED",A)
+assert(s.phase=="estimate" and s.estimate.total==800 and quotes==0 and orders==0)
+s:lock(s.estimate)
 assert(s.phase=="waiting" and last[1]==A and last[2]==5)
+s:event("ADDON_ACTION_BLOCKED","OtherAddon","UNKNOWN()")
+assert(s.phase=="waiting")
+s:event("ADDON_ACTION_BLOCKED","ForeverConsumableCompanion","UNKNOWN()")
+assert(s.phase=="manual" and s.message=="blocked" and orders==0 and cancels==0)
+s:stop("stopped")
+s:begin()
 local stale=price()
 seconds=0
 s:buy(stale)
@@ -136,11 +189,12 @@ s:buy(t)
 s:buy(t)
 assert(orders==1 and s.phase=="paying")
 s:event("COMMODITY_PURCHASE_SUCCEEDED")
-assert(s.phase=="paying")
+assert(s.phase=="searching" and searchID==B and s.bought==1)
 s:event("COMMODITY_PURCHASED",A,5)
 client.drain()
-assert(s.message=="nextItem" and last[1]==A)
-s:quote()
+assert(s.phase=="searching" and last[1]==A and searchID==B)
+s:event("COMMODITY_SEARCH_RESULTS_UPDATED",B)
+s:lock(s.estimate)
 assert(s.bought==1 and s.spent==501 and s:capacity()==2 and last[1]==B)
 s:event("COMMODITY_PRICE_UNAVAILABLE")
 assert(s.phase=="retry")
@@ -195,14 +249,23 @@ local e=w.lines[2].edit
 e:SetText("2")
 e.scripts.OnTextChanged(e,true)
 click(w.start)
+local d,m=w.order.dialog,w.order.main
+local function lockCurrent()
+    local before=quotes
+    fire("COMMODITY_SEARCH_RESULTS_UPDATED",searchID)
+    assert(m.shown and m.accept.text=="锁价" and quotes==before)
+    click(m.accept)
+    assert(quotes==before+1)
+end
+lockCurrent()
 assert(last[1]==B and last[2]==2)
 seconds=10
 fire("COMMODITY_PRICE_UPDATED",10000,20003)
-local d,m=w.order.dialog,w.order.main
 assert(d.shown and not m.shown and d.price.text:find("2金 0银 3铜"))
 click(d.cancel)
 assert(w.list.shown and orders==2 and seconds==0)
 click(w.start)
+lockCurrent()
 seconds=10
 fire("COMMODITY_PRICE_UPDATED",100,200)
 click(d.skip)
@@ -211,14 +274,22 @@ click(w.close)
 cfg.skipRestockConfirm=true
 click(launcher)
 click(w.start)
+lockCurrent()
 seconds=10
 fire("COMMODITY_PRICE_UPDATED",100,500)
+assert(d.shown and d.note.text:find("不同") and orders==2)
+click(d.cancel)
+click(w.start)
+lockCurrent()
+seconds=10
+fire("COMMODITY_PRICE_UPDATED",133,400)
 assert(m.shown and not d.shown and orders==2)
 click(m.accept)
 assert(orders==3)
 fire("COMMODITY_PURCHASE_FAILED")
 click(m.cancel)
 click(w.start)
+lockCurrent()
 seconds=10
 fire("COMMODITY_PRICE_UPDATED",100,500)
 fire("AUCTION_HOUSE_CLOSED")
@@ -274,4 +345,5 @@ client.drain()
 assert(w.shown and search(A)==nil and search(B)==B)
 fire("AUCTION_HOUSE_CLOSED")
 print("PASS draggable restock launcher, top-ups, per-item and global zero, active spec search and switches")
+print("PASS ordinary and nature flask limits, read-only search, multi-price totals, price changes and blocked lock")
 print("PASS auction restock defaults, hidden items and coatings, capacity, warning, quotes, receipts and click-only purchases")
