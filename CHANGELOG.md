@@ -1,3 +1,19 @@
+# v0.3.4
+
+## English
+
+- **Addon and ForeverAuras** — Enable the lower combat bar to use a carried Healthstone in its own slot. FCC selects an available rank across all 28 specializations and forms.
+- **Addon only** — Open FCC Restock at the top left of the Auction House. Drag the button to move it or right-click to reset it. The list follows your spec and supports temporary role filters.
+- Quantities start at zero. Enter your preferred flask quantity manually. Top up to one stack fills partial stacks of carried, unhidden items without buying anything. Lower ranks are hidden.
+- Review the estimated total and click Buy for each item. A higher price requires confirmation. The per-purchase limit defaults to 50 gold for the full quantity of one item. Change it on the right or set it to zero to pause purchases.
+
+## 简体中文
+
+- **插件和光环**　开启「显示下方战斗快捷栏」后，可在独立位置点击使用背包中的治疗石。自动选择可用等级，覆盖 28 种专精及形态。
+- **仅独立插件**　点拍卖行左上角「FCC 自动补货」打开清单。拖动按钮可移动，右键复位。默认按当前专精筛选，点顶部按钮可临时切换。
+- 数量默认全部为 0，首选合剂置顶并手填。点「补足一组」只填写背包已有且未隐藏的非合剂差额，不会购买。清单隐藏同类低阶物品。
+- 询价后逐项点击「购买」，涨价需再次确认。单次上限默认 50 金，按一种物品本次购买的总价计算。可在右侧修改，填 0 暂停购买。
+
 # v0.3.3
 
 ## English
