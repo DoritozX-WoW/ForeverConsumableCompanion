@@ -4,7 +4,7 @@ local fire=client.fire
 cfg.language=2
 cfg.roleMode=1
 cfg.crossWeaponOptions=true
-world.class,world.tree,world.slots="PRIEST",11622,{[16]=7}
+world.class,world.tree,world.slots,world.shadow="PRIEST",11622,{[16]=7},false
 fire("PLAYER_ENTERING_WORLD")
 client.drain()
 ns.refreshSettings()
@@ -260,7 +260,11 @@ world.tree=11608
 fire("ACTIVE_TALENT_GROUP_CHANGED")
 client.drain()
 assert(w.shown and search(9264)==nil and search(A)==A)
-world.class,world.tree,world.slots="MAGE",11601,{[16]=10}
+world.shadow=true
+fire("UNIT_AURA","player",{isFullUpdate=true})
+client.drain()
+assert(w.shown and search(9264)==9264)
+world.class,world.tree,world.slots,world.shadow="MAGE",11601,{[16]=10},false
 fire("PLAYER_ENTERING_WORLD")
 client.drain()
 assert(w.shown and search(277501)==277501 and search(9264)==nil)
