@@ -16,11 +16,12 @@ local function hidden(id)
         or (enchant and (icons["enchant:16:"..enchant] or icons["enchant:17:"..enchant]))
 end
 
-local function fillDefault(row)
-    if row.manual or not row.stack then return end
-    local aura=ns.data.auraIndex[ns.data.itemAura[row.id]]
-    local target=aura and aura.group=="flask" and 2 or row.stack
-    row.qty=not row.hidden and row.have>0 and math.max(0,target-row.have-row.paid) or 0
+local function before(a,b)
+    if a.flask~=b.flask then return a.flask end
+    if (a.have>0)~=(b.have>0) then return a.have>0 end
+    if (not a.name)~=(not b.name) then return not b.name end
+    if a.name==b.name then return a.id<b.id end
+    return a.name<b.name
 end
 
 local function loadItem(row)
@@ -28,7 +29,6 @@ local function loadItem(row)
     name,stack=scalar(name,"string"),number(stack)
     if not name or not stack or stack<1 then return end
     row.name,row.stack,row.texture=name,stack,number(texture)
-    fillDefault(row)
     return true
 end
 
@@ -79,8 +79,8 @@ function R:selectProfile(mode)
     ns.engine.eachProfileItem(mode,function(id)
         local row=self.byID[id]
         if not row and (data.acquisition[id]=="trade" or data.auctionAlso[id]) then
-            row={id=id,paid=0,hidden=hidden(id)}
-            if row.hidden then row.qty=0 end
+            local aura=ns.data.auraIndex[ns.data.itemAura[id]]
+            row={id=id,paid=0,qty=0,hidden=hidden(id),flask=aura~=nil and aura.group=="flask"}
             self.byID[id]=row
         end
         if row and not row.selected then
@@ -92,11 +92,28 @@ function R:selectProfile(mode)
     for _,r in ipairs(self.rows) do
         if not loadItem(r) and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(r.id) end
     end
-    table.sort(self.rows,function(a,b)
-        if (a.have>0)~=(b.have>0) then return a.have>0 end
-        if (not a.name)~=(not b.name) then return not b.name end
-        return (a.name or tostring(a.id))<(b.name or tostring(b.id))
-    end)
+    table.sort(self.rows,before)
+end
+
+-- Only edit quantities for the selected profile. Never search or place orders.
+function R:topUp()
+    if self.phase~="edit" then return end
+    self.valid=self:scan()
+    if not self.valid then return self:set("edit","bagError") end
+    table.sort(self.rows,before)
+    for _,r in ipairs(self.rows) do
+        if r.have>0 and not r.flask and not r.hidden and not r.stack then
+            return self:set("edit","loading")
+        end
+    end
+    local any=false
+    for _,r in ipairs(self.rows) do
+        if r.have>0 and not r.flask and not r.hidden then
+            r.qty=math.max(0,r.stack-r.have-r.paid)
+            if r.qty>0 then any=true end
+        end
+    end
+    self:set("edit",any and "filled" or "noTopUp")
 end
 
 -- Reserve space for items mailed in this session as well as all outstanding lines.
@@ -105,7 +122,7 @@ function R:capacity()
     local needed,count=0,0
     for _,r in pairs(self.byID) do
         local qty=r.selected and r.qty or 0
-        if r.selected and not r.stack and (r.have>0 or qty>0) and r.qty~=0 then return nil,"loading" end
+        if not r.stack and qty>0 then return nil,"loading" end
         if qty>0 then count=count+1 end
         if qty+r.paid>0 then
             local room=math.max(0,r.stack*r.open-r.partial)
@@ -272,7 +289,7 @@ end
 function R:skip()
     if self.phase~="priced" and self.phase~="retry" and self.phase~="estimate" and self.phase~="manual" then return end
     self:release()
-    self.current.qty,self.current.manual=0,true
+    self.current.qty=0
     self.index=self.index+1
     self.phase="retry"
     self:quote()
@@ -312,12 +329,13 @@ end
 function R:event(event,a,b)
     if event=="GET_ITEM_INFO_RECEIVED" then
         local row=self.byID[number(a)]
-        if row and not row.stack and b and loadItem(row) then self.redraw(self) end
+        if row and not row.stack and b and loadItem(row) then
+            if self.message=="loading" then self.message=nil end
+            self.redraw(self)
+        end
     elseif event=="BAG_UPDATE_DELAYED" then
         self.valid=self:scan()
-        if self.valid and self.phase=="edit" then
-            for _,row in ipairs(self.rows) do fillDefault(row) end
-        end
+        if self.valid then table.sort(self.rows,before) end
         self.redraw(self)
     elseif (event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN") and scalar(a,"string")==addon then
         if self.phase=="searching" then
@@ -351,7 +369,7 @@ function R:event(event,a,b)
                 return self:stop("uncertain")
             end
             self.spent,self.bought=self.spent+t.total,self.bought+1
-            self.current.paid,self.current.qty,self.current.manual=self.current.paid+t.qty,0,true
+            self.current.paid,self.current.qty=self.current.paid+t.qty,0
             self.index=self.index+1
             self.phase="retry"
             self:quote()

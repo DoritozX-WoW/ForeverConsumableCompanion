@@ -76,21 +76,44 @@ C_AuctionHouse={
 cfg.hiddenIcons={[B]=true,["16:"..oil]=true,["enchant:17:2506"]=true}
 cold[B]=true
 local s=ns.restock.new(function() end)
+local function checkOrder(rows)
+    local rank=0
+    for i,r in ipairs(rows) do
+        local nextRank=r.flask and 1 or r.have>0 and 2 or 3
+        assert(nextRank>=rank and (not r.flask or i<=9))
+        rank=nextRank
+    end
+end
+checkOrder(s.rows)
+assert(s.rows[1].flask and s.byID[13512].flask and s.byID[274274].flask)
+for _,r in ipairs(s.rows) do assert(r.qty==0) end
+s:topUp()
+assert(not searchID and orders==0 and quotes==0)
 assert(s.byID[A].qty==3 and s.byID[B].qty==0 and s.byID[oil].qty==0 and s.byID[stone].qty==0)
 assert(s:capacity()==0 and s.byID[9264] and not s.byID[277501])
 counts[1]=5
 s:event("BAG_UPDATE_DELAYED")
+s:topUp()
 assert(s.byID[A].qty==0)
 bag[5]=A
 s:event("BAG_UPDATE_DELAYED")
+s:topUp()
 assert(s.byID[A].have==7 and s.byID[A].qty==0)
 counts[1],bag[5]=nil,nil
 s:event("BAG_UPDATE_DELAYED")
+assert(s.byID[A].qty==0)
+s:topUp()
 assert(s.byID[A].qty==3)
 assert(s.byID[13512].qty==0 and not s.byID[18284] and s.byID[20520])
 bag[5],bag[6],counts[5],counts[6]=13512,274274,1,1
 s:event("BAG_UPDATE_DELAYED")
-assert(s.byID[13512].qty==1 and s.byID[274274].qty==1)
+checkOrder(s.rows)
+s:topUp()
+assert(s.byID[13512].qty==0 and s.byID[274274].qty==0)
+s.byID[13512].qty=4
+s:topUp()
+assert(s.byID[13512].qty==4 and s.byID[274274].qty==0)
+s.byID[13512].qty=0
 cfg.hiddenIcons[13512]=true
 local hiddenFlask=ns.restock.new(function() end)
 assert(hiddenFlask.byID[13512].qty==0)
@@ -229,23 +252,34 @@ launcher.scripts.OnClick(launcher,"RightButton")
 assert(not cfg.restockX and not cfg.restockY and launcher.point[3]=="TOPLEFT")
 click(launcher)
 local w=UIParent.children[#UIParent.children]
-assert(w.lines[1].row.id==A and w.lines[2].row.id==B)
-assert(w.lines[2].edit.text=="0" and w.lines[2].name.text:find("已隐藏"))
-assert(w.lines[1].edit.text=="3")
-local edited=w.lines[2].edit
+local function lineFor(id)
+    for _,line in ipairs(w.lines) do if line.row and line.row.id==id then return line end end
+    error("Expected on first page: "..id)
+end
+local first,second=lineFor(A),lineFor(B)
+assert(w.lines[1].row.flask and lineFor(13512) and lineFor(274274))
+assert(second.edit.text=="0" and second.name.text:find("已隐藏"))
+assert(first.edit.text=="0" and not w.start.enabled and not w.clear.enabled)
+local flask=lineFor(13512).edit
+flask:SetText("2")
+flask.scripts.OnTextChanged(flask,true)
+local beforeSearch=searchID
+click(w.topUp)
+assert(searchID==beforeSearch and first.edit.text=="3" and second.edit.text=="0" and flask.text=="2")
+local edited=second.edit
 edited:SetText("1")
 edited.scripts.OnTextChanged(edited,true)
-click(w.lines[1].zero)
-assert(w.lines[1].edit.text=="0" and w.lines[2].row.qty==1)
+click(first.zero)
+assert(first.edit.text=="0" and second.row.qty==1)
 fire("BAG_UPDATE_DELAYED")
-assert(w.lines[1].row.qty==0 and w.lines[2].row.qty==1)
+assert(first.row.qty==0 and second.row.qty==1)
 w.search:SetText(tostring(A))
 w.search.scripts.OnTextChanged(w.search,true)
 click(w.clear)
 w.search:SetText("")
 w.search.scripts.OnTextChanged(w.search,true)
-assert(w.lines[2].row.qty==0 and not w.start.enabled)
-local e=w.lines[2].edit
+assert(second.row.qty==0 and flask.text=="0" and not w.start.enabled)
+local e=second.edit
 e:SetText("2")
 e.scripts.OnTextChanged(e,true)
 click(w.start)
@@ -273,6 +307,8 @@ assert(w.list.shown and orders==2)
 click(w.close)
 cfg.skipRestockConfirm=true
 click(launcher)
+assert(not w.start.enabled)
+click(w.topUp)
 click(w.start)
 lockCurrent()
 seconds=10
@@ -303,7 +339,7 @@ local function search(id)
 end
 assert(search(9264)==9264 and search(277501)==nil)
 assert(w.filter.text:find("自动") and cfg.roleMode==1)
-click(w.clear)
+assert(not w.clear.enabled)
 assert(search(9264)==9264)
 local amount=w.lines[1].edit
 amount:SetText("1")
@@ -345,5 +381,6 @@ client.drain()
 assert(w.shown and search(A)==nil and search(B)==B)
 fire("AUCTION_HOUSE_CLOSED")
 print("PASS draggable restock launcher, top-ups, per-item and global zero, active spec search and switches")
-print("PASS ordinary and nature flask limits, read-only search, multi-price totals, price changes and blocked lock")
+print("PASS zero defaults, pinned manual flasks, carried items first, one-click top-up without auction calls")
+print("PASS read-only search, multi-price totals, price changes and blocked lock")
 print("PASS auction restock defaults, hidden items and coatings, capacity, warning, quotes, receipts and click-only purchases")

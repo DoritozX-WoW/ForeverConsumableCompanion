@@ -6,7 +6,12 @@ local words={
     filterHint={"左键切换，右键返回上一项。只影响补货清单，重新打开时恢复自动。","Click to cycle, right-click to go back. Applies to this list only. Reopens in Auto."},
     preview={"请先退出开发者预览，再按当前专精补货。","Exit developer preview before restocking."},
     changed={"专精或形态已切换，请重新核对补货清单。","Spec or form changed. Review your new list."},
-    hint={"合剂补到 2 瓶，其他补到一组。缺货或手动隐藏默认 0。","Top up to 2 flasks or 1 stack. Missing or hidden items default to 0."},
+    hint={"默认全部为 0。合剂请手填，其他有货物品可一键补足一组。","All quantities start at 0. Enter flask quantities manually."},
+    topUp={"补足一组","Top up to one stack"},
+    topUpHint={"按当前专精所有页的背包库存填写差额。跳过合剂、缺货和手动隐藏的物品。不询价，不付款。",
+        "Fill missing units across this role’s pages. Skips flasks, absent and hidden items. No search or payment."},
+    filled={"已填写补货数量，请核对后再询价。","Quantities filled. Review before requesting quotes."},
+    noTopUp={"当前没有需要补足一组的物品。","No partial stacks to top up."},
     move={"左键点击打开或关闭，按住左键拖动，右键恢复位置。","Click to toggle, drag to move, right-click to reset position."},
     search={"搜索","Search"}, have={"背包","Bags"}, stack={"每组","Stack"}, qty={"购买数量","Buy qty"},
     hidden={"已隐藏","Hidden"}, reset={"全部清零","Clear all"}, zero={"清零","Zero"}, close={"关闭","Close"},
@@ -107,6 +112,7 @@ local function status(s)
     w.message:SetText(msg and L(msg) or (ns.config.skipRestockConfirm and L("risk") or ""))
     w.history:SetText(s.bought>0 and L("bought",s.bought,money(s.spent)) or "")
     w.start:SetEnabled(editing and not err and count>0)
+    w.topUp:SetEnabled(editing)
     w.clear:SetEnabled(editing and (count==nil or count>0))
     w.filter:SetEnabled(editing)
     w.filter:SetText(s.mode==1 and L("auto",ns.specName(ns.locale(),true)) or ns.locale()["roleMode"..s.mode])
@@ -138,7 +144,7 @@ local function drawRows(s)
             line.edit:SetEnabled(s.phase=="edit" and r.stack~=nil)
             line.zero:SetText(L("zero"))
             line.zero:SetEnabled(s.phase=="edit")
-            if not line.edit:HasFocus() or not r.manual then line.edit:SetText(tostring(r.qty or 0)) end
+            if not line.edit:HasFocus() then line.edit:SetText(tostring(r.qty)) end
         end
     end
     status(s)
@@ -233,11 +239,11 @@ local function create()
         GameTooltip:AddLine(L("filterHint"),1,.85,.4,true)
         GameTooltip:Show()
     end)
-    local function hideFilterTip(b)
+    local function hideTip(b)
         if GameTooltip:IsOwned(b) then GameTooltip:Hide() end
     end
-    w.filter:HookScript("OnLeave",hideFilterTip)
-    w.filter:HookScript("OnHide",hideFilterTip)
+    w.filter:HookScript("OnLeave",hideTip)
+    w.filter:HookScript("OnHide",hideTip)
     w.hint=label(p,10,44,460,"GameFontHighlightSmall")
     w.searchLabel=label(p,10,76,52,"GameFontNormal")
     w.search=input(p,70,70,106)
@@ -271,7 +277,7 @@ local function create()
         line.edit=input(line,343,1,57)
         line.zero=button(line,408,0,56,function()
             if not session or session.phase~="edit" or not line.row then return end
-            line.row.qty,line.row.manual=0,true
+            line.row.qty=0
             line.edit:ClearFocus()
             line.edit:SetText("0")
             session.message=nil
@@ -282,7 +288,7 @@ local function create()
         line.edit:SetScript("OnEditFocusGained",function(e) e:HighlightText() end)
         line.edit:SetScript("OnTextChanged",function(e,user)
             if not user or not line.row or not session or session.phase~="edit" then return end
-            line.row.qty,line.row.manual=e:GetNumber(),true
+            line.row.qty=e:GetNumber()
             session.message=nil
             status(session)
         end)
@@ -293,11 +299,23 @@ local function create()
     w.history=label(p,10,451,460,"GameFontHighlightSmall")
     w.clear=button(p,184,69,96,function()
         session.message=nil
-        for _,r in ipairs(session.rows) do r.qty,r.manual=0,true end
+        for _,r in ipairs(session.rows) do r.qty=0 end
         for _,line in ipairs(w.lines) do line.edit:ClearFocus() end
         drawRows(session)
     end)
-    w.start=button(p,140,482,200,function() session:begin() end)
+    w.topUp=button(p,24,482,210,function()
+        for _,line in ipairs(w.lines) do line.edit:ClearFocus() end
+        session:topUp()
+    end)
+    w.topUp:HookScript("OnEnter",function(b)
+        GameTooltip:SetOwner(b,"ANCHOR_TOP")
+        GameTooltip:SetText(L("topUp"))
+        GameTooltip:AddLine(L("topUpHint"),1,.85,.4,true)
+        GameTooltip:Show()
+    end)
+    w.topUp:HookScript("OnLeave",hideTip)
+    w.topUp:HookScript("OnHide",hideTip)
+    w.start=button(p,246,482,210,function() session:begin() end)
     local o=CreateFrame("Frame",nil,w)
     w.order=o
     o:SetAllPoints()
@@ -315,7 +333,7 @@ local function open()
     if ns.preview then print("FCC  "..L("preview")); return end
     if not window then create() end
     local w=window
-    for _,k in ipairs({"hint","have","stack","qty","start","close"}) do w[k]:SetText(L(k)) end
+    for _,k in ipairs({"hint","have","stack","qty","start","close","topUp"}) do w[k]:SetText(L(k)) end
     w.title:SetText(L("title"))
     w.clear:SetText(L("reset"))
     w.searchLabel:SetText(L("search"))
