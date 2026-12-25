@@ -7,6 +7,20 @@ local scalar,record=ns.engine.scalar,ns.engine.record
 local active,hooked
 local function number(v) return scalar(v,"number") end
 
+-- Parse decimal gold without multiplying a floating point amount.
+function R.parseCap(text)
+    local whole,fraction=text:match("^%s*(%d+)%.(%d+)%s*$")
+    if not whole then whole,fraction=text:match("^%s*(%d+)%s*$"),"" end
+    if not whole or #whole>8 or #fraction>4 then return end
+    return tonumber(whole)*10000+tonumber((fraction.."0000"):sub(1,4))
+end
+
+function R.cap()
+    local limit=number(ns.config.restockCapCopper)
+    if limit and limit>=0 and limit<=ns.maxRestockCap and limit==math.floor(limit) then return limit end
+    return 0
+end
+
 -- Reviewed lower ranks in the Forever catalogue. Required level alone would
 -- remove unique effects such as Shadow Oil, Thistle Tea and Dragonbreath Chili.
 local lowerRank={}
@@ -192,6 +206,35 @@ function R:fail(reason)
     self:set("retry",reason)
 end
 
+function R:canEditCap()
+    return self.phase~="waiting" and self.phase~="paying" and self.phase~="halt"
+end
+
+function R:setCap(limit)
+    if not self:canEditCap() or not number(limit) or limit<0 or limit>ns.maxRestockCap
+        or limit~=math.floor(limit) then return false end
+    if limit==R.cap() then return true end
+    ns.config.restockCapCopper=limit
+    -- An edit invalidates an existing quote. Raising the limit never submits it.
+    if self.phase=="estimate" or self.phase=="priced" or self.message=="overCap" then
+        self:fail("capChanged")
+    else
+        self.redraw(self)
+    end
+    return true
+end
+
+function R:withinCap(total)
+    if not number(total) or total<=0 or total~=math.floor(total) or total==math.huge then
+        self:fail("unavailable")
+        return false
+    end
+    if total<=R.cap() then return true end
+    self.blockedTotal=total
+    self:fail("overCap")
+    return false
+end
+
 -- Prices are global to the auction house and contain no item ID. Relinquish
 -- ownership on any competing action, without cancelling another buyer's quote.
 local function watch()
@@ -266,6 +309,7 @@ function R:searchResult()
         end
         return self:set("retry","notEnough")
     end
+    if not self:withinCap(total) then return end
     self.estimate={id=r.id,qty=r.qty,total=total}
     self:set("estimate")
 end
@@ -276,6 +320,7 @@ function R:requestPurchase(estimate)
     if InCombatLockdown() then return self:stop("stopped") end
     local r=self.current
     if estimate.id~=r.id or estimate.qty~=r.qty then return self:set("retry","expired") end
+    if not self:withinCap(estimate.total) then return end
     local a=C_AuctionHouse
     if not (a.StartCommoditiesPurchase and a.ConfirmCommoditiesPurchase and
             a.CancelCommoditiesPurchase and hooksecurefunc and GetMoney) then
@@ -344,6 +389,7 @@ function R:buy(ticket)
     local _,err=self:capacity()
     if err then return self:stop(err) end
     if ticket.id~=self.current.id or ticket.qty~=self.current.qty then return self:fail("expired") end
+    if not self:withinCap(ticket.total) then return end
     if (number(GetMoney()) or 0)<ticket.total then return self:fail("poor") end
     self:tick()
     if self.phase~="priced" then return end
@@ -390,6 +436,7 @@ function R:event(event,a,b)
         if not total or total<=0 or total~=math.floor(total) or unit~=math.floor(total/approved.qty) then
             return self:fail("unavailable")
         end
+        if not self:withinCap(total) then return end
         self.ticket={id=approved.id,qty=approved.qty,total=total}
         self.deadline=GetTime()+math.min(remaining() or 5,15)
         self.phase="priced"

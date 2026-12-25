@@ -1,4 +1,6 @@
 local addon, ns = ...
+ns.defaultRestockCap=50*10000 -- prices and limits are stored in copper
+ns.maxRestockCap=999999999999
 local defaults = {
     roleMode=1, regionalMode=1, crossWeaponOptions=false, showMissing=true,
     showDefensive=true, showSpecial=true, showCombat=false, coatingClickMode=1, expiryWarning=60,
@@ -6,7 +8,7 @@ local defaults = {
     language=1, x=0, y=0, scale=1, locked=false, showQuickMenu=true, showEffectText=true, showCategories=false, iconSpacing=6,
     showPanel=true, hideOutsideRaid=false, hideInCombat=false, hideCombatBarInCombat=false, hideActiveBuffs=false, showLastFiveMinutes=false,
     layoutMode=1, maxColumns=8, maxRows=2, separateWeapons=true,
-    showMinimap=true, minimapAngle=225, skipRestockConfirm=false,
+    showMinimap=true, minimapAngle=225, skipRestockConfirm=false,restockCapCopper=ns.defaultRestockCap,
 }
 ns.config = defaults
 function ns.locale()
@@ -61,7 +63,8 @@ ns.adapter = {
 
 local function initialize()
     local limits = {layoutMode={1,2}, maxColumns={1,30}, maxRows={1,30}, roleMode={1,7}, regionalMode={1,3}, coatingClickMode={1,3},
-        expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}, minimapAngle={0,359}}
+        expiryWarning={0,600}, language={1,3}, scale={0.5,2}, iconSpacing={0,24}, minimapAngle={0,359},
+        restockCapCopper={0,ns.maxRestockCap}}
     if type(ForeverConsumableCompanionDB) ~= "table" then ForeverConsumableCompanionDB = {} end
     ns.config = ForeverConsumableCompanionDB
     ns.migrateCombat(ns.config)

@@ -1,6 +1,18 @@
 local _,ns=...
 local words={
     title={"FCC 自动补货","FCC Restock"},
+    capTitle={"单次购买上限","Per-purchase limit"},
+    capValue={"%s 金","%s gold"},
+    capHint={"按当前物品的购买总价计算。\n超过上限不会付款。","Applies to the full quantity of one item. Higher totals are blocked."},
+    gold={"金","Gold"}, apply={"应用","Apply"}, resetCap={"恢复 50 金","Reset to 50g"},
+    capPending={"请应用新上限，或按 Esc 撤销。","Apply the change or press Esc."},
+    capInvalid={"请输入非负金数，最多 4 位小数。","Enter 0 or more, up to 4 decimals."},
+    capPaused={"上限为 0，已暂停购买。","Buying paused at 0 gold."},
+    capReady={"输入新上限后按回车或应用。","Press Enter or Apply to save."},
+    capLocked={"交易处理中，上限已锁定。","Limit locked during purchase."},
+    capChanged={"上限已修改，请重新询价。","Limit changed. Get a new quote."},
+    overCap={"|cffff5959已拦截，总价 %s|r","|cffff5959Blocked total %s|r"},
+    capExceeded={"超出单次上限，未付款。可调整上限后重新询价，或跳过。","Over limit. No payment sent. Adjust the limit and retry, or skip."},
     auto={"自动 · %s","Auto · %s"},
     filter={"补货专精筛选","Restock role"},
     filterHint={"左键切换，右键返回上一项。只影响补货清单，重新打开时恢复自动。","Click to cycle, right-click to go back. Applies to this list only. Reopens in Auto."},
@@ -55,6 +67,10 @@ local function L(key,...)
     return str
 end
 local function money(n) return L("cost",math.floor(n/10000),math.floor(n/100)%100,n%100) end
+local function goldText(copper)
+    local amount=("%d.%04d"):format(math.floor(copper/10000),copper%10000)
+    return (amount:gsub("0+$",""):gsub("%.$",""))
+end
 
 local function label(parent,x,y,width,font)
     local f=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
@@ -102,6 +118,21 @@ end
 local function dismiss()
     if session and session.phase~="paying" then close() end
 end
+
+local function refreshCap(s)
+    local panel=window.cap
+    local limit=ns.restock.cap()
+    local proposed=ns.restock.parseCap(panel.edit:GetText())
+    local enabled=s:canEditCap()
+    panel.pending=proposed~=limit
+    panel.value:SetText(L("capValue",goldText(limit)))
+    panel.edit:SetEnabled(enabled)
+    panel.apply:SetEnabled(enabled and proposed~=nil and panel.pending)
+    panel.reset:SetEnabled(enabled and (panel.pending or limit~=ns.defaultRestockCap))
+    panel.help:SetText(L(not enabled and "capLocked" or not proposed and "capInvalid"
+        or panel.pending and "capPending" or limit==0 and "capPaused" or "capReady"))
+    panel.help:SetTextColor(1,not proposed and .3 or .85,not proposed and .3 or .55)
+end
 local function status(s)
     local w=window
     local need,err,count=s:capacity()
@@ -111,7 +142,7 @@ local function status(s)
     local msg=not editing and s.message or err or s.message
     w.message:SetText(msg and L(msg) or (ns.config.skipRestockConfirm and L("risk") or ""))
     w.history:SetText(s.bought>0 and L("bought",s.bought,money(s.spent)) or "")
-    w.start:SetEnabled(editing and not err and count>0)
+    w.start:SetEnabled(editing and not w.cap.pending and not err and count>0)
     w.topUp:SetEnabled(editing)
     w.clear:SetEnabled(editing and (count==nil or count>0))
     w.filter:SetEnabled(editing)
@@ -152,6 +183,7 @@ end
 local function redraw(s)
     if session~=s then return end
     local w=window
+    refreshCap(s)
     local editing=s.phase=="edit" or s.phase=="halt"
     w.close:SetEnabled(s.phase~="paying")
     launcher:SetEnabled(s.phase~="paying")
@@ -171,12 +203,15 @@ local function redraw(s)
     local card=dialog and o.dialog or o.main
     card.title:SetText(dialog and L("prompt") or (estimate and L("risk") or L("title")))
     card.name:SetText(("(%d/%d)  %s  × %d"):format(s.index,#s.queue,r.name,r.qty))
-    card.price:SetText(priced and L("total",money(s.ticket.total)) or estimate and L("estimate",money(s.estimate.total)) or L(s.message))
-    card.note:SetText(priced and L("changedPrice",money(s.estimate.total))
+    local blocked=s.message=="overCap"
+    card.price:SetText(blocked and L("overCap",money(s.blockedTotal))
+        or priced and L("total",money(s.ticket.total)) or estimate and L("estimate",money(s.estimate.total)) or L(s.message))
+    card.note:SetText(blocked and L("capExceeded") or priced and L("changedPrice",money(s.estimate.total))
         or s.phase=="manual" and s.estimate and L("estimate",money(s.estimate.total))
         or L(estimate and "buyHint" or "note"))
     card.accept:SetText(L(priced and "confirm" or estimate and "buy" or "retry"))
     card.accept:SetShown(priced or estimate or s.phase=="retry")
+    card.accept:SetEnabled(not w.cap.pending)
     card.skip:SetEnabled(priced or estimate or s.phase=="retry" or s.phase=="manual")
     card.cancel:SetEnabled(s.phase~="paying")
     card.skip:SetText(L("skip"))
@@ -189,6 +224,7 @@ local function controls(f)
     f.price=label(f,14,97,392,"GameFontNormalLarge")
     f.note=label(f,14,143,392,"GameFontHighlightSmall")
     f.accept=button(f,24,180,120,function(b)
+        if window.cap.pending then return end
         if session.phase=="retry" then session:quote()
         elseif b.estimate then session:requestPurchase(b.estimate)
         elseif b.ticket then session:buy(b.ticket) end
@@ -213,19 +249,58 @@ local function selectProfile(mode)
     redraw(session)
 end
 
+local function createCapPanel(w)
+    local panel=box(w,196,274)
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPRIGHT",w,"TOPRIGHT",0,0)
+    panel.title=label(panel,10,17,176,"GameFontNormal")
+    panel.value=label(panel,8,45,180,"GameFontNormalLarge")
+    panel.hint=label(panel,12,79,172,"GameFontHighlightSmall")
+    panel.edit=input(panel,24,127,115)
+    panel.unit=label(panel,142,133,42)
+    panel.help=label(panel,10,230,176,"GameFontHighlightSmall")
+    local function resetInput()
+        panel.edit:ClearFocus()
+        panel.edit:SetText(goldText(ns.restock.cap()))
+        redraw(session)
+    end
+    local function save(amount)
+        if session and session:setCap(amount) then resetInput() end
+    end
+    local function apply()
+        save(ns.restock.parseCap(panel.edit:GetText()))
+    end
+    panel.edit:SetScript("OnEditFocusGained",function(e) e:HighlightText() end)
+    panel.edit:SetScript("OnTextChanged",function(_,user)
+        if user and session then redraw(session) end
+    end)
+    panel.edit:SetScript("OnEscapePressed",resetInput)
+    panel.edit:SetScript("OnEnterPressed",apply)
+    panel.apply=button(panel,16,160,164,apply)
+    panel.reset=button(panel,16,192,164,function() save(ns.defaultRestockCap) end)
+    return panel
+end
+
 local function create()
-    local w=box(UIParent,480,526)
+    -- Clamp the two panels together, including the right-hand limit editor.
+    local w=CreateFrame("Frame",nil,UIParent)
     window=w
+    w:SetSize(682,526)
+    w:SetPoint("CENTER")
     w:SetFrameStrata("DIALOG")
     w:SetClampedToScreen(true)
     w:SetMovable(true)
-    w:RegisterForDrag("LeftButton")
-    w:SetScript("OnDragStart",w.StartMoving)
-    w:SetScript("OnDragStop",w.StopMovingOrSizing)
+    local main=box(w,480,526)
+    main:ClearAllPoints()
+    main:SetPoint("TOPLEFT",w,"TOPLEFT",0,0)
+    main:RegisterForDrag("LeftButton")
+    main:SetScript("OnDragStart",function() w:StartMoving() end)
+    main:SetScript("OnDragStop",function() w:StopMovingOrSizing() end)
+    w.cap=createCapPanel(w)
     w:SetScript("OnUpdate",function() if session then session:tick() end end)
-    w.title=label(w,10,16,139,"GameFontNormal")
-    w.close=button(w,395,11,72,dismiss)
-    local p=CreateFrame("Frame",nil,w)
+    w.title=label(main,10,16,139,"GameFontNormal")
+    w.close=button(main,395,11,72,dismiss)
+    local p=CreateFrame("Frame",nil,main)
     w.list=p
     p:SetAllPoints()
     w.filter=button(p,152,11,234,function(_,mouse)
@@ -316,7 +391,7 @@ local function create()
     w.topUp:HookScript("OnLeave",hideTip)
     w.topUp:HookScript("OnHide",hideTip)
     w.start=button(p,246,482,210,function() session:begin() end)
-    local o=CreateFrame("Frame",nil,w)
+    local o=CreateFrame("Frame",nil,main)
     w.order=o
     o:SetAllPoints()
     o.main=CreateFrame("Frame",nil,o)
@@ -333,6 +408,13 @@ local function open()
     if ns.preview then print("FCC  "..L("preview")); return end
     if not window then create() end
     local w=window
+    w:SetScale(math.min(1,(UIParent:GetWidth() or 702)/702,(UIParent:GetHeight() or 546)/546))
+    w.cap.title:SetText(L("capTitle"))
+    w.cap.hint:SetText(L("capHint"))
+    w.cap.unit:SetText(L("gold"))
+    w.cap.apply:SetText(L("apply"))
+    w.cap.reset:SetText(L("resetCap"))
+    w.cap.edit:SetText(goldText(ns.restock.cap()))
     for _,k in ipairs({"hint","have","stack","qty","start","close","topUp"}) do w[k]:SetText(L(k)) end
     w.title:SetText(L("title"))
     w.clear:SetText(L("reset"))

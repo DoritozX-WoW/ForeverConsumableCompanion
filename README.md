@@ -8,6 +8,7 @@ FCC automatically detects your talents and form in WoW Forever. It tracks 265 co
 - **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
 - **Auction House (addon only)**  Click FCC Restock at the top left of the Auction House. Drag to move the button or right-click to reset it. The list follows your current spec. Click the role button to cycle filters or right-click to go back. Reopening the list restores Auto.
 - **Quantities**  Lower ranks are hidden. The selected spec’s preferred flask appears first for manual entry, followed by items in your bags. Each new list starts at zero. Top up to one stack fills the shortfall for carried, unhidden items. It skips flasks and makes no price checks or purchases.
+- **Per-purchase limit**  The default is 50 gold for the full quantity of one item. Enter a gold amount on the right and press Enter or Apply to save. Zero pauses buying. If a total exceeds the limit, raising the limit requires a new quote.
 - **Prices and payment**  Get quotes shows each estimated total. Click Buy to check the live price and pay if the total stays the same or falls. Higher prices require a separate click on Accept price. Skip the item or Cancel remaining orders at any time before purchase.
 - **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
 - **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
