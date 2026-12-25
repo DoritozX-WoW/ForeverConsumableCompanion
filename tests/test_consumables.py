@@ -9,6 +9,15 @@ import update_consumables as gen
 
 
 class CatalogueTests(unittest.TestCase):
+    def test_healthstones(self):
+        snap = gen.read(gen.SNAPSHOT)
+        stones = [19013,19012,9421, 19011,19010,5510, 19009,19008,5509,
+                  19007,19006,5511, 19005,19004,5512]
+        for key, rows in snap["profiles"].items():
+            self.assertEqual(rows["61"]["order"], stones, key)
+        for item in stones:
+            self.assertFalse(snap["items"][str(item)]["auctionVerified"])
+
     def test_all_profiles_and_phase(self):
         snap = gen.read(gen.SNAPSHOT)
         data = gen.base()

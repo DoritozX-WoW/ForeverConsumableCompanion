@@ -2,10 +2,14 @@
 
 ## Quick start
 
-FCC automatically detects your talents and form in WoW Forever. It tracks 250 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
+FCC automatically detects your talents and form in WoW Forever. It tracks 265 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
 
 - **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the top row and click Lock. Use `/fcc show` to bring it back.
 - **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
+- **Auction House (addon only)**  Click FCC Restock at the top left of the Auction House. Drag to move the button or right-click to reset it. The list follows your current spec. Click the role button to cycle filters or right-click to go back. Reopening the list restores Auto.
+- **Quantities**  Lower ranks are hidden. The selected spec’s preferred flask appears first for manual entry, followed by items in your bags. Each new list starts at zero. Top up to one stack fills the shortfall for carried, unhidden items. It skips flasks and makes no price checks or purchases.
+- **Per-purchase limit**  The default is 50 gold for the full quantity of one item. Enter a gold amount on the right and press Enter or Apply to save. Zero pauses buying. If a total exceeds the limit, raising the limit requires a new quote.
+- **Prices and payment**  Get quotes shows each estimated total. Click Buy to check the live price and pay if the total stays the same or falls. Higher prices require a separate click on Accept price. Skip the item or Cancel remaining orders at any time before purchase.
 - **Sort/Hide**  Drag icons to swap. Right-click to hide or restore an item. A red X marks hidden icons. Click Done to exit.
 - **Layout**  Click Fit to choose columns automatically. Adjust rows, scale, spacing, categories, effect labels and the menu in settings.
 - **Buffs**  Enable Hide active buff icons to remove active effects. Optionally bring them back in the last five minutes.
@@ -50,7 +54,7 @@ In the addon editor, **drag to swap and right-click to hide or restore**. A red 
 
 Select **Sort/Hide** in the menu or enable reordering in `/fcc`. Weapon coatings join the main grid. Drag one icon onto another to swap their positions, then click **Done**. The order is saved by monitoring slot, so changing item ranks or stock does not reset it. Combat shortcuts can swap with other combat shortcuts. Combat ends editing. **Reset icon order** restores the original sequence. Enable the separate weapon grid again if desired.
 
-Enable **Show the lower combat bar** in `/fcc` to place potions, runes, burst items and carried explosives below the other icons. Both sections move together and share scale, spacing and grid limits. The addon binds left and right clicks before combat. Click manually and select a target if prompted. Empty stacks show zero until FCC can change the binding after combat. Profession requirements and cooldowns still apply. Sapper charges also damage you.
+Enable **Show the lower combat bar** in `/fcc` to place potions, Healthstones, runes, burst items and carried explosives below the other icons. Both sections move together and share scale, spacing and grid limits. The addon binds left and right clicks before combat. Click manually and select a target if prompted. Empty stacks show zero until FCC can change the binding after combat. Profession requirements and cooldowns still apply. Sapper charges also damage you.
 
 Both combat hide switches default to off. To keep only the shortcuts in combat, enable the lower bar and select **Hide the main consumable rows in combat**. Manual panel changes apply to protected slots after combat. The standalone aura provides the same layout and visibility controls under **Custom Options** and is display-only during combat.
 
@@ -61,7 +65,7 @@ Use `/fcc toggle`, `/fcc show` or `/fcc hide` even when the minimap icon is hidd
 
 ## Shopping with empty bags
 
-Open `/fcc` or select the FCC root in ForeverAuras → Custom Options. **Defensive & Survival Consumables** and **Special Buff Consumables** start enabled. **Show the lower combat bar** starts disabled. Explosives appear only when carried. A tank’s core mitigation and a specialization’s core quest items stay eligible when you turn off optional categories. With out-of-stock suggestions enabled, hover a row for its preferred item, substitutes, stock, charges, source and supported stat gains. Each eligible row shows one choice per purpose or weapon hand.
+Open `/fcc` or select the FCC root in ForeverAuras → Custom Options. **Defensive & Survival Consumables** and **Special Buff Consumables** start enabled. **Show the lower combat bar** starts disabled. Healthstones and explosives appear only when carried. Healthstones have their own slot next to healing potions. Left-click uses the highest usable rank, and right-click uses the next available choice. A tank’s core mitigation and a specialization’s core quest items stay eligible when you turn off optional categories. With out-of-stock suggestions enabled, hover a row for its preferred item, substitutes, stock, charges, source and supported stat gains. Each eligible row shows one choice per purpose or weapon hand.
 
 On upgrade, FCC retains the old burst and emergency selections individually until you change the combined checkbox. A WA update that keeps user settings can inherit an enabled legacy subset while the newly added native checkbox still appears unchecked. Checking it explicitly selects both kinds; unchecking it then hides both. Keep existing positions and custom settings in the import dialog.
 
@@ -69,7 +73,7 @@ On upgrade, FCC retains the old burst and emergency selections individually unti
 
 ## Recommendation data
 
-The current CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 250 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
+The current CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 265 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
 
 **Defensive & Survival Consumables** controls the alcohol slot. Kreeg's Stout Beatdown (+25 Spirit, −5 Intellect) and Rumsey Rum Black Label (+15 Stamina) share a slot with the fallback Gordok Green Grog (+10 Stamina). All last 15 minutes and stack with food and elixirs. When both preferred drinks are in your bags, left-click uses Kreeg's for healers and Shadow Priests or Black Label for other profiles. Right-click uses the other drink. While a drink is active, only the matching refresh is available. Its timer remains visible after the last bottle.
 

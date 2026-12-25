@@ -93,6 +93,15 @@ local function widget(parent)
     function w:GetRegions() return unpack(self.strings) end
     function w:IsObjectType(kind) return self.kind==kind end
     function w:SetText(t) self.text=t end
+    function w:SetEnabled(v) self.enabled=v end
+    function w:SetAutoFocus(v) self.autoFocus=v end
+    function w:SetNumeric(v) self.numeric=v end
+    function w:SetMaxLetters(v) self.maxLetters=v end
+    function w:GetText() return self.text or "" end
+    function w:GetNumber() return tonumber(self.text) or 0 end
+    function w:ClearFocus() self.focused=false end
+    function w:HasFocus() return self.focused end
+    function w:EnableMouseWheel(v) self.wheel=v end
     function w:SetValue(v)
         if self.value==v then return end
         self.value=v

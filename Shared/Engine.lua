@@ -126,7 +126,7 @@ local function playerPower()
     return UnitPowerType and scalar(UnitPowerType("player"),"number")
 end
 
-local shadowPresent, shadowInstance
+local shadowPresent, shadowInstance, automaticRole
 local function currentRole()
     local value = treeRoles[tree] or defaultRole[class]
     if not ns.preview and class == "PRIEST" and C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
@@ -148,6 +148,7 @@ local function currentRole()
     if tree == 11347 and playerPower() == 1 then
         value = "tank"
     end
+    automaticRole=value
     return overrideRole[options.roleMode] or value
 end
 
@@ -175,18 +176,19 @@ end
 local blade = {[0]=true,[1]=true,[6]=true,[7]=true,[8]=true,[15]=true}
 local blunt = {[4]=true,[5]=true,[10]=true,[13]=true}
 local classIDs = {WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOCK=9,DRUID=11}
+local function profileFor(selected)
+    if not selected or not class then return end
+    local key=tostring(tree).."/"..selected
+    return profileIDs[key] or defaults[class.."/"..selected] or defaults["*/"..selected],ns.recommendations.profiles[key]
+end
+
 local function currentProfile()
-    specRows,displayRules=nil,nil
-    profileID=nil
-    if not role or not class then return end
-    local key = tostring(tree).."/"..role
-    displayRules=ns.recommendations.profiles[key]
+    profileID,displayRules=profileFor(role)
     specRows = (options.roleMode or 1)==1 and displayRules or nil
-    profileID=profileIDs[key] or defaults[class.."/"..role] or defaults["*/"..role]
     return plans[profileID]
 end
 
-local function eligible(cfg)
+local function eligible(cfg,selected)
     if class=="ROGUE" or class=="WARRIOR" then
         if cfg.label=="manaPotion" or cfg.label=="manaOil" or cfg.label=="intellect"
             or cfg.label=="mp5" or cfg.label=="spirit" then return false end
@@ -198,7 +200,7 @@ local function eligible(cfg)
         if cfg.weapon == "sharpen" and not blade[sub] then return false end
         if cfg.weapon == "weight" and not blunt[sub] then return false end
     end
-    if cfg.label=="elemental" and (role=="caster" or role=="healer") and not options.crossWeaponOptions then return false end
+    if cfg.label=="elemental" and (selected=="caster" or selected=="healer") and not options.crossWeaponOptions then return false end
     if cfg.mode == "buff" then return true end
     if cfg.regional then return false end
     if cfg.optional and not options.showArthas then return false end
@@ -664,17 +666,21 @@ local function hitGain()
     end
 end
 
-local function flaskList(row)
-    local rules=row.displayRules
+local function flaskRules(rules,planID)
     if not rules then
         -- Manual roles may differ from the active tree. Equivalent plans use a stable representative.
         local representative
         for key,id in pairs(profileIDs) do
-            if id==profileID and (not representative or key<representative) then representative=key end
+            if id==planID and (not representative or key<representative) then representative=key end
         end
         local rows=ns.recommendations.profiles[representative]
         rules=rows and rows[6]
     end
+    return rules
+end
+
+local function flaskList(row)
+    local rules=flaskRules(row.displayRules,profileID)
     row.hitGain=hitGain()
     row.inFlaskRegion=regional==true
     local order={}
@@ -688,17 +694,46 @@ local function flaskList(row)
     return order
 end
 
+local function itemList(rules,entry)
+    return rules and ((level==60 and rules.measured) or rules.order) or entry and lists[math.floor(entry/128)]
+end
+
+-- Resolve a shopping filter without changing the live panel's role or bindings.
+function core.shoppingPreset(mode)
+    return class,tree,overrideRole[mode] or automaticRole
+end
+
+function core.eachProfileItem(mode,visit)
+    local _,_,selected=core.shoppingPreset(mode)
+    local planID,rules=profileFor(selected)
+    local plan=plans[planID]
+    if not plan or ns.preview then return end
+    for index,cfg in ipairs(D.database) do
+        if cfg.mode~="buff" and eligible(cfg,selected) then
+            local rule=rules and rules[index]
+            local list=itemList(mode==1 and rule,plan[index])
+            if index==6 then
+                local flask=flaskRules(rule,planID)
+                list=flask and flask.order or list
+            end
+            for _,id in ipairs(list or {}) do
+                if usable(id,cfg.slot) and (not natural(id) or options.regionalMode~=3) then visit(id) end
+            end
+        end
+    end
+end
+
 local function evaluate(row)
     if debugEnabled then stats.evaluations = stats.evaluations + 1 end
     local cfg=row.cfg
     local entry=profile and profile[cfg.index]
     row.rules=specRows and specRows[cfg.index]
     row.displayRules=displayRules and displayRules[cfg.index]
-    row.list=row.rules and ((level==60 and row.rules.measured) or row.rules.order) or entry and lists[math.floor(entry/128)]
+    row.list=itemList(row.rules,entry)
     if cfg.index==6 then row.list=flaskList(row) end
     row.priority=entry and entry%128 or 99
     row.offer,row.alt,row.purchase,row.effect,row.reason=nil,nil,nil,nil,nil
-    local allowed=eligible(cfg)
+    local allowed=eligible(cfg,role)
     row.activeCoat,row.coatItem,row.packed=nil,nil,nil
     -- Only offer chili to shadow priests when carried or already active.
     if cfg.index==51 and role=="caster" then

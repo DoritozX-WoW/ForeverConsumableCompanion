@@ -33,7 +33,8 @@ def generate():
                                    (57, "FCC | 简易投掷手雷", "fccEZGren01", 132788),
                                    (58, "FCC | 简易投掷炸弹", "fccEZBomb01", 132788),
                                    (59, "FCC | 简易投掷炸药", "fccEZDyna01", 132788),
-                                   (60, "FCC | 奥术炸弹", "fccArcBmb01", 132788)):
+                                   (60, "FCC | 奥术炸弹", "fccArcBmb01", 132788),
+                                   (61, "FCC | 治疗石", "fccHealth01", 135230)):
         source_row = 32 if index in (47,48,52) else 1 if index in (49,50,51) else 29
         template = next(n for n in nodes if n.get("_row") == source_row)
         parent = next(n for n in nodes if n["id"] == template["parent"])

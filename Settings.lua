@@ -4,13 +4,19 @@ local fields = {
     {"showLastFiveMinutes",parent="hideActiveBuffs"},
     {"roleMode",7}, {"regionalMode",3}, {"crossWeaponOptions"}, {"showMissing"},
     {"showDefensive"}, {"showSpecial"}, {"coatingClickMode",3}, {"expiryWarning",0,600,1},
-    {"showArthas"}, {"performanceDebug"}, {"taintDiagnostics"},
+    {"showArthas"}, {"skipRestockConfirm"}, {"performanceDebug"}, {"taintDiagnostics"},
     {"showMinimap"}, {"layoutMode",2}, {"maxColumns",1,30,1,mode=1}, {"maxRows",1,30,1,mode=2},
     {"scale",0.5,2,0.05}, {"iconSpacing",0,24,1}, {"separateWeapons"}, {"showCategories"}, {"language",3},
 }
 
 local author = "孙学光影兼修 蓝皮薄肌黄毛"
 local extra = {
+    option_skipRestockConfirm={"拍卖行补货时在页面内显示购买按钮，跳过弹窗  |cffff5353涨价仍需确认|r",
+        "Show Buy inline instead of a popup  |cffff5353Confirm any price increase.|r"},
+    restockWarning={"|cffff5353警告！点击「购买」会直接付款，成交后无法撤销。|r\n开启后在页面内逐项购买。总价未上涨时自动付款，涨价时仍会弹窗。确定开启吗？",
+        "|cffff5353Warning! Buy spends gold. Sales are final.|r\nShow Buy inline for each item. Purchases complete at or below the displayed total. Higher prices still require confirmation. Enable?"},
+    restockAccept={"我了解风险，开启","Enable at my risk"},
+    restockDecline={"保留确认","Keep confirmation"},
     option_showQuickMenu={"显示顶部快捷菜单","Show the quick menu above the icons"},
     option_showEffectText={"在图标上方显示效果文字","Show effect text above icons"},
     option_freeSort={"自由排序（左键拖动换位，右键隐藏或恢复图标）","Edit icons (drag to swap, right-click to hide or restore)"},
@@ -146,6 +152,21 @@ function ns.createSettings()
         refreshing = false
     end
     local function change(key,value)
+        if key=="skipRestockConfirm" then
+            if value then
+                local L=ns.locale()
+                StaticPopupDialogs.FCC_FAST_RESTOCK={
+                    text=L.restockWarning,button1=L.restockAccept,button2=L.restockDecline,
+                    timeout=0,hideOnEscape=true,
+                    OnAccept=function() ns.config.skipRestockConfirm=true; refresh() end,
+                }
+                StaticPopup_Show("FCC_FAST_RESTOCK")
+            else
+                ns.config.skipRestockConfirm=false
+            end
+            refresh()
+            return
+        end
         if key=="showPanel" then ns.setPanelShown(value); return end
         if key=="freeSort" then ns.setSorting(value); return end
         if key=="showQuickMenu" and not value then ns.expandPanel() end
