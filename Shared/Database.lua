@@ -654,6 +654,7 @@ end
 -- Each rank has two improved variants and a base stone. Keep one slot beside healing potions.
 local healthstones={19013,19012,9421, 19011,19010,5510, 19009,19008,5509, 19007,19006,5511, 19005,19004,5512}
 data.database[61]={index=61,label="healthstone",kind="emergency",order=113,carriedOnly=true}
+data.database[62]={index=62,label="elementalPurging",kind="burst",order=130,tracksEffect=true,note="elementalPurgingNote"}
 for _,cfg in ipairs(data.database) do
     cfg.combat=cfg.kind=="burst" or cfg.kind=="emergency"
 end
@@ -741,6 +742,11 @@ for id,plan in ipairs(data.plans) do
         extendPlan(id,17,{18262},25)
         extendPlan(id,18,{18262},26)
     end
+end
+
+-- Keep this situational potion beside mana potions without replacing a recovery item.
+for key,id in pairs(data.profileIDs) do
+    if key:match("/caster$") then extendPlan(id,62,{250954},125) end
 end
 
 -- Classify by row and role; a crystal can serve different spirit and armor recommendations.

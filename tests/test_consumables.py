@@ -9,6 +9,14 @@ import update_consumables as gen
 
 
 class CatalogueTests(unittest.TestCase):
+    def test_elemental_purging(self):
+        snap = gen.read(gen.SNAPSHOT)
+        item = snap["items"]["250954"]
+        self.assertEqual((item["aura"], item["durationMs"], item["catalogueLevel"]), (1252558, 300000, 40))
+        self.assertTrue(item["auctionVerified"])
+        for key, rows in snap["profiles"].items():
+            self.assertEqual(rows.get("62", {}).get("order", []), [250954] if key.endswith("/caster") else [], key)
+
     def test_healthstones(self):
         snap = gen.read(gen.SNAPSHOT)
         stones = [19013,19012,9421, 19011,19010,5510, 19009,19008,5509,

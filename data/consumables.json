@@ -3170,6 +3170,20 @@
     1251948
    ]
   },
+  "250954": {
+   "acquisition": "trade",
+   "auctionVerified": true,
+   "aura": 1252558,
+   "catalogueLevel": 40,
+   "durationMs": 300000,
+   "phase": "unconfirmed",
+   "reviewedRow": 62,
+   "source": "WoWSims+FCC",
+   "type": 1,
+   "useSpells": [
+    1252558
+   ]
+  },
   "260792": {
    "acquisition": "unconfirmed",
    "auctionVerified": false,
@@ -6207,6 +6221,14 @@
      "9421": "Situational"
     }
    },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -6683,6 +6705,14 @@
      "5511": "Situational",
      "5512": "Situational",
      "9421": "Situational"
+    }
+   },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
     }
    },
    "7": {
@@ -15175,6 +15205,14 @@
      "9421": "Situational"
     }
    },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -15681,6 +15719,14 @@
      "9421": "Situational"
     }
    },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -16185,6 +16231,14 @@
      "5511": "Situational",
      "5512": "Situational",
      "9421": "Situational"
+    }
+   },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
     }
    },
    "7": {
@@ -17711,6 +17765,14 @@
      "9421": "Situational"
     }
    },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -18197,6 +18259,14 @@
      "5511": "Situational",
      "5512": "Situational",
      "9421": "Situational"
+    }
+   },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
     }
    },
    "7": {
@@ -18695,6 +18765,14 @@
      "9421": "Situational"
     }
    },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
+    }
+   },
    "7": {
     "order": [],
     "tiers": {}
@@ -19189,6 +19267,14 @@
      "5511": "Situational",
      "5512": "Situational",
      "9421": "Situational"
+    }
+   },
+   "62": {
+    "order": [
+     250954
+    ],
+    "tiers": {
+     "250954": "Situational"
     }
    },
    "7": {

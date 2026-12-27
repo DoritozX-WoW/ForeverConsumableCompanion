@@ -30,6 +30,8 @@ ns.enUS = {
     option_showSpecial = "Special Buff Consumables",
     option_showCombat = "Show the lower combat bar (potions, Healthstones, runes, bombs)",
     healthstone = "Healthstone",
+    elementalPurging = "Purging",
+    elementalPurgingNote = "Potion of Elemental Purging increases spell damage against Elementals by 105 for 5 minutes.",
     sapper = "Sapper", grenade = "Gren.", bomb = "Bomb", dynamite = "TNT",
     easyGrenade = "EZ Gr.", easyBomb = "EZ B.", easyDynamite = "EZ TNT", arcaneBomb = "Arc.",
     sapperNote = "Sapper charges also damage you. Check your health before use.",
