@@ -23,13 +23,13 @@ end
 
 -- Reviewed lower ranks in the Forever catalogue. Required level alone would
 -- remove unique effects such as Shadow Oil, Thistle Tea and Dragonbreath Chili.
-local lowerRank={}
+local excludedRank={}
 for _,id in ipairs({
     118,858,929,1710,3928,2455,3385,3827,6149,13443, -- healing and mana
     4623,5631,5633, -- stoneshield and rage
     250932,250933,250934,250935,250936,250938,250939,250940,250941,250942,
     250944,250945,250946,250947,250948, -- spellblasting, frenzy and mender
-    2862,2863,2871,7964,3239,3240,3241,7965,20744,20745,20746,20747,20750, -- coatings
+    2862,2863,2871,7964,3239,3240,3241,7965,20744,20745,20746, -- coatings
     2454,3391,6662,250349,2457,3390,8949, -- strength and agility
     2458,3825,250334,3389,5997,8951,3382,3388,3826, -- fortitude, armor and regeneration
     250330,250331,250332,250339,250340,20007,3383,250353,250354,
@@ -38,7 +38,14 @@ for _,id in ipairs({
     12210,12212,12218,13927,13931,16766,18045,18254,20074,21072,249865,
     249866,249867,249868,249869,249871,249872,249873,249874,249875,
     250065,250073,250074,250077,250079,274971, -- weaker food and drink buffs
-}) do lowerRank[id]=true end
+}) do excludedRank[id]=true end
+
+-- Restock the highest available rank of each oil. Keep unconfirmed Brilliant
+-- oils out of the Auction House list without changing equipped weapon tracking.
+for brilliant,current in pairs({[20748]=20747,[20749]=20750}) do
+    local excluded=ns.recommendations.phase[brilliant]=="available" and current or brilliant
+    excludedRank[excluded]=true
+end
 
 local function hidden(id)
     local icons=ns.config.hiddenIcons or {}
@@ -112,7 +119,7 @@ function R:selectProfile(mode)
     -- eachProfileItem visits flasks in the resolved spec's preference order.
     local flaskChosen=false
     ns.engine.eachProfileItem(mode,function(id)
-        if lowerRank[id] or (data.acquisition[id]~="trade" and not data.auctionAlso[id]) then return end
+        if excludedRank[id] or (data.acquisition[id]~="trade" and not data.auctionAlso[id]) then return end
         local aura=ns.data.auraIndex[ns.data.itemAura[id]]
         local flask=aura~=nil and aura.group=="flask"
         if flask then

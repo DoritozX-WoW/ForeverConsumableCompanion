@@ -1,3 +1,17 @@
+# v0.3.5
+
+## English
+
+- **Addon and ForeverAuras** — Nine caster DPS specs now have a separate slot for Potion of Elemental Purging next to mana potions. Enable the lower combat bar to track its five-minute buff. It grants 105 spell damage against Elementals only. ForeverAuras provides reminders only during combat.
+- **Addon** — Auction House restocking now includes this potion for caster DPS. The list offers Lesser Mana Oil and Wizard Oil in place of the unavailable Brilliant oils. Weapon enchant tracking is unchanged.
+- The Simplified Chinese addon list now shows **FCC 无限服消耗品助手**. Your settings and addon folder stay the same.
+
+## 简体中文
+
+- **插件和光环**　9 个法系输出专精新增元素清除药水。开启「显示下方战斗快捷栏」，即可在法力药水旁查看独立图标和增益计时。药水仅对元素生物提高 105 点法术伤害，持续 5 分钟。光环在战斗中仅提供提醒。
+- **独立插件**　法系输出专精可在拍卖行补货清单中找到元素清除药水。油类改为次级法力之油和巫师之油，暂不列出两种卓越油，武器附魔监控保持不变。
+- 简体中文客户端的插件列表显示为「FCC 无限服消耗品助手」，沿用原插件目录和设置。
+
 # v0.3.4
 
 ## English

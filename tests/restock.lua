@@ -34,7 +34,7 @@ click(toggle)
 assert(not cfg.skipRestockConfirm)
 
 local free,coins,seconds,orders,quotes,cancels=2,100000,0,0,0,0
-local A,B,oil,stone=13444,13446,20748,18262
+local A,B,oil,stone=13444,13446,20747,18262
 local bag={A,B,oil,stone}
 local counts={}
 local cold={}
@@ -85,6 +85,9 @@ local function checkOrder(rows)
     end
 end
 checkOrder(s.rows)
+assert(s.byID[20747] and s.byID[20750], "Restock should list Lesser Mana Oil and Wizard Oil")
+assert(not s.byID[20748] and not s.byID[20749], "Brilliant oils are not available for restocking")
+assert(not s.byID[20744] and not s.byID[20745] and not s.byID[20746])
 assert(s.rows[1].id==13512 and s.rows[1].flask and not s.rows[2].flask and not s.byID[274274])
 assert(not s.byID[118] and not s.byID[13443] and not s.byID[250932] and not s.byID[9155])
 assert(s.byID[13454] and s.byID[13444] and s.byID[13446] and s.byID[250937])
@@ -460,6 +463,8 @@ local function search(id)
     w.search.scripts.OnTextChanged(w.search,true)
     return w.lines[1].row and w.lines[1].row.id
 end
+assert(search(20747)==20747 and search(20750)==20750)
+assert(search(20748)==nil and search(20749)==nil)
 assert(search(250954)==250954)
 assert(search(9264)==9264 and search(277501)==nil)
 assert(w.filter.text:find("自动") and cfg.roleMode==1)
@@ -478,6 +483,9 @@ assert(search(9264)==9264 and w.lines[1].edit.text=="1" and w.start.enabled)
 for i=2,7 do
     click(w.filter)
     assert(w.filter.text==ns.zhCN["roleMode"..i] and w.lines[1].row)
+    assert(search(20748)==nil and search(20749)==nil)
+    w.search:SetText("")
+    w.search.scripts.OnTextChanged(w.search,true)
 end
 click(w.close)
 cfg.roleMode=2
