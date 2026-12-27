@@ -128,6 +128,33 @@ local n=0
 for _ in pairs(seen) do n=n+1 end
 assert(n==34)
 print("PASS attached combat rows, visibility combinations, item bindings and 34 carried explosives")
+local purging=rows[62]
+world.required[250954]=40
+world.bag={[250954]=1,[13446]=1,[13444]=1}
+send("PLAYER_ENTERING_WORLD")
+assert(not shown(62) and not purging.recommended)
+world.tree=11622
+send("PLAYER_ENTERING_WORLD")
+assert(shown(62) and purging.first==250954 and purging.category=="showCombat")
+assert(purging.button:GetAttribute("item1")=="item:250954")
+assert(rows[12].first==13446 and rows[29].first==13444)
+world.auras={{spellId=1252558,name="Potion of Elemental Purging",icon=1,auraInstanceID=88,
+    duration=300,expirationTime=GetTime()+270,timeMod=1}}
+send("UNIT_AURA","player")
+assert(purging.effect and purging.effect.expires==GetTime()+270)
+world.auras={}
+send("UNIT_AURA","player")
+assert(not purging.effect)
+ns.config.showCombat=false
+config()
+assert(not shown(62))
+ns.config.showCombat=true
+config()
+world.level=39
+send("PLAYER_ENTERING_WORLD")
+assert(not shown(62) and not purging.recommended)
+world.tree=11608
+print("PASS caster-only Elemental Purging potion, separate binding, level gate and aura timer")
 world.level=30
 world.bag={[9421]=1,[19013]=1,[5512]=1}
 send("PLAYER_ENTERING_WORLD")
