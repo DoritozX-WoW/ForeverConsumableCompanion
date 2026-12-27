@@ -2,7 +2,7 @@
 
 ## Quick start
 
-FCC automatically detects your talents and form in WoW Forever. It tracks 265 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
+FCC automatically detects your talents and form in WoW Forever. It tracks 266 consumables across 28 specializations and forms, including Nature Flasks, food, elixirs and weapon enchants. Available in English and Simplified Chinese.
 
 - **Set up**  Type `/fcc` or left-click the minimap potion. Unlock the panel, drag the left side of the top row and click Lock. Use `/fcc show` to bring it back.
 - **Use and restock**  Hover for effects, stock, alternatives and click bindings. Enable Show out-of-stock items for shopping suggestions.
@@ -56,6 +56,8 @@ Select **Sort/Hide** in the menu or enable reordering in `/fcc`. Weapon coatings
 
 Enable **Show the lower combat bar** in `/fcc` to place potions, Healthstones, runes, burst items and carried explosives below the other icons. Both sections move together and share scale, spacing and grid limits. The addon binds left and right clicks before combat. Click manually and select a target if prompted. Empty stacks show zero until FCC can change the binding after combat. Profession requirements and cooldowns still apply. Sapper charges also damage you.
 
+Caster DPS can use **Potion of Elemental Purging** next to mana potions. It increases spell damage against Elementals by 105 for 5 minutes. You can also find it in the auction house restock list.
+
 Both combat hide switches default to off. To keep only the shortcuts in combat, enable the lower bar and select **Hide the main consumable rows in combat**. Manual panel changes apply to protected slots after combat. The standalone aura provides the same layout and visibility controls under **Custom Options** and is display-only during combat.
 
 The minimap potion button opens the same settings as `/fcc` on left-click. Shift-left-click toggles the panel. Right-click locks or unlocks its position. The tooltip and chat show the current lock state. Left-drag to save a new position on the map edge, or turn off **Show minimap potion button** in settings. You can always bring the button back with `/fcc`. During combat, settings open once combat ends.
@@ -73,7 +75,7 @@ On upgrade, FCC retains the old burst and emergency selections individually unti
 
 ## Recommendation data
 
-The current CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 265 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
+The current CN raid snapshot covers 9 classes, 27 trees and 28 talent/form profiles. It contains 266 item IDs. FCC builds the selection from pinned WoWSims Forever presets, the item and spell database, phase evidence and existing role rules. Shadow Priests receive mana-rune and potion choices alongside damage buffs. Each mage tree has a separate weapon imbue. A tooltip identifies the source of a selection and offers eligible alternatives.
 
 **Defensive & Survival Consumables** controls the alcohol slot. Kreeg's Stout Beatdown (+25 Spirit, −5 Intellect) and Rumsey Rum Black Label (+15 Stamina) share a slot with the fallback Gordok Green Grog (+10 Stamina). All last 15 minutes and stack with food and elixirs. When both preferred drinks are in your bags, left-click uses Kreeg's for healers and Shadow Priests or Black Label for other profiles. Right-click uses the other drink. While a drink is active, only the matching refresh is available. Its timer remains visible after the last bottle.
 

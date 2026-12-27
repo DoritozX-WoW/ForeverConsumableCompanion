@@ -252,6 +252,7 @@ ns.recommendations = {
         [250947]="trade",
         [250948]="trade",
         [250949]="trade",
+        [250954]="trade",
         [274273]="trade",
         [274274]="trade",
         [274275]="trade",
@@ -361,6 +362,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11328/caster"]={
             [1]={order={250337,250338,250348,13452,250351},tiers={[250337]="Preset"}},
@@ -397,6 +399,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Preset",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11340/healer"]={
             [1]={order={250338,250337,250348,13452,250351},tiers={[250338]="Rule"}},
@@ -986,6 +989,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11594/caster"]={
             [1]={order={250337,250348,250338,13452,250351},tiers={[250337]="Rule",[250348]="Preset"}},
@@ -1023,6 +1027,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11601/caster"]={
             [1]={order={250337,250348,250338,13452,250351},tiers={[250337]="Rule",[250348]="Preset"}},
@@ -1060,6 +1065,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11608/healer"]={
             [1]={order={250338,250337,250348,250351,13452},tiers={[250338]="Preset",[250337]="Preset",[250351]="Preset"}},
@@ -1169,6 +1175,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11629/caster"]={
             [1]={order={250337,250338,250348,13452,250351},tiers={[250337]="Preset"}},
@@ -1206,6 +1213,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11636/caster"]={
             [1]={order={250337,250338,250348,13452,250351},tiers={[250337]="Preset"}},
@@ -1244,6 +1252,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11637/caster"]={
             [1]={order={250337,250338,250348,13452,250351},tiers={[250337]="Preset"}},
@@ -1282,6 +1291,7 @@ ns.recommendations = {
             [59]={order={260814,18588,260798,6714,260792},tiers={[260814]="Situational",[18588]="Situational",[260798]="Situational",[6714]="Situational",[260792]="Situational"}},
             [60]={order={16040},tiers={[16040]="Situational"}},
             [61]={order={19013,19012,9421,19011,19010,5510,19009,19008,5509,19007,19006,5511,19005,19004,5512},tiers={[19013]="Situational",[19012]="Situational",[9421]="Situational",[19011]="Situational",[19010]="Situational",[5510]="Situational",[19009]="Situational",[19008]="Situational",[5509]="Situational",[19007]="Situational",[19006]="Situational",[5511]="Situational",[19005]="Situational",[19004]="Situational",[5512]="Situational"}},
+            [62]={order={250954},tiers={[250954]="Situational"}},
         },
         ["11650/melee"]={
             [1]={order={13452,250351,250337,250338,250348},tiers={[13452]="Preset"}},
@@ -1599,6 +1609,8 @@ d.itemAura[250354]=1250989
 d.recommendationStats[250354]={[26]=10}
 d.auraIndex[1250989]=d.auraIndex[1250989] or {nodes={26},stats={}}
 d.auraIndex[1250989].stats[26]=10
+d.itemAura[250954]=1252558
+d.auraIndex[1252558]={nodes={62},stats={}}
 d.classLimits[277500]=d.classLimits[277500] or {8}
 d.classLimits[277501]=d.classLimits[277501] or {8}
 d.classLimits[277502]=d.classLimits[277502] or {8}

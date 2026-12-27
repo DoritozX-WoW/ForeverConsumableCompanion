@@ -212,6 +212,12 @@
   },
   "preferReason": "Holy healer role rule gives Spirit a tie-break within its own row. Discipline retains its existing mixed spirit/intellect choice. The CN healer mana-oil order retains Brilliant Mana Oil (20748) ahead of the weaker preset oil when carried.",
   "reviewedEffects": {
+    "250954": {
+      "row": 62,
+      "aura": 1252558,
+      "seconds": 300,
+      "effect": "A_MOD_FLAT_SPELL_DAMAGE_VERSUS"
+    },
     "247755": {
       "row": 49,
       "aura": 1245249,
@@ -458,6 +464,7 @@
       250947,
       250948,
       250949,
+      250954,
       274273,
       274274,
       274275,

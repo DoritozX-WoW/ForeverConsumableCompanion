@@ -30,6 +30,8 @@ ns.zhCN = {
     option_showSpecial = "特殊增益消耗品",
     option_showCombat = "显示下方战斗快捷栏（药水、治疗石、符文、爆炸物）",
     healthstone = "治疗石",
+    elementalPurging = "元素清除",
+    elementalPurgingNote = "元素清除药水仅对元素生物生效，法术伤害提高 105 点，持续 5 分钟。",
     sapper = "工兵", grenade = "手雷", bomb = "炸弹", dynamite = "炸药",
     easyGrenade = "投掷雷", easyBomb = "投掷弹", easyDynamite = "投掷药", arcaneBomb = "奥术弹",
     sapperNote = "工兵炸药也会对自己造成伤害。使用前请确认生命值。",
